@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +21,12 @@ import org.jetbrains.annotations.NotNull;
 public class BlockMyrmexBiolight extends BushBlock {
 
     public static final BooleanProperty CONNECTED_DOWN = BooleanProperty.create("down");
+    public static final MapCodec<BlockMyrmexBiolight> CODEC = simpleCodec(BlockMyrmexBiolight::new);
+
+    public BlockMyrmexBiolight(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.getStateDefinition().any().setValue(CONNECTED_DOWN, Boolean.FALSE));
+    }
 
     public BlockMyrmexBiolight() {
         super(
@@ -36,6 +43,11 @@ public class BlockMyrmexBiolight extends BushBlock {
         );
 
         this.registerDefaultState(this.getStateDefinition().any().setValue(CONNECTED_DOWN, Boolean.FALSE));
+    }
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return CODEC;
     }
 
     @Override

@@ -45,7 +45,7 @@ public class BlockGoldPile extends Block {
     }
 
     @Override
-    public boolean isPathfindable(@NotNull BlockState state, @NotNull BlockGetter worldIn, @NotNull BlockPos pos, PathComputationType type) {
+    protected boolean isPathfindable(@NotNull BlockState state, @NotNull PathComputationType type) {
         switch (type) {
             case LAND:
                 return state.getValue(LAYERS) < 5;
@@ -117,7 +117,7 @@ public class BlockGoldPile extends Block {
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level worldIn, @NotNull BlockPos pos, Player playerIn, @NotNull InteractionHand handIn, @NotNull BlockHitResult resultIn) {
+    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level worldIn, @NotNull BlockPos pos, @NotNull Player playerIn, @NotNull BlockHitResult resultIn) {
         ItemStack item = playerIn.getInventory().getSelected();
 
         if (!item.isEmpty()) {

@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -16,8 +17,15 @@ import org.jetbrains.annotations.NotNull;
 
 public class BlockFallingReturningState extends FallingBlock {
     public static final BooleanProperty REVERTS = BooleanProperty.create("revert");
+    public static final MapCodec<BlockFallingReturningState> CODEC = simpleCodec(BlockFallingReturningState::new);
     public Item itemBlock;
     private final BlockState returnState;
+
+    public BlockFallingReturningState(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.returnState = null;
+        this.registerDefaultState(this.stateDefinition.any().setValue(REVERTS, Boolean.FALSE));
+    }
 
     public BlockFallingReturningState(float hardness, float resistance, SoundType sound, MapColor color, BlockState revertState) {
         super(
@@ -46,6 +54,11 @@ public class BlockFallingReturningState extends FallingBlock {
 
         this.returnState = revertState;
         this.registerDefaultState(this.stateDefinition.any().setValue(REVERTS, Boolean.FALSE));
+    }
+
+    @Override
+    protected MapCodec<? extends FallingBlock> codec() {
+        return CODEC;
     }
 
     @Override

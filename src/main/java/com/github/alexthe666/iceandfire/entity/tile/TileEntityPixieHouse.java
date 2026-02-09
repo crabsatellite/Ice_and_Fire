@@ -8,9 +8,9 @@ import com.github.alexthe666.iceandfire.enums.EnumParticles;
 import com.github.alexthe666.iceandfire.message.MessageUpdatePixieHouse;
 import com.github.alexthe666.iceandfire.message.MessageUpdatePixieHouseModel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
@@ -70,7 +70,8 @@ public class TileEntityPixieHouse extends BlockEntity {
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound) {
+    protected void saveAdditional(@NotNull CompoundTag compound, HolderLookup.Provider registries) {
+        super.saveAdditional(compound, registries);
         compound.putInt("HouseType", houseType);
         compound.putBoolean("HasPixie", hasPixie);
         compound.putInt("PixieType", pixieType);
@@ -78,7 +79,7 @@ public class TileEntityPixieHouse extends BlockEntity {
         if (pixieOwnerUUID != null) {
             compound.putUUID("PixieOwnerUUID", pixieOwnerUUID);
         }
-        ContainerHelper.saveAllItems(compound, this.pixieItems);
+        ContainerHelper.saveAllItems(compound, this.pixieItems, registries);
     }
 
     @Override
@@ -87,21 +88,13 @@ public class TileEntityPixieHouse extends BlockEntity {
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
-        load(packet.getTag());
-        if (!level.isClientSide) {
-            IceAndFire.sendMSGToAll(
-                new MessageUpdatePixieHouseModel(worldPosition.asLong(), packet.getTag().getInt("HouseType")));
-        }
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithFullMetadata(registries);
     }
 
     @Override
-    public @NotNull CompoundTag getUpdateTag() {
-        return this.saveWithFullMetadata();
-    }
-
-    @Override
-    public void load(CompoundTag compound) {
+    protected void loadAdditional(@NotNull CompoundTag compound, HolderLookup.Provider registries) {
+        super.loadAdditional(compound, registries);
         houseType = compound.getInt("HouseType");
         hasPixie = compound.getBoolean("HasPixie");
         pixieType = compound.getInt("PixieType");
@@ -110,8 +103,7 @@ public class TileEntityPixieHouse extends BlockEntity {
             pixieOwnerUUID = compound.getUUID("PixieOwnerUUID");
         }
         this.pixieItems = NonNullList.withSize(1, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compound, pixieItems);
-        super.load(compound);
+        ContainerHelper.loadAllItems(compound, pixieItems, registries);
     }
 
     public void releasePixie() {

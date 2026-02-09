@@ -2,6 +2,7 @@ package com.github.alexthe666.iceandfire.block;
 
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityEggInIce;
 import static com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry.EGG_IN_ICE;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.player.Player;
@@ -21,7 +22,12 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 
 public class BlockEggInIce extends BaseEntityBlock {
+    public static final MapCodec<BlockEggInIce> CODEC = simpleCodec(BlockEggInIce::new);
     public Item itemBlock;
+
+    public BlockEggInIce(Properties properties) {
+        super(properties);
+    }
 
     @SuppressWarnings("deprecation")
     public BlockEggInIce() {
@@ -35,6 +41,11 @@ public class BlockEggInIce extends BaseEntityBlock {
                 .dynamicShape()
                 .sound(SoundType.GLASS)
         );
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
     }
 
     @Override
@@ -60,12 +71,13 @@ public class BlockEggInIce extends BaseEntityBlock {
     }
 
     @Override
-    public void playerWillDestroy(Level worldIn, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Player player) {
+    public BlockState playerWillDestroy(Level worldIn, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Player player) {
         if (worldIn.getBlockEntity(pos) != null) {
             if (worldIn.getBlockEntity(pos) instanceof TileEntityEggInIce tile) {
                 tile.spawnEgg();
             }
         }
+        return super.playerWillDestroy(worldIn, pos, state, player);
     }
 
 }

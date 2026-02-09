@@ -82,7 +82,7 @@ public abstract class EntityMutlipartPart extends Entity {
 
     @Override
     public @NotNull EntityDimensions getDimensions(@NotNull Pose poseIn) {
-        return new EntityDimensions(getScaleX(), getScaleY(), false);
+        return EntityDimensions.scalable(getScaleX(), getScaleY());
     }
 
     @Override

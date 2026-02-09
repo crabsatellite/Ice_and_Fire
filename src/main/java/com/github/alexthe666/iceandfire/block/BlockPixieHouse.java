@@ -2,6 +2,7 @@ package com.github.alexthe666.iceandfire.block;
 
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityPixieHouse;
 import static com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry.PIXIE_HOUSE;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +28,12 @@ import javax.annotation.Nullable;
 
 public class BlockPixieHouse extends BaseEntityBlock {
     public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
+    public static final MapCodec<BlockPixieHouse> CODEC = simpleCodec(BlockPixieHouse::new);
+
+    public BlockPixieHouse(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH));
+    }
 
     public BlockPixieHouse() {
         super(
@@ -41,6 +48,11 @@ public class BlockPixieHouse extends BaseEntityBlock {
                 .randomTicks()
 		);
         this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
     }
 
     static String name(String type) {

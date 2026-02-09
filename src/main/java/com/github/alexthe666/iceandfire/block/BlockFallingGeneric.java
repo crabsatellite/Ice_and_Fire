@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -9,7 +10,13 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 
 public class BlockFallingGeneric extends FallingBlock {
+    public static final MapCodec<BlockFallingGeneric> CODEC = simpleCodec(BlockFallingGeneric::new);
     public Item itemBlock;
+
+    @Override
+    protected MapCodec<? extends FallingBlock> codec() {
+        return CODEC;
+    }
 
 /*    public BlockFallingGeneric(float hardness, float resistance, SoundType sound) {
         super(

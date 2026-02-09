@@ -1,6 +1,7 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -35,7 +36,7 @@ public class TileEntityDreadSpawner extends SpawnerBlockEntity {
 
         @Override
         @javax.annotation.Nullable
-        public net.minecraft.world.level.block.entity.BlockEntity getSpawnerBlockEntity() {
+        public net.minecraft.world.level.block.entity.BlockEntity getSpawnerEntity() {
             return TileEntityDreadSpawner.this;
         }
     };
@@ -46,15 +47,15 @@ public class TileEntityDreadSpawner extends SpawnerBlockEntity {
     }
 
     @Override
-    public void load(@NotNull CompoundTag p_155760_) {
-        super.load(p_155760_);
+    protected void loadAdditional(@NotNull CompoundTag p_155760_, HolderLookup.Provider registries) {
+        super.loadAdditional(p_155760_, registries);
         this.spawner.load(this.level, this.worldPosition, p_155760_);
     }
 
-    public CompoundTag save(CompoundTag p_59795_) {
-        super.saveAdditional(p_59795_);
+    @Override
+    protected void saveAdditional(@NotNull CompoundTag p_59795_, HolderLookup.Provider registries) {
+        super.saveAdditional(p_59795_, registries);
         this.spawner.save(p_59795_);
-        return p_59795_;
     }
 
     public static void clientTick(Level p_155755_, BlockPos p_155756_, BlockState p_155757_, TileEntityDreadSpawner p_155758_) {
@@ -72,8 +73,8 @@ public class TileEntityDreadSpawner extends SpawnerBlockEntity {
     }
 
     @Override
-    public @NotNull CompoundTag getUpdateTag() {
-        CompoundTag compoundtag = this.save(new CompoundTag());
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag compoundtag = this.saveWithFullMetadata(registries);
         compoundtag.remove("SpawnPotentials");
         return compoundtag;
     }
