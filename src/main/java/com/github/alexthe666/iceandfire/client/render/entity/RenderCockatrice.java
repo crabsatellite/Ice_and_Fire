@@ -6,7 +6,6 @@ import com.github.alexthe666.iceandfire.client.model.ModelCockatriceChick;
 import com.github.alexthe666.iceandfire.client.particle.CockatriceBeamRender;
 import com.github.alexthe666.iceandfire.entity.EntityCockatrice;
 import com.github.alexthe666.iceandfire.entity.EntityGorgon;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,14 +15,15 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderCockatrice extends MobRenderer<EntityCockatrice, AdvancedEntityModel<EntityCockatrice>> {
 
-    public static final ResourceLocation TEXTURE_ROOSTER = new ResourceLocation("iceandfire:textures/models/cockatrice/cockatrice_0.png");
-    public static final ResourceLocation TEXTURE_HEN = new ResourceLocation("iceandfire:textures/models/cockatrice/cockatrice_1.png");
-    public static final ResourceLocation TEXTURE_ROOSTER_CHICK = new ResourceLocation("iceandfire:textures/models/cockatrice/cockatrice_0_chick.png");
-    public static final ResourceLocation TEXTURE_HEN_CHICK = new ResourceLocation("iceandfire:textures/models/cockatrice/cockatrice_1_chick.png");
+    public static final ResourceLocation TEXTURE_ROOSTER = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/cockatrice/cockatrice_0.png");
+    public static final ResourceLocation TEXTURE_HEN = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/cockatrice/cockatrice_1.png");
+    public static final ResourceLocation TEXTURE_ROOSTER_CHICK = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/cockatrice/cockatrice_0_chick.png");
+    public static final ResourceLocation TEXTURE_HEN_CHICK = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/cockatrice/cockatrice_1_chick.png");
     public static final ModelCockatrice ADULT_MODEL = new ModelCockatrice();
     public static final ModelCockatriceChick BABY_MODEL = new ModelCockatriceChick();
 

@@ -46,7 +46,7 @@ public class EntityTideTrident extends ThrownTrident {
         float f = 12.0F;
         if (entity instanceof LivingEntity) {
             LivingEntity livingentity = (LivingEntity) entity;
-            f += EnchantmentHelper.getDamageBonus(this.tridentItem, livingentity.getMobType());
+            f += /* TODO: EnchantmentHelper.getDamageBonus removed in 1.21 - damage bonuses are now data-driven */ EnchantmentHelper.getDamageBonus(this.tridentItem, livingentity/* TODO: getMobType() removed in 1.21 - use EntityType.getCategory() or check tags */);
         }
 
         Entity entity1 = this.getOwner();
@@ -63,8 +63,8 @@ public class EntityTideTrident extends ThrownTrident {
             if (entity instanceof LivingEntity) {
                 LivingEntity livingentity1 = (LivingEntity) entity;
                 if (entity1 instanceof LivingEntity) {
-                    EnchantmentHelper.doPostHurtEffects(livingentity1, entity1);
-                    EnchantmentHelper.doPostDamageEffects((LivingEntity) entity1, livingentity1);
+                    /* TODO: EnchantmentHelper.doPostHurtEffects removed in 1.21 - handled by damage system */ // EnchantmentHelper.doPostHurtEffects(livingentity1, entity1);
+                    /* TODO: EnchantmentHelper.doPostDamageEffects removed in 1.21 - handled by damage system */ // EnchantmentHelper.doPostDamageEffects((LivingEntity) entity1, livingentity1);
                 }
 
                 this.doPostHurtEffects(livingentity1);

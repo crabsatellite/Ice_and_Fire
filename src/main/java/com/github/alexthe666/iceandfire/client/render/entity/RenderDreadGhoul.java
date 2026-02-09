@@ -3,25 +3,25 @@ package com.github.alexthe666.iceandfire.client.render.entity;
 import com.github.alexthe666.iceandfire.client.model.ModelDreadGhoul;
 import com.github.alexthe666.iceandfire.client.render.entity.layer.LayerGenericGlowing;
 import com.github.alexthe666.iceandfire.entity.EntityDreadGhoul;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderDreadGhoul extends MobRenderer<EntityDreadGhoul, ModelDreadGhoul> {
 
-    public static final ResourceLocation TEXTURE_EYES = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_eyes.png");
+    public static final ResourceLocation TEXTURE_EYES = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_eyes.png");
 
-    public static final ResourceLocation TEXTURE_0 = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_closed_1.png");
-    public static final ResourceLocation TEXTURE_1 = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_closed_2.png");
-    public static final ResourceLocation TEXTURE_2 = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_closed_3.png");
-    public static final ResourceLocation TEXTURE_0_MID = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_mid_1.png");
-    public static final ResourceLocation TEXTURE_1_MID = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_mid_2.png");
-    public static final ResourceLocation TEXTURE_2_MID = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_mid_3.png");
-    public static final ResourceLocation TEXTURE_0_OPEN = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_open_1.png");
-    public static final ResourceLocation TEXTURE_1_OPEN = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_open_2.png");
-    public static final ResourceLocation TEXTURE_2_OPEN = new ResourceLocation("iceandfire:textures/models/dread/dread_ghoul_open_3.png");
+    public static final ResourceLocation TEXTURE_0 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_closed_1.png");
+    public static final ResourceLocation TEXTURE_1 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_closed_2.png");
+    public static final ResourceLocation TEXTURE_2 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_closed_3.png");
+    public static final ResourceLocation TEXTURE_0_MID = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_mid_1.png");
+    public static final ResourceLocation TEXTURE_1_MID = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_mid_2.png");
+    public static final ResourceLocation TEXTURE_2_MID = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_mid_3.png");
+    public static final ResourceLocation TEXTURE_0_OPEN = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_open_1.png");
+    public static final ResourceLocation TEXTURE_1_OPEN = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_open_2.png");
+    public static final ResourceLocation TEXTURE_2_OPEN = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/dread/dread_ghoul_open_3.png");
 
     public RenderDreadGhoul(EntityRendererProvider.Context context) {
         super(context, new ModelDreadGhoul(0.0F), 0.5F);

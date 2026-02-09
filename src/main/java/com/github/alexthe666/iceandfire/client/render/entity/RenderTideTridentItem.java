@@ -2,9 +2,6 @@ package com.github.alexthe666.iceandfire.client.render.entity;
 
 import com.github.alexthe666.iceandfire.client.model.ModelTideTrident;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -15,6 +12,9 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderTideTridentItem extends BlockEntityWithoutLevelRenderer {
@@ -44,9 +44,7 @@ public class RenderTideTridentItem extends BlockEntityWithoutLevelRenderer {
             }
             stackIn.mulPose(Axis.XP.rotationDegrees(160.0F));
             VertexConsumer glintVertexBuilder = ItemRenderer.getFoilBufferDirect(bufferIn, RenderType.entityCutoutNoCull(RenderTideTrident.TRIDENT), false, stack.hasFoil());
-            MODEL.renderToBuffer(stackIn,
-                glintVertexBuilder, combinedLightIn,
-                combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1.0F);
+            MODEL.renderToBuffer(stackIn, glintVertexBuilder, combinedLightIn, combinedOverlayIn) /* TODO: renderToBuffer signature changed in 1.21 */;
             stackIn.popPose();
         }
 

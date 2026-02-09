@@ -3,8 +3,9 @@ package com.github.alexthe666.iceandfire.entity.props;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkDirection;
+import net.neoforged.neoforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.function.Supplier;
 
@@ -18,8 +19,8 @@ public record SyncEntityData(int entityId, CompoundTag tag) {
         return new SyncEntityData(buffer.readInt(), buffer.readNbt());
     }
 
-    public static void handle(final SyncEntityData message, final Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
+    public static void handle(final SyncEntityData message, final IPayloadContext contextSupplier) {
+        IPayloadContext context = contextSupplier.get();
 
         if (context.getDirection() == NetworkDirection.PLAY_TO_CLIENT) {
             context.enqueueWork(() -> {
@@ -31,6 +32,6 @@ public record SyncEntityData(int entityId, CompoundTag tag) {
             });
         }
 
-        context.setPacketHandled(true);
+        context;
     }
 }

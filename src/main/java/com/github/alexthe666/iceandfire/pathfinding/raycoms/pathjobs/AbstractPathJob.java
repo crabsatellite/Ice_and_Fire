@@ -8,7 +8,9 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.message.MessageSyncPath;
 import com.github.alexthe666.iceandfire.message.MessageSyncPathReached;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.*;
-import com.mojang.datafixers.util.Pair;
+import static com.github.alexthe666.iceandfire.pathfinding.raycoms.PathfindingConstants.*;
+import static com.github.alexthe666.iceandfire.pathfinding.raycoms.SurfaceType.getSurfaceType;
+import static com.github.alexthe666.iceandfire.pathfinding.raycoms.SurfaceType.isWater;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -25,20 +27,17 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import com.mojang.datafixers.util.Pair;
 
-import javax.annotation.Nullable;
 import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.concurrent.Callable;
-
-import static com.github.alexthe666.iceandfire.pathfinding.raycoms.PathfindingConstants.*;
-import static com.github.alexthe666.iceandfire.pathfinding.raycoms.SurfaceType.getSurfaceType;
-import static com.github.alexthe666.iceandfire.pathfinding.raycoms.SurfaceType.isWater;
+import javax.annotation.Nullable;
 
 /**
  * Abstract class for Jobs that run in the multithreaded path finder.
@@ -1308,7 +1307,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
 
                 // TODO: I'd be cool if dragons could squash multiple snow layers when walking over them
                 if (shape.isEmpty() || shape.max(Direction.Axis.Y) <= 0.125 && !isLiquid((block)) && (block.getBlock() != Blocks.SNOW || block.getValue(SnowLayerBlock.LAYERS) == 1)) {
-                    final BlockPathTypes pathType = block.getBlockPathType(world, pos, null);
+                    final PathType pathType = block.getBlockPathType(world, pos, null);
                     return pathType == null || pathType.getDanger() == null;
                 }
                 return false;

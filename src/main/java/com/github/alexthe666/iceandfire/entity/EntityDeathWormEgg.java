@@ -15,8 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.entity.IEntityAdditionalSpawnData;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityDeathWormEgg extends ThrowableItemProjectile implements IEntityAdditionalSpawnData {
@@ -41,7 +40,7 @@ public class EntityDeathWormEgg extends ThrowableItemProjectile implements IEnti
 
     @Override
     public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+        return super.getAddEntityPacket() /* NetworkHooks removed in 1.21 - entities use vanilla spawning */;
     }
 
     @Override

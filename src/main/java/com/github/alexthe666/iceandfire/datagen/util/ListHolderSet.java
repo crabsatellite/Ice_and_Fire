@@ -1,9 +1,9 @@
 package com.github.alexthe666.iceandfire.datagen.util;
 
-import com.mojang.datafixers.util.Either;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.tags.TagKey;
+import com.mojang.datafixers.util.Either;
 
 import java.util.List;
 import java.util.Optional;

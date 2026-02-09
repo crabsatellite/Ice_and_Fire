@@ -13,12 +13,12 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import java.util.List;
+import javax.annotation.Nullable;
 
 public class ItemModHoe extends HoeItem implements DragonSteelOverrides<ItemModHoe> {
 
-    private Multimap<Attribute, AttributeModifier> dragonsteelModifiers;
+    private Multimap<Holder<Attribute>, AttributeModifier> dragonsteelModifiers;
 
     public ItemModHoe(Tier toolmaterial) {
         super(toolmaterial, 5, -3.0F, new Item.Properties());
@@ -26,17 +26,17 @@ public class ItemModHoe extends HoeItem implements DragonSteelOverrides<ItemModH
 
     @Override
     @Deprecated
-    public @NotNull Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(@NotNull EquipmentSlot equipmentSlot) {
+    public @NotNull Multimap<Holder<Attribute>, AttributeModifier> getDefaultAttributeModifiers(@NotNull EquipmentSlot equipmentSlot) {
         return equipmentSlot == EquipmentSlot.MAINHAND && isDragonsteel(getTier()) ? this.bakeDragonsteel() : super.getDefaultAttributeModifiers(equipmentSlot);
     }
 
     @Override
     @Deprecated
-    public Multimap<Attribute, AttributeModifier> bakeDragonsteel() {
+    public Multimap<Holder<Attribute>, AttributeModifier> bakeDragonsteel() {
         if (getTier().getAttackDamageBonus() != IafConfig.dragonsteelBaseDamage || dragonsteelModifiers == null) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 1F, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -3F, AttributeModifier.Operation.ADDITION));
+            ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
+            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 1F, AttributeModifier.Operation.ADD_VALUE));
+            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -3F, AttributeModifier.Operation.ADD_VALUE));
             this.dragonsteelModifiers = builder.build();
             return this.dragonsteelModifiers;
         } else {

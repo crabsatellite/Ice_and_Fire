@@ -41,7 +41,7 @@ public class CustomizeToSeaSerpent extends LootItemConditionalFunction {
         return IafLootRegistry.CUSTOMIZE_TO_SERPENT;
     }
 
-    public static class Serializer extends LootItemConditionalFunction.Serializer<CustomizeToSeaSerpent> {
+    public static class Serializer /* TODO: LootItemConditionalFunction.Serializer removed in 1.21 - use Codec */<CustomizeToSeaSerpent> {
         public Serializer() {
             super();
         }

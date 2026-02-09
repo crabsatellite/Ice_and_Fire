@@ -20,8 +20,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import java.util.List;
+import javax.annotation.Nullable;
 
 public class ItemGhostSword extends SwordItem {
 
@@ -34,7 +34,7 @@ public class ItemGhostSword extends SwordItem {
             return;
         if (playerEntity.getItemInHand(InteractionHand.MAIN_HAND) != stack)
             return;
-        final Multimap<Attribute, AttributeModifier> dmg = stack.getAttributeModifiers(EquipmentSlot.MAINHAND);
+        final Multimap<Holder<Attribute>, AttributeModifier> dmg = stack.getAttributeModifiers(EquipmentSlot.MAINHAND);
         double totalDmg = 0D;
         for (AttributeModifier modifier : dmg.get(Attributes.ATTACK_DAMAGE)) {
             totalDmg += modifier.getAmount();

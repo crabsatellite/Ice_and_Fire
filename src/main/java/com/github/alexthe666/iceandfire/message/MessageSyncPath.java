@@ -3,9 +3,9 @@ package com.github.alexthe666.iceandfire.message;
 import com.github.alexthe666.iceandfire.client.render.pathfinding.PathfindingDebugRenderer;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.MNode;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkDirection;
+import net.neoforged.neoforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -81,9 +81,9 @@ public class MessageSyncPath
         return new MessageSyncPath(lastDebugNodesVisited, lastDebugNodesNotVisited, lastDebugNodesPath);
     }
 
-    public boolean handle(Supplier<NetworkEvent.Context> contextSupplier) {
+    public boolean handle(IPayloadContext contextSupplier) {
         contextSupplier.get().enqueueWork(() -> {
-            contextSupplier.get().setPacketHandled(true);
+            contextSupplier.get();
 
             if (contextSupplier.get().getDirection() == NetworkDirection.PLAY_TO_CLIENT) {
                 PathfindingDebugRenderer.lastDebugNodesVisited = lastDebugNodesVisited;
@@ -96,7 +96,7 @@ public class MessageSyncPath
 
     public LogicalSide getExecutionSide()
     {
-        return LogicalSide.CLIENT;
+        return context.flow().isClientbound();
     }
 
 }

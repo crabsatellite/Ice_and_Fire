@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "iceandfire:dread_stone_bricks"
+  },
+  "result": {
+    "id": "iceandfire:dread_stone_slab",
+    "count": 1
+  },
+  "count": 2
+}

@@ -12,15 +12,14 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nullable;
 import java.util.List;
+import javax.annotation.Nullable;
 
 
 public interface DragonSteelOverrides<T extends TieredItem> {
@@ -31,7 +30,7 @@ public interface DragonSteelOverrides<T extends TieredItem> {
      * @deprecated use data pack overrides instead
      */
     @Deprecated
-    Multimap<Attribute, AttributeModifier> bakeDragonsteel();
+    Multimap<Holder<Attribute>, AttributeModifier> bakeDragonsteel();
 
     default float getAttackDamage(T item) {
         if (item instanceof SwordItem) {
@@ -62,13 +61,13 @@ public interface DragonSteelOverrides<T extends TieredItem> {
 
     default void hurtEnemy(T item, ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (item.getTier() == IafItemRegistry.SILVER_TOOL_MATERIAL) {
-            if (target.getMobType() == MobType.UNDEAD) {
+            if (target/* TODO: getMobType() removed in 1.21 - use EntityType.getCategory() or check tags */ == MobType.UNDEAD) {
                 target.hurt(attacker.level().damageSources().magic(), getAttackDamage(item) + 3.0F);
             }
         }
 
         if (item.getTier() == IafItemRegistry.MYRMEX_CHITIN_TOOL_MATERIAL) {
-            if (target.getMobType() != MobType.ARTHROPOD) {
+            if (target/* TODO: getMobType() removed in 1.21 - use EntityType.getCategory() or check tags */ != MobType.ARTHROPOD) {
                 target.hurt(attacker.level().damageSources().generic(), getAttackDamage(item) + 5.0F);
             }
             if (target instanceof EntityDeathWorm) {

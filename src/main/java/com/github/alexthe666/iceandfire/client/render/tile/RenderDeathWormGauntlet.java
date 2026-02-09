@@ -3,7 +3,6 @@ package com.github.alexthe666.iceandfire.client.render.tile;
 import com.github.alexthe666.iceandfire.client.model.ModelDeathWormGauntlet;
 import com.github.alexthe666.iceandfire.client.render.entity.RenderDeathWorm;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -12,6 +11,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderDeathWormGauntlet extends BlockEntityWithoutLevelRenderer {
@@ -36,8 +36,8 @@ public class RenderDeathWormGauntlet extends BlockEntityWithoutLevelRenderer {
         stackIn.translate(0.5F, 0.5F, 0.5F);
         stackIn.pushPose();
         stackIn.pushPose();
-        MODEL.animate(stack, Minecraft.getInstance().getFrameTime());
-        MODEL.renderToBuffer(stackIn, bufferIn.getBuffer(texture), combinedLightIn, combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1.0F);
+        MODEL.animate(stack, Minecraft.getInstance().getTimer().getRealtimeDeltaTicks());
+        MODEL.renderToBuffer(stackIn, bufferIn.getBuffer(texture), combinedLightIn, combinedOverlayIn, -1);
         stackIn.popPose();
         stackIn.popPose();
         stackIn.popPose();

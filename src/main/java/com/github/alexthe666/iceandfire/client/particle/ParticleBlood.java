@@ -1,8 +1,5 @@
 package com.github.alexthe666.iceandfire.client.particle;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -10,12 +7,15 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.*;
+import com.mojang.math.Axis;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class ParticleBlood extends TextureSheetParticle {
-    private static final ResourceLocation BLOOD = new ResourceLocation("iceandfire:textures/particles/blood.png");
+    private static final ResourceLocation BLOOD = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/particles/blood.png");
 
     public ParticleBlood(ClientLevel world, double x, double y, double z) {
         super(world, x, y, z, 0, Math.random() * (double) 0.2F + 0.1, 0);
@@ -66,7 +66,7 @@ public class ParticleBlood extends TextureSheetParticle {
         RenderSystem.setShaderTexture(0, BLOOD);
         int j = this.getLightColor(partialTicks);
         Tesselator tessellator = Tesselator.getInstance();
-        BufferBuilder vertexbuffer = tessellator.getBuilder();
+        BufferBuilder vertexbuffer = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX) /* TODO: Tesselator.getBuilder() removed - use begin() directly, this line needs manual fix */;
         vertexbuffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
         vertexbuffer.vertex(avector3f[0].x(), avector3f[0].y(), avector3f[0].z()).uv(f8, f6).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
         vertexbuffer.vertex(avector3f[1].x(), avector3f[1].y(), avector3f[1].z()).uv(f8, f5).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();

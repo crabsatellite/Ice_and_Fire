@@ -3,17 +3,17 @@ package com.github.alexthe666.iceandfire.client.render.entity;
 import com.github.alexthe666.iceandfire.client.model.ModelGorgon;
 import com.github.alexthe666.iceandfire.client.render.entity.layer.LayerGorgonEyes;
 import com.github.alexthe666.iceandfire.entity.EntityGorgon;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderGorgon extends MobRenderer<EntityGorgon, ModelGorgon> {
 
-    public static final ResourceLocation PASSIVE_TEXTURE = new ResourceLocation("iceandfire:textures/models/gorgon/gorgon_passive.png");
-    public static final ResourceLocation AGRESSIVE_TEXTURE = new ResourceLocation("iceandfire:textures/models/gorgon/gorgon_active.png");
-    public static final ResourceLocation DEAD_TEXTURE = new ResourceLocation("iceandfire:textures/models/gorgon/gorgon_decapitated.png");
+    public static final ResourceLocation PASSIVE_TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/gorgon/gorgon_passive.png");
+    public static final ResourceLocation AGRESSIVE_TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/gorgon/gorgon_active.png");
+    public static final ResourceLocation DEAD_TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/gorgon/gorgon_decapitated.png");
 
     public RenderGorgon(EntityRendererProvider.Context context) {
         super(context, new ModelGorgon(), 0.4F);

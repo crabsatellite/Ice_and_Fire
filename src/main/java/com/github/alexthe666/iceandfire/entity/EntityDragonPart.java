@@ -2,7 +2,7 @@ package com.github.alexthe666.iceandfire.entity;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.PlayMessages;
+// PlayMessages removed in 1.21 - use vanilla entity spawning
 
 public class EntityDragonPart extends EntityMutlipartPart {
     private EntityDragonBase dragon;

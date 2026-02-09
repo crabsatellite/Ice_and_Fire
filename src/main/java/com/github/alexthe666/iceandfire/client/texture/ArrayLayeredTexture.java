@@ -1,12 +1,12 @@
 package com.github.alexthe666.iceandfire.client.texture;
 
-import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
@@ -28,14 +28,14 @@ public class ArrayLayeredTexture extends AbstractTexture {
     public void load(@NotNull ResourceManager manager) {
         Iterator<String> iterator = this.layeredTextureNames.iterator();
         String s = iterator.next();
-        Optional<Resource> iresource = manager.getResource(new ResourceLocation(s));
+        Optional<Resource> iresource = manager.getResource(ResourceLocation.fromNamespaceAndPath(s));
         if (iresource.isPresent()) {
             try {
                 NativeImage nativeimage = NativeImage.read(iresource.get().open());
                 while (iterator.hasNext()) {
                     String s1 = iterator.next();
                     if (s1 != null) {
-                        Optional<Resource> iresource1 = manager.getResource(new ResourceLocation(s1));
+                        Optional<Resource> iresource1 = manager.getResource(ResourceLocation.fromNamespaceAndPath(s1));
                         NativeImage nativeimage1 = NativeImage.read(iresource1.get().open());
                         for (int i = 0; i < Math.min(nativeimage1.getHeight(), nativeimage.getHeight()); i++) {
                             for (int j = 0; j < Math.min(nativeimage1.getWidth(), nativeimage.getWidth()); j++) {

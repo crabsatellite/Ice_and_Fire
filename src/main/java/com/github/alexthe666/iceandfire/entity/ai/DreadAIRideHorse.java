@@ -5,9 +5,9 @@ import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 
-import javax.annotation.Nonnull;
 import java.util.EnumSet;
 import java.util.List;
+import javax.annotation.Nonnull;
 
 public class DreadAIRideHorse extends Goal {
     private final EntityDreadKnight knight;

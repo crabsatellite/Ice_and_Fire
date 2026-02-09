@@ -4,20 +4,20 @@ import com.github.alexthe666.iceandfire.client.model.ModelPixie;
 import com.github.alexthe666.iceandfire.client.render.entity.layer.LayerPixieGlow;
 import com.github.alexthe666.iceandfire.client.render.entity.layer.LayerPixieItem;
 import com.github.alexthe666.iceandfire.entity.EntityPixie;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderPixie extends MobRenderer<EntityPixie, ModelPixie> {
 
-    public static final ResourceLocation TEXTURE_0 = new ResourceLocation("iceandfire:textures/models/pixie/pixie_0.png");
-    public static final ResourceLocation TEXTURE_1 = new ResourceLocation("iceandfire:textures/models/pixie/pixie_1.png");
-    public static final ResourceLocation TEXTURE_2 = new ResourceLocation("iceandfire:textures/models/pixie/pixie_2.png");
-    public static final ResourceLocation TEXTURE_3 = new ResourceLocation("iceandfire:textures/models/pixie/pixie_3.png");
-    public static final ResourceLocation TEXTURE_4 = new ResourceLocation("iceandfire:textures/models/pixie/pixie_4.png");
-    public static final ResourceLocation TEXTURE_5 = new ResourceLocation("iceandfire:textures/models/pixie/pixie_5.png");
+    public static final ResourceLocation TEXTURE_0 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/pixie/pixie_0.png");
+    public static final ResourceLocation TEXTURE_1 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/pixie/pixie_1.png");
+    public static final ResourceLocation TEXTURE_2 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/pixie/pixie_2.png");
+    public static final ResourceLocation TEXTURE_3 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/pixie/pixie_3.png");
+    public static final ResourceLocation TEXTURE_4 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/pixie/pixie_4.png");
+    public static final ResourceLocation TEXTURE_5 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/pixie/pixie_5.png");
 
     public RenderPixie(EntityRendererProvider.Context context) {
         super(context, new ModelPixie(), 0.2F);

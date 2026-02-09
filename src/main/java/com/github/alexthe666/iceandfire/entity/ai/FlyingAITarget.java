@@ -7,8 +7,8 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 
 public class FlyingAITarget<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
 

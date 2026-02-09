@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
 import org.jetbrains.annotations.NotNull;
 
 
@@ -108,10 +108,10 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
         @Override
         public @NotNull DragonForgeRecipe fromJson(@NotNull ResourceLocation recipeId, @NotNull JsonObject json) {
             String dragonType = JsonUtils.getString(json, "dragon_type");
-            Ingredient input = Ingredient.fromJson(JsonUtils.getJsonObject(json, "input"));
-            Ingredient blood = Ingredient.fromJson(JsonUtils.getJsonObject(json, "blood"));
+            Ingredient input = /* TODO: Use Ingredient.CODEC.parse(JsonOps.INSTANCE, json).result().orElse(Ingredient.EMPTY) instead */ Ingredient.fromJson(JsonUtils.getJsonObject(json, "input"));
+            Ingredient blood = /* TODO: Use Ingredient.CODEC.parse(JsonOps.INSTANCE, json).result().orElse(Ingredient.EMPTY) instead */ Ingredient.fromJson(JsonUtils.getJsonObject(json, "blood"));
             int cookTime = JsonUtils.getInt(json, "cook_time");
-            ItemStack result = ShapedRecipe.itemStackFromJson(JsonUtils.getJsonObject(json, "result"));
+            ItemStack result = /* TODO: Use ItemStack.CODEC.parse(JsonOps.INSTANCE, json).result().orElse(ItemStack.EMPTY) instead */ ShapedRecipe.itemStackFromJson(JsonUtils.getJsonObject(json, "result"));
             return new DragonForgeRecipe(recipeId, input, blood, result, dragonType, cookTime);
         }
 

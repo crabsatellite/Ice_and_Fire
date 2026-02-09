@@ -8,10 +8,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.function.Supplier;
 
@@ -50,27 +50,28 @@ public class MessageUpdateLectern {
         buf.writeInt(message.pageOrdinal);
     }
 
-    public static class Handler {
+    // Handler class not needed in NeoForge 1.21 - use static handle method
+// public static class Handler {
         public Handler() {
         }
 
-        public static void handle(MessageUpdateLectern message, Supplier<NetworkEvent.Context> ctx) {
+        public static void handle(MessageUpdateLectern message, IPayloadContext ctx) {
             ctx.get().enqueueWork(() ->
                     DistExecutor.unsafeRunWhenOn(Dist.DEDICATED_SERVER, () -> () -> MessageUpdateLectern.Handler.handlePacket(message, ctx))
             );
             ctx.get().enqueueWork(() ->
                     DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MessageUpdateLectern.Handler.handlePacket(message, ctx))
             );
-            ctx.get().setPacketHandled(true);
+            ctx.get();
         }
 
-        public static void handlePacket(final MessageUpdateLectern message, final Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
+        public static void handlePacket(final MessageUpdateLectern message, final IPayloadContext contextSupplier) {
+            IPayloadContext context = contextSupplier.get();
 
             context.enqueueWork(() -> {
                 Player player = context.getSender();
 
-                if (context.getDirection().getReceptionSide() == LogicalSide.CLIENT) {
+                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
                     player = IceAndFire.PROXY.getClientSidePlayer();
                 }
 
@@ -94,7 +95,7 @@ public class MessageUpdateLectern {
                 }
             });
 
-            context.setPacketHandled(true);
+            context;
         }
     }
 

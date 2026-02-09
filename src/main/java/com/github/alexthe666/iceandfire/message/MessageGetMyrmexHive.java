@@ -6,8 +6,8 @@ import com.github.alexthe666.iceandfire.world.MyrmexWorldData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.function.Supplier;
 
@@ -30,17 +30,18 @@ public class MessageGetMyrmexHive {
         buf.writeNbt(message.hive);
     }
 
-    public static class Handler {
+    // Handler class not needed in NeoForge 1.21 - use static handle method
+// public static class Handler {
         public Handler() {
         }
 
-        public static void handle(final MessageGetMyrmexHive message, final Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
+        public static void handle(final MessageGetMyrmexHive message, final IPayloadContext contextSupplier) {
+            IPayloadContext context = contextSupplier.get();
 
             context.enqueueWork(() -> {
                 Player player = context.getSender();
 
-                if (context.getDirection().getReceptionSide() == LogicalSide.CLIENT) {
+                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
                     player = IceAndFire.PROXY.getClientSidePlayer();
                 }
 
@@ -56,7 +57,7 @@ public class MessageGetMyrmexHive {
                 }
             });
 
-            context.setPacketHandled(true);
+            context;
         }
     }
 }

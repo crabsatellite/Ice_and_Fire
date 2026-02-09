@@ -3,7 +3,6 @@ package com.github.alexthe666.iceandfire.client.gui;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityHippogryph;
 import com.github.alexthe666.iceandfire.inventory.ContainerHippogryph;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -13,10 +12,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
+import com.mojang.blaze3d.systems.RenderSystem;
 
 //TODO: We do the same thing here as we do for the other GUI entity screens, that's dumb
 public class GuiHippogryph extends AbstractContainerScreen<ContainerHippogryph> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation("iceandfire:textures/gui/hippogryph.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/hippogryph.png");
     private float mousePosx;
     private float mousePosY;
 

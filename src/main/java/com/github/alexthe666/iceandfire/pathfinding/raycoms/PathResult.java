@@ -3,11 +3,11 @@ package com.github.alexthe666.iceandfire.pathfinding.raycoms;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.world.level.pathfinder.Path;
 
-import javax.annotation.Nullable;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import javax.annotation.Nullable;
 
 /**
  * Creates a pathResult of a certain path.

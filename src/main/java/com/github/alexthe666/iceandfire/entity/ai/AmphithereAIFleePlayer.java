@@ -9,9 +9,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nonnull;
 import java.util.EnumSet;
 import java.util.List;
+import javax.annotation.Nonnull;
 
 public class AmphithereAIFleePlayer extends Goal {
     private final double farSpeed;

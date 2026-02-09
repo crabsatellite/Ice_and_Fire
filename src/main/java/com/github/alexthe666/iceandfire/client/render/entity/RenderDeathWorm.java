@@ -2,20 +2,20 @@ package com.github.alexthe666.iceandfire.client.render.entity;
 
 import com.github.alexthe666.iceandfire.client.model.ModelDeathWorm;
 import com.github.alexthe666.iceandfire.entity.EntityDeathWorm;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 
 
 public class RenderDeathWorm extends MobRenderer<EntityDeathWorm, ModelDeathWorm> {
-    public static final ResourceLocation TEXTURE_RED = new ResourceLocation("iceandfire:textures/models/deathworm/deathworm_red.png");
-    public static final ResourceLocation TEXTURE_WHITE = new ResourceLocation("iceandfire:textures/models/deathworm/deathworm_white.png");
-    public static final ResourceLocation TEXTURE_YELLOW = new ResourceLocation("iceandfire:textures/models/deathworm/deathworm_yellow.png");
+    public static final ResourceLocation TEXTURE_RED = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/deathworm/deathworm_red.png");
+    public static final ResourceLocation TEXTURE_WHITE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/deathworm/deathworm_white.png");
+    public static final ResourceLocation TEXTURE_YELLOW = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/deathworm/deathworm_yellow.png");
 
     public RenderDeathWorm(EntityRendererProvider.Context context) {
         super(context, new ModelDeathWorm(), 0);

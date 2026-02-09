@@ -2,20 +2,20 @@ package com.github.alexthe666.iceandfire.client.render.entity;
 
 import com.github.alexthe666.iceandfire.client.model.ModelSiren;
 import com.github.alexthe666.iceandfire.entity.EntitySiren;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderSiren extends MobRenderer<EntitySiren, ModelSiren> {
 
-    public static final ResourceLocation TEXTURE_0 = new ResourceLocation("iceandfire:textures/models/siren/siren_0.png");
-    public static final ResourceLocation TEXTURE_0_AGGRESSIVE = new ResourceLocation("iceandfire:textures/models/siren/siren_0_aggressive.png");
-    public static final ResourceLocation TEXTURE_1 = new ResourceLocation("iceandfire:textures/models/siren/siren_1.png");
-    public static final ResourceLocation TEXTURE_1_AGGRESSIVE = new ResourceLocation("iceandfire:textures/models/siren/siren_1_aggressive.png");
-    public static final ResourceLocation TEXTURE_2 = new ResourceLocation("iceandfire:textures/models/siren/siren_2.png");
-    public static final ResourceLocation TEXTURE_2_AGGRESSIVE = new ResourceLocation("iceandfire:textures/models/siren/siren_2_aggressive.png");
+    public static final ResourceLocation TEXTURE_0 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/siren/siren_0.png");
+    public static final ResourceLocation TEXTURE_0_AGGRESSIVE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/siren/siren_0_aggressive.png");
+    public static final ResourceLocation TEXTURE_1 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/siren/siren_1.png");
+    public static final ResourceLocation TEXTURE_1_AGGRESSIVE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/siren/siren_1_aggressive.png");
+    public static final ResourceLocation TEXTURE_2 = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/siren/siren_2.png");
+    public static final ResourceLocation TEXTURE_2_AGGRESSIVE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/siren/siren_2_aggressive.png");
 
     public RenderSiren(EntityRendererProvider.Context context) {
         super(context, new ModelSiren(), 0.8F);

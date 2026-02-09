@@ -57,7 +57,7 @@ public class CustomizeToDragon extends LootItemConditionalFunction {
         return IafLootRegistry.CUSTOMIZE_TO_DRAGON;
     }
 
-    public static class Serializer extends LootItemConditionalFunction.Serializer<CustomizeToDragon> {
+    public static class Serializer /* TODO: LootItemConditionalFunction.Serializer removed in 1.21 - use Codec */<CustomizeToDragon> {
         public Serializer() {
             super();
         }

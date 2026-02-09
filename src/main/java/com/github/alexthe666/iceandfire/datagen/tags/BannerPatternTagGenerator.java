@@ -9,10 +9,10 @@ import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.entity.BannerPattern;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-import javax.annotation.Nullable;
 import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nullable;
 
 public class BannerPatternTagGenerator extends TagsProvider<BannerPattern> {
     public static final TagKey<BannerPattern> FIRE_BANNER_PATTERN = create("pattern_item/fire");
@@ -63,7 +63,7 @@ public class BannerPatternTagGenerator extends TagsProvider<BannerPattern> {
     }
 
     private static TagKey<BannerPattern> create(String name) {
-        return TagKey.create(Registries.BANNER_PATTERN, new ResourceLocation(IceAndFire.MODID, name));
+        return TagKey.create(Registries.BANNER_PATTERN, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name));
     }
 
     @Override
