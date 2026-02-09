@@ -8,7 +8,7 @@ import com.github.alexthe666.iceandfire.entity.*;
 import com.github.alexthe666.iceandfire.entity.ai.AiDebug;
 import com.github.alexthe666.iceandfire.entity.ai.EntitySheepAIFollowCyclops;
 import com.github.alexthe666.iceandfire.entity.ai.VillagerAIFearUntamed;
-import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
+import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import com.github.alexthe666.iceandfire.entity.util.IAnimalFear;
 import com.github.alexthe666.iceandfire.entity.util.IVillagerFear;
@@ -24,9 +24,11 @@ import com.github.alexthe666.iceandfire.world.gen.WorldGenFireDragonCave;
 import com.github.alexthe666.iceandfire.world.gen.WorldGenIceDragonCave;
 import com.github.alexthe666.iceandfire.world.gen.WorldGenLightningDragonCave;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -232,12 +234,11 @@ public class ServerEvents {
     @SubscribeEvent
     public void onEntityFall(final LivingFallEvent event) {
         if (event.getEntity() instanceof Player) {
-            EntityDataProvider.getCapability(event.getEntity()).ifPresent(data -> {
-                if (data.miscData.hasDismounted) {
-                    event.setDamageMultiplier(0);
-                    data.miscData.setDismounted(false);
-                }
-            });
+            var data = CapabilityHandler.getEntityData(event.getEntity());
+            if (data.miscData.hasDismounted) {
+                event.setDamageMultiplier(0);
+                data.miscData.setDismounted(false);
+            }
         }
     }
 
@@ -319,11 +320,10 @@ public class ServerEvents {
             Entity attacker = event.getSource().getEntity();
 
             if (attacker instanceof LivingEntity) {
-                EntityDataProvider.getCapability(attacker).ifPresent(data -> {
-                    if (data.miscData.loveTicks > 0) {
-                        event.setCanceled(true);
-                    }
-                });
+                var data = CapabilityHandler.getEntityData(attacker);
+                if (data.miscData.loveTicks > 0) {
+                    event.setCanceled(true);
+                }
 
                 if (isChicken(event.getEntity())) {
                     signalChickenAlarm(event.getEntity(), (LivingEntity) attacker);
@@ -383,11 +383,12 @@ public class ServerEvents {
 
                         if (stack.getEnchantmentLevel(Enchantments.SILK_TOUCH) > 0) {
                             ItemStack statuette = new ItemStack(IafItemRegistry.STONE_STATUE.get());
-                            CompoundTag tag = statuette.getOrCreateTag();
+                            CompoundTag tag = new CompoundTag();
                             tag.putBoolean("IAFStoneStatuePlayerEntity", statue.getTrappedEntityTypeString().equalsIgnoreCase("minecraft:player"));
                             tag.putString("IAFStoneStatueEntityID", statue.getTrappedEntityTypeString());
                             tag.put("IAFStoneStatueNBT", writtenTag);
                             statue.addAdditionalSaveData(tag);
+                            statuette.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 
                             if (!statue.level().isClientSide()) {
                                 statue.spawnAtLocation(statuette, 1);
@@ -407,11 +408,8 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onEntityDie(LivingDeathEvent event) {
-        EntityDataProvider.getCapability(event.getEntity()).ifPresent(data -> {
-            if (event.getEntity().level().isClientSide()) {
-                return;
-            }
-
+        if (!event.getEntity().level().isClientSide()) {
+            var data = CapabilityHandler.getEntityData(event.getEntity());
             if (!data.chainData.getChainedTo().isEmpty()) {
                 ItemEntity entityitem = new ItemEntity(event.getEntity().level(),
                         event.getEntity().getX(),
@@ -423,7 +421,7 @@ public class ServerEvents {
 
                 data.chainData.clearChains();
             }
-        });
+        }
 
         if (event.getEntity().getUUID().equals(ServerEvents.ALEX_UUID)) {
             event.getEntity().spawnAtLocation(new ItemStack(IafItemRegistry.WEEZER_BLUE_ALBUM.get()), 1);
@@ -481,18 +479,17 @@ public class ServerEvents {
     public void onEntityInteract(final PlayerInteractEvent.EntityInteract event) {
         // Handle chain removal
         if (event.getTarget() instanceof LivingEntity target) {
-            EntityDataProvider.getCapability(target).ifPresent(data -> {
-                if (data.chainData.isChainedTo(event.getEntity())) {
-                    data.chainData.removeChain(event.getEntity());
+            var data = CapabilityHandler.getEntityData(target);
+            if (data.chainData.isChainedTo(event.getEntity())) {
+                data.chainData.removeChain(event.getEntity());
 
-                    if (!event.getLevel().isClientSide()) {
-                        event.getTarget().spawnAtLocation(IafItemRegistry.CHAIN.get(), 1);
-                    }
-
-                    event.setCanceled(true);
-                    event.setCancellationResult(InteractionResult.SUCCESS);
+                if (!event.getLevel().isClientSide()) {
+                    event.getTarget().spawnAtLocation(IafItemRegistry.CHAIN.get(), 1);
                 }
-            });
+
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+            }
         }
 
         // Handle debug path render

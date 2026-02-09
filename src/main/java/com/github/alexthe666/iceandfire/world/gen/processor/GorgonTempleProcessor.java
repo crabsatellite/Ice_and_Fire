@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
 public class GorgonTempleProcessor extends StructureProcessor {
 
     public static final GorgonTempleProcessor INSTANCE = new GorgonTempleProcessor();
-    public static final Codec<GorgonTempleProcessor> CODEC = Codec.unit(() -> INSTANCE);
+    public static final MapCodec<GorgonTempleProcessor> CODEC = MapCodec.unit(INSTANCE);
 
     public GorgonTempleProcessor() {
     }
@@ -41,7 +41,7 @@ public class GorgonTempleProcessor extends StructureProcessor {
     }
 
     @Override
-    protected @NotNull StructureProcessorType getType() {
-        return IafProcessors.GORGONTEMPLEPROCESSOR.get();
+    protected @NotNull StructureProcessorType<?> getType() {
+        return IafProcessors.GORGONTEMPLEPROCESSOR.value();
     }
 }

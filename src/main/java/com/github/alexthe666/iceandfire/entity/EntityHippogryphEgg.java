@@ -3,9 +3,9 @@ package com.github.alexthe666.iceandfire.entity;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,10 +41,6 @@ public class EntityHippogryphEgg extends ThrownEgg {
         this.setOwner(throwerIn);
     }
 
-    @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return super.getAddEntityPacket() /* NetworkHooks removed in 1.21 - entities use vanilla spawning */;
-    }
 
     @Override
     public void handleEntityEvent(byte id) {
@@ -68,9 +64,9 @@ public class EntityHippogryphEgg extends ThrownEgg {
             hippogryph.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
             if (itemstack != null) {
                 int variant = 0;
-                CompoundTag tag = itemstack.getTag();
-                if (tag != null) {
-                    variant = tag.getInt("EggOrdinal");
+                CustomData customData = itemstack.get(DataComponents.CUSTOM_DATA);
+                if (customData != null) {
+                    variant = customData.copyTag().getInt("EggOrdinal");
                 }
                 hippogryph.setVariant(variant);
             }

@@ -5,8 +5,8 @@ import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
@@ -35,8 +36,10 @@ public class ItemDragonHorn extends Item {
     }
 
     public static int getDragonType(ItemStack stack) {
-        if (stack.getTag() != null) {
-            String id = stack.getTag().getString("DragonHornEntityID");
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            CompoundTag tag = customData.copyTag();
+            String id = tag.getString("DragonHornEntityID");
             if (EntityType.byString(id).isPresent()) {
                 EntityType entityType = EntityType.byString(id).get();
                 if (entityType == IafEntityRegistry.FIRE_DRAGON.get())
@@ -56,14 +59,16 @@ public class ItemDragonHorn extends Item {
 
     @Override
     public void onCraftedBy(ItemStack itemStack, @NotNull Level world, @NotNull Player player) {
-        itemStack.setTag(new CompoundTag());
+        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(new CompoundTag()));
     }
 
 
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack stack, Player playerIn, @NotNull LivingEntity target, @NotNull InteractionHand hand) {
         ItemStack trueStack = playerIn.getItemInHand(hand);
-        if (!playerIn.level().isClientSide && hand == InteractionHand.MAIN_HAND && target instanceof EntityDragonBase && ((EntityDragonBase) target).isOwnedBy(playerIn) && (trueStack.getTag() == null || (trueStack.getTag() != null && trueStack.getTag().getCompound("EntityTag").isEmpty()))) {
+        CustomData existingData = trueStack.get(DataComponents.CUSTOM_DATA);
+        boolean isEmpty = existingData == null || existingData.copyTag().getCompound("EntityTag").isEmpty();
+        if (!playerIn.level().isClientSide && hand == InteractionHand.MAIN_HAND && target instanceof EntityDragonBase && ((EntityDragonBase) target).isOwnedBy(playerIn) && isEmpty) {
             CompoundTag newTag = new CompoundTag();
 
             CompoundTag entityTag = new CompoundTag();
@@ -71,7 +76,7 @@ public class ItemDragonHorn extends Item {
             newTag.put("EntityTag", entityTag);
 
             newTag.putString("DragonHornEntityID", BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
-            trueStack.setTag(newTag);
+            trueStack.set(DataComponents.CUSTOM_DATA, CustomData.of(newTag));
 
             playerIn.swing(hand);
             playerIn.level().playSound(playerIn, playerIn.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.NEUTRAL, 3.0F, 0.75F);
@@ -88,27 +93,30 @@ public class ItemDragonHorn extends Item {
         if (context.getClickedFace() != Direction.UP)
             return InteractionResult.FAIL;
         ItemStack stack = context.getItemInHand();
-        if (stack.getTag() != null && !stack.getTag().getString("DragonHornEntityID").isEmpty()) {
-            Level world = context.getLevel();
-            String id = stack.getTag().getString("DragonHornEntityID");
-            EntityType type = EntityType.byString(id).orElse(null);
-            if (type != null) {
-                Entity entity = type.create(world);
-                if (entity instanceof EntityDragonBase) {
-                    EntityDragonBase dragon = (EntityDragonBase) entity;
-                    dragon.load(stack.getTag().getCompound("EntityTag"));
-                }
-                //Still needed to allow for intercompatibility
-                if (stack.getTag().contains("EntityUUID"))
-                    entity.setUUID(stack.getTag().getUUID("EntityUUID"));
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            CompoundTag tag = customData.copyTag();
+            if (!tag.getString("DragonHornEntityID").isEmpty()) {
+                Level world = context.getLevel();
+                String id = tag.getString("DragonHornEntityID");
+                EntityType type = EntityType.byString(id).orElse(null);
+                if (type != null) {
+                    Entity entity = type.create(world);
+                    if (entity instanceof EntityDragonBase) {
+                        EntityDragonBase dragon = (EntityDragonBase) entity;
+                        dragon.load(tag.getCompound("EntityTag"));
+                    }
+                    //Still needed to allow for intercompatibility
+                    if (tag.contains("EntityUUID"))
+                        entity.setUUID(tag.getUUID("EntityUUID"));
 
-                entity.absMoveTo(context.getClickedPos().getX() + 0.5D, (context.getClickedPos().getY() + 1), context.getClickedPos().getZ() + 0.5D, 180 + (context.getHorizontalDirection()).toYRot(), 0.0F);
-                if (world.addFreshEntity(entity)) {
-                    CompoundTag tag = stack.getTag();
-                    tag.remove("DragonHornEntityID");
-                    tag.remove("EntityTag");
-                    tag.remove("EntityUUID");
-                    stack.setTag(tag);
+                    entity.absMoveTo(context.getClickedPos().getX() + 0.5D, (context.getClickedPos().getY() + 1), context.getClickedPos().getZ() + 0.5D, 180 + (context.getHorizontalDirection()).toYRot(), 0.0F);
+                    if (world.addFreshEntity(entity)) {
+                        tag.remove("DragonHornEntityID");
+                        tag.remove("EntityTag");
+                        tag.remove("EntityUUID");
+                        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+                    }
                 }
             }
         }
@@ -117,16 +125,18 @@ public class ItemDragonHorn extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level worldIn, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        if (stack.getTag() != null) {
-            CompoundTag entityTag = stack.getTag().getCompound("EntityTag");
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            CompoundTag tag = customData.copyTag();
+            CompoundTag entityTag = tag.getCompound("EntityTag");
             if (!entityTag.isEmpty()) {
-                String id = stack.getTag().getString("DragonHornEntityID");
+                String id = tag.getString("DragonHornEntityID");
                 if (EntityType.byString(id).isPresent()) {
                     EntityType type = EntityType.byString(id).get();
                     tooltip.add((Component.translatable(type.getDescriptionId())).withStyle(getTextColorForEntityType(type)));
                     String name = (Component.translatable("dragon.unnamed")).getString();
                     if (!entityTag.getString("CustomName").isEmpty()) {
-                        MutableComponent component = Component.Serializer.fromJson(entityTag.getString("CustomName"));
+                        MutableComponent component = Component.Serializer.fromJson(entityTag.getString("CustomName"), worldIn.registryAccess());
                         if (component != null)
                             name = component.getString();
                     }

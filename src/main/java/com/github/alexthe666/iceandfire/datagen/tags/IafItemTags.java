@@ -296,11 +296,12 @@ public class IafItemTags extends ItemTagsProvider {
             } else if (item instanceof ArmorItem armorItem) {
                 tag(Tags.Items.ARMORS).add(item);
 
-                switch (armorItem.getType()) {
-                    case HELMET -> tag(Tags.Items.ARMORS_HELMETS).add(item);
-                    case CHESTPLATE -> tag(Tags.Items.ARMORS_CHESTPLATES).add(item);
-                    case LEGGINGS -> tag(Tags.Items.ARMORS_LEGGINGS).add(item);
-                    case BOOTS -> tag(Tags.Items.ARMORS_BOOTS).add(item);
+                switch (armorItem.getEquipmentSlot()) {
+                    case HEAD -> tag(Tags.Items.ARMORS_HELMETS).add(item);
+                    case CHEST -> tag(Tags.Items.ARMORS_CHESTPLATES).add(item);
+                    case LEGS -> tag(Tags.Items.ARMORS_LEGGINGS).add(item);
+                    case FEET -> tag(Tags.Items.ARMORS_BOOTS).add(item);
+                    default -> {}
                 }
             } else if (item instanceof ItemMobSkull) {
                 tag(MOB_SKULLS).add(item);

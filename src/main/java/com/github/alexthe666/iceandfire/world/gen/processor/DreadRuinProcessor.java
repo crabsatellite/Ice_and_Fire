@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
 public class DreadRuinProcessor extends StructureProcessor {
 
     public static final DreadRuinProcessor INSTANCE = new DreadRuinProcessor();
-    public static final Codec<DreadRuinProcessor> CODEC = Codec.unit(() -> INSTANCE);
+    public static final MapCodec<DreadRuinProcessor> CODEC = MapCodec.unit(INSTANCE);
 
     public DreadRuinProcessor() {
     }
@@ -68,8 +68,8 @@ public class DreadRuinProcessor extends StructureProcessor {
     }
 
     @Override
-    protected @NotNull StructureProcessorType getType() {
-        return IafProcessors.DREADRUINPROCESSOR.get();
+    protected @NotNull StructureProcessorType<?> getType() {
+        return IafProcessors.DREADRUINPROCESSOR.value();
     }
 
     private EntityType getRandomMobForMobSpawner(RandomSource random) {

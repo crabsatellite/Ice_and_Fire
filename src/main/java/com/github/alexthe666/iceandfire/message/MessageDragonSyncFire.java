@@ -3,70 +3,54 @@ package com.github.alexthe666.iceandfire.message;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageDragonSyncFire(int dragonId, double posX, double posY, double posZ, int syncType) implements CustomPacketPayload {
 
-public class MessageDragonSyncFire {
+    public static final CustomPacketPayload.Type<MessageDragonSyncFire> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "dragon_sync_fire"));
 
-    public int dragonId;
-    public double posX;
-    public double posY;
-    public double posZ;
-    public int syncType;
+    public static final StreamCodec<FriendlyByteBuf, MessageDragonSyncFire> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageDragonSyncFire::write, MessageDragonSyncFire::new);
 
-    public MessageDragonSyncFire(int dragonId, double posX, double posY, double posZ, int syncType) {
-        this.dragonId = dragonId;
-        this.posX = posX;
-        this.posY = posY;
-        this.posZ = posZ;
-        this.syncType = syncType;
+    public MessageDragonSyncFire(FriendlyByteBuf buf) {
+        this(buf.readInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readInt());
     }
 
-    public MessageDragonSyncFire() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(dragonId);
+        buf.writeDouble(posX);
+        buf.writeDouble(posY);
+        buf.writeDouble(posZ);
+        buf.writeInt(syncType);
     }
 
-    public static MessageDragonSyncFire read(FriendlyByteBuf buf) {
-        return new MessageDragonSyncFire(buf.readInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readInt());
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static void write(MessageDragonSyncFire message, FriendlyByteBuf buf) {
-        buf.writeInt(message.dragonId);
-        buf.writeDouble(message.posX);
-        buf.writeDouble(message.posY);
-        buf.writeDouble(message.posZ);
-        buf.writeInt(message.syncType);
-    }
+    public static void handle(final MessageDragonSyncFire message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player;
+            if (context.flow().isClientbound()) {
+                player = IceAndFire.PROXY.getClientSidePlayer();
+            } else {
+                player = context.player();
+            }
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.dragonId());
 
-        public static void handle(final MessageDragonSyncFire message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
-
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
-
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
+                if (entity instanceof EntityDragonBase dragon) {
+                    dragon.stimulateFire(message.posX(), message.posY(), message.posZ(), message.syncType());
                 }
-
-                if (player != null) {
-                    Entity entity = player.level().getEntity(message.dragonId);
-
-                    if (entity instanceof EntityDragonBase dragon) {
-                        dragon.stimulateFire(message.posX, message.posY, message.posZ, message.syncType);
-                    }
-                }
-            });
-
-            context;
-        }
+            }
+        });
     }
-
 }

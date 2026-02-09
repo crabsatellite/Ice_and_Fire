@@ -3,8 +3,6 @@ package com.github.alexthe666.iceandfire.entity;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,9 +25,6 @@ public class EntityAmphithereArrow extends AbstractArrow {
         this.setBaseDamage(2.5F);
     }
 
-    public EntityAmphithereArrow(PlayMessages.SpawnEntity spawnEntity, Level world) {
-        this(IafEntityRegistry.AMPHITHERE_ARROW.get(), world);
-    }
 
     public EntityAmphithereArrow(EntityType type, LivingEntity shooter, Level worldIn) {
         super(type, shooter, worldIn);
@@ -37,10 +32,6 @@ public class EntityAmphithereArrow extends AbstractArrow {
     }
 
 
-    @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return super.getAddEntityPacket() /* NetworkHooks removed in 1.21 - entities use vanilla spawning */;
-    }
 
     @Override
     public void tick() {

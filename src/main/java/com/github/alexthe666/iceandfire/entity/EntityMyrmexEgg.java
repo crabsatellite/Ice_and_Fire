@@ -10,7 +10,9 @@ import com.github.alexthe666.iceandfire.world.MyrmexWorldData;
 import com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -66,11 +68,11 @@ public class EntityMyrmexEgg extends LivingEntity implements IBlacklistedFromSta
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.getEntityData().define(MYRMEX_TYPE, false);
-        this.getEntityData().define(MYRMEX_AGE, 0);
-        this.getEntityData().define(MYRMEX_CASTE, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(MYRMEX_TYPE, false);
+        builder.define(MYRMEX_AGE, 0);
+        builder.define(MYRMEX_CASTE, 0);
     }
 
 
@@ -202,7 +204,7 @@ public class EntityMyrmexEgg extends LivingEntity implements IBlacklistedFromSta
         ItemStack egg = new ItemStack(this.isJungle() ? IafItemRegistry.MYRMEX_JUNGLE_EGG.get() : IafItemRegistry.MYRMEX_DESERT_EGG.get(), 1);
         CompoundTag newTag = new CompoundTag();
         newTag.putInt("EggOrdinal", this.getMyrmexCaste());
-        egg.setTag(newTag);
+        egg.set(DataComponents.CUSTOM_DATA, CustomData.of(newTag));
         return egg;
     }
 

@@ -3,16 +3,21 @@ package com.github.alexthe666.iceandfire.world;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+
+import java.util.function.Supplier;
 
 public class IafMobSpawnBiomeModifier implements BiomeModifier {
-    private static final DeferredHolder<Codec<? extends BiomeModifier>> SERIALIZER = RegistryObject.create(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "iaf_mob_spawns"), NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, IceAndFire.MODID);
+    public static final DeferredRegister<MapCodec<? extends BiomeModifier>> BIOME_MODIFIER_SERIALIZERS =
+            DeferredRegister.create(NeoForgeRegistries.BIOME_MODIFIER_SERIALIZERS, IceAndFire.MODID);
+
+    public static final Supplier<MapCodec<IafMobSpawnBiomeModifier>> SERIALIZER =
+            BIOME_MODIFIER_SERIALIZERS.register("iaf_mob_spawns", IafMobSpawnBiomeModifier::makeCodec);
 
     public IafMobSpawnBiomeModifier() {
     }
@@ -24,12 +29,12 @@ public class IafMobSpawnBiomeModifier implements BiomeModifier {
         }
     }
 
-
-    public Codec<? extends BiomeModifier> codec() {
+    @Override
+    public MapCodec<? extends BiomeModifier> codec() {
         return SERIALIZER.get();
     }
 
-    public static Codec<IafMobSpawnBiomeModifier> makeCodec() {
-        return Codec.unit(IafMobSpawnBiomeModifier::new);
+    public static MapCodec<IafMobSpawnBiomeModifier> makeCodec() {
+        return MapCodec.unit(IafMobSpawnBiomeModifier::new);
     }
 }

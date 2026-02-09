@@ -12,18 +12,16 @@ import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.item.IafTabRegistry;
 import com.github.alexthe666.iceandfire.loot.IafLootRegistry;
 import com.github.alexthe666.iceandfire.message.*;
-import com.github.alexthe666.iceandfire.recipe.IafBannerPatterns;
+import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
 import com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry;
 import com.github.alexthe666.iceandfire.recipe.IafRecipeSerializers;
 import com.github.alexthe666.iceandfire.world.*;
-import net.minecraft.resources.ResourceLocation;
+import com.mojang.serialization.Codec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -33,14 +31,11 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.network.NetworkDirection;
-import net.neoforged.neoforge.network.NetworkRegistry;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.simple.// TODO: SimpleChannel removed - implement CustomPacketPayload;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import com.mojang.serialization.Codec;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -48,41 +43,30 @@ import org.apache.logging.log4j.Logger;
 public class IceAndFire {
     public static final Logger LOGGER = LogManager.getLogger();
     public static final String MODID = "iceandfire";
-    public static final // TODO: SimpleChannel removed - implement CustomPacketPayload NETWORK_WRAPPER;
-    private static final String PROTOCOL_VERSION = Integer.toString(1);
     public static boolean DEBUG = true;
     public static String VERSION = "UNKNOWN";
-    public static CommonProxy PROXY = // TODO: Replace with FMLEnvironment.dist pattern
-// DistExecutor.safeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
-    private static int packetsRegistered = 0;
+    public static CommonProxy PROXY;
 
-    static {
-        NetworkRegistry.ChannelBuilder channel = NetworkRegistry.ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath("iceandfire", "main_channel"));
-        String version = PROTOCOL_VERSION;
-        version.getClass();
-        channel = channel.clientAcceptedVersions(version::equals);
-        version = PROTOCOL_VERSION;
-        version.getClass();
-        NETWORK_WRAPPER = channel.serverAcceptedVersions(version::equals).networkProtocolVersion(() -> PROTOCOL_VERSION).simpleChannel();
-    }
+    public IceAndFire(IEventBus modBus, ModContainer modContainer) {
+        // Initialize PROXY based on dist
+        if (FMLEnvironment.dist.isClient()) {
+            PROXY = new ClientProxy();
+        } else {
+            PROXY = new CommonProxy();
+        }
 
-    public IceAndFire() {
         try {
             ModContainer mod = ModList.get().getModContainerById(IceAndFire.MODID).orElseThrow(NullPointerException::new);
             VERSION = mod.getModInfo().getVersion().toString();
         } catch (Exception ignored) {
         }
-        IEventBus modBus = // TODO: Get IEventBus from constructor parameter instead;
 
-
-        final ModLoadingContext modLoadingContext = ModLoadingContext.get();
-
-        modLoadingContext.registerConfig(ModConfig.Type.CLIENT, ConfigHolder.CLIENT_SPEC);
-        modLoadingContext.registerConfig(ModConfig.Type.COMMON, ConfigHolder.SERVER_SPEC);
+        // Register configs using modContainer (1.21.1 NeoForge pattern)
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ConfigHolder.CLIENT_SPEC);
+        modContainer.registerConfig(ModConfig.Type.COMMON, ConfigHolder.SERVER_SPEC);
         PROXY.init();
 
         NeoForge.EVENT_BUS.addListener(IceAndFire::onServerStarted);
-
 
         final DeferredRegister<Codec<? extends BiomeModifier>> biomeModifiers = DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, IceAndFire.MODID);
         biomeModifiers.register(modBus);
@@ -97,11 +81,12 @@ public class IceAndFire {
         IafPlacementFilterRegistry.PLACEMENT_MODIFIER_TYPES.register(modBus);
         IafWorldRegistry.FEATURES.register(modBus);
         IafRecipeRegistry.RECIPE_TYPE.register(modBus);
-        IafBannerPatterns.BANNERS.register(modBus);
         IafStructureTypes.STRUCTURE_TYPES.register(modBus);
         IafContainerRegistry.CONTAINERS.register(modBus);
         IafRecipeSerializers.SERIALIZERS.register(modBus);
         IafProcessors.PROCESSORS.register(modBus);
+        IafLootRegistry.FUNCTIONS.register(modBus);
+        IafSoundRegistry.SOUNDS.register(modBus);
 
         IafVillagerRegistry.POI_TYPES.register(modBus);
         IafVillagerRegistry.PROFESSIONS.register(modBus);
@@ -111,6 +96,7 @@ public class IceAndFire {
         modBus.addListener(IceAndFire::setup);
         modBus.addListener(IceAndFire::setupComplete);
         modBus.addListener(IceAndFire::setupClient);
+        modBus.addListener(IceAndFire::onRegisterPayloads);
     }
 
     public static void onServerStarted(ServerStartedEvent event) {
@@ -119,72 +105,55 @@ public class IceAndFire {
         IafWorldRegistry.LOADED_FEATURES.clear();
     }
 
-    public static <MSG> void sendMSGToServer(MSG message) {
+    public static void sendMSGToServer(CustomPacketPayload message) {
         PacketDistributor.sendToServer(message);
     }
 
-    public static <MSG> void sendMSGToAll(MSG message) {
-        for (ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
-            NETWORK_WRAPPER.sendTo(message, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
-        }
+    public static void sendMSGToAll(CustomPacketPayload message) {
+        PacketDistributor.sendToAllPlayers(message);
     }
 
-    public static <MSG> void sendMSGToPlayer(MSG message, ServerPlayer player) {
-        NETWORK_WRAPPER.sendTo(message, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
+    public static void sendMSGToPlayer(CustomPacketPayload message, ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, message);
+    }
+
+    private static void onRegisterPayloads(final RegisterPayloadHandlersEvent event) {
+        final PayloadRegistrar registrar = event.registrar(MODID).versioned("1.0");
+
+        // Bidirectional packets (sent both client->server and server->client)
+        registrar.playBidirectional(MessageDaytime.TYPE, MessageDaytime.STREAM_CODEC, MessageDaytime::handle);
+        registrar.playBidirectional(MessageDeathWormHitbox.TYPE, MessageDeathWormHitbox.STREAM_CODEC, MessageDeathWormHitbox::handle);
+        registrar.playBidirectional(MessageDragonSetBurnBlock.TYPE, MessageDragonSetBurnBlock.STREAM_CODEC, MessageDragonSetBurnBlock::handle);
+        registrar.playBidirectional(MessageDragonSyncFire.TYPE, MessageDragonSyncFire.STREAM_CODEC, MessageDragonSyncFire::handle);
+        registrar.playBidirectional(MessageGetMyrmexHive.TYPE, MessageGetMyrmexHive.STREAM_CODEC, MessageGetMyrmexHive::handle);
+        registrar.playBidirectional(MessageMyrmexSettings.TYPE, MessageMyrmexSettings.STREAM_CODEC, MessageMyrmexSettings::handle);
+        registrar.playBidirectional(MessageSetMyrmexHiveNull.TYPE, MessageSetMyrmexHiveNull.STREAM_CODEC, MessageSetMyrmexHiveNull::handle);
+        registrar.playBidirectional(MessageSirenSong.TYPE, MessageSirenSong.STREAM_CODEC, MessageSirenSong::handle);
+        registrar.playBidirectional(MessageSpawnParticleAt.TYPE, MessageSpawnParticleAt.STREAM_CODEC, MessageSpawnParticleAt::handle);
+        registrar.playBidirectional(MessageStartRidingMob.TYPE, MessageStartRidingMob.STREAM_CODEC, MessageStartRidingMob::handle);
+        registrar.playBidirectional(MessageUpdateDragonforge.TYPE, MessageUpdateDragonforge.STREAM_CODEC, MessageUpdateDragonforge::handle);
+        registrar.playBidirectional(MessageUpdateLectern.TYPE, MessageUpdateLectern.STREAM_CODEC, MessageUpdateLectern::handle);
+        registrar.playBidirectional(MessageUpdatePixieHouse.TYPE, MessageUpdatePixieHouse.STREAM_CODEC, MessageUpdatePixieHouse::handle);
+        registrar.playBidirectional(MessageUpdatePixieHouseModel.TYPE, MessageUpdatePixieHouseModel.STREAM_CODEC, MessageUpdatePixieHouseModel::handle);
+        registrar.playBidirectional(MessageUpdatePixieJar.TYPE, MessageUpdatePixieJar.STREAM_CODEC, MessageUpdatePixieJar::handle);
+        registrar.playBidirectional(MessageUpdatePodium.TYPE, MessageUpdatePodium.STREAM_CODEC, MessageUpdatePodium::handle);
+
+        // Server-bound packets (client -> server only)
+        registrar.playToServer(MessageDragonControl.TYPE, MessageDragonControl.STREAM_CODEC, MessageDragonControl::handle);
+        registrar.playToServer(MessageHippogryphArmor.TYPE, MessageHippogryphArmor.STREAM_CODEC, MessageHippogryphArmor::handle);
+        registrar.playToServer(MessageMultipartInteract.TYPE, MessageMultipartInteract.STREAM_CODEC, MessageMultipartInteract::handle);
+        registrar.playToServer(MessagePlayerHitMultipart.TYPE, MessagePlayerHitMultipart.STREAM_CODEC, MessagePlayerHitMultipart::handle);
+        registrar.playToServer(MessageSwingArm.TYPE, MessageSwingArm.STREAM_CODEC, MessageSwingArm::handle);
+
+        // Client-bound packets (server -> client only)
+        registrar.playToClient(MessageSyncPath.TYPE, MessageSyncPath.STREAM_CODEC, MessageSyncPath::handle);
+        registrar.playToClient(MessageSyncPathReached.TYPE, MessageSyncPathReached.STREAM_CODEC, MessageSyncPathReached::handle);
+        registrar.playToClient(SyncEntityData.TYPE, SyncEntityData.STREAM_CODEC, SyncEntityData::handle);
     }
 
     private static void setup(final FMLCommonSetupEvent event) {
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageDaytime.class, MessageDaytime::write, MessageDaytime::read, MessageHandler.handle(MessageDaytime.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageDeathWormHitbox.class, MessageDeathWormHitbox::write, MessageDeathWormHitbox::read, MessageHandler.handle(MessageDeathWormHitbox.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageDragonControl.class, MessageDragonControl::write, MessageDragonControl::read, MessageHandler.handle(MessageDragonControl.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageDragonSetBurnBlock.class, MessageDragonSetBurnBlock::write, MessageDragonSetBurnBlock::read, MessageHandler.handle(MessageDragonSetBurnBlock.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageDragonSyncFire.class, MessageDragonSyncFire::write, MessageDragonSyncFire::read, MessageHandler.handle(MessageDragonSyncFire.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageGetMyrmexHive.class, MessageGetMyrmexHive::write, MessageGetMyrmexHive::read, MessageHandler.handle(MessageGetMyrmexHive.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageMyrmexSettings.class, MessageMyrmexSettings::write, MessageMyrmexSettings::read, MessageHandler.handle(MessageMyrmexSettings.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageHippogryphArmor.class, MessageHippogryphArmor::write, MessageHippogryphArmor::read, MessageHandler.handle(MessageHippogryphArmor.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageMultipartInteract.class, MessageMultipartInteract::write, MessageMultipartInteract::read, MessageHandler.handle(MessageMultipartInteract.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessagePlayerHitMultipart.class, MessagePlayerHitMultipart::write, MessagePlayerHitMultipart::read, MessageHandler.handle(MessagePlayerHitMultipart.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageSetMyrmexHiveNull.class, MessageSetMyrmexHiveNull::write, MessageSetMyrmexHiveNull::read, MessageHandler.handle(MessageSetMyrmexHiveNull.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageSirenSong.class, MessageSirenSong::write, MessageSirenSong::read, MessageHandler.handle(MessageSirenSong.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageSpawnParticleAt.class, MessageSpawnParticleAt::write, MessageSpawnParticleAt::read, MessageHandler.handle(MessageSpawnParticleAt.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageStartRidingMob.class, MessageStartRidingMob::write, MessageStartRidingMob::read, MessageHandler.handle(MessageStartRidingMob.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageUpdatePixieHouse.class, MessageUpdatePixieHouse::write, MessageUpdatePixieHouse::read, MessageHandler.handle(MessageUpdatePixieHouse.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageUpdatePixieHouseModel.class, MessageUpdatePixieHouseModel::write, MessageUpdatePixieHouseModel::read, MessageHandler.handle(MessageUpdatePixieHouseModel.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageUpdatePixieJar.class, MessageUpdatePixieJar::write, MessageUpdatePixieJar::read, MessageHandler.handle(MessageUpdatePixieJar.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageUpdatePodium.class, MessageUpdatePodium::write, MessageUpdatePodium::read, MessageHandler.handle(MessageUpdatePodium.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageUpdateDragonforge.class, MessageUpdateDragonforge::write, MessageUpdateDragonforge::read, MessageHandler.handle(MessageUpdateDragonforge.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageUpdateLectern.class, MessageUpdateLectern::write, MessageUpdateLectern::read, MessageHandler.handle(MessageUpdateLectern.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageSyncPath.class, MessageSyncPath::write, MessageSyncPath::read, MessageHandler.handle(MessageSyncPath::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageSyncPathReached.class, MessageSyncPathReached::write, MessageSyncPathReached::read, MessageHandler.handle(MessageSyncPathReached::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageSwingArm.class, MessageSwingArm::write, MessageSwingArm::read, MessageHandler.handle(MessageSwingArm.Handler::handle));
-        // TODO: Use PayloadRegistrar.playToServer/playToClient/playBidirectional instead
-// NETWORK_WRAPPER.registerMessage(packetsRegistered++, SyncEntityData.class, SyncEntityData::encode, SyncEntityData::decode, SyncEntityData::handle);
         event.enqueueWork(() -> {
             PROXY.setup();
-            IafLootRegistry.init();
         });
     }
 

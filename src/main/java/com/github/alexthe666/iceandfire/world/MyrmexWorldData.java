@@ -4,6 +4,7 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.util.MyrmexHive;
 import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
@@ -32,8 +33,22 @@ public class MyrmexWorldData extends SavedData {
         this.setDirty();
     }
 
-    public MyrmexWorldData(CompoundTag compoundTag) {
-        this.load(compoundTag);
+    public static Factory<MyrmexWorldData> factory() {
+        return new SavedData.Factory<>(MyrmexWorldData::new, MyrmexWorldData::load, null);
+    }
+
+    public static MyrmexWorldData load(CompoundTag nbt, HolderLookup.Provider provider) {
+        MyrmexWorldData data = new MyrmexWorldData();
+        data.tickCounter = nbt.getInt("Tick");
+        ListTag nbttaglist = nbt.getList("Hives", 10);
+
+        for (int i = 0; i < nbttaglist.size(); ++i) {
+            CompoundTag CompoundNBT = nbttaglist.getCompound(i);
+            MyrmexHive village = new MyrmexHive();
+            village.readVillageDataFromNBT(CompoundNBT);
+            data.hiveList.add(village);
+        }
+        return data;
     }
 
     public static MyrmexWorldData get(Level world) {
@@ -41,7 +56,7 @@ public class MyrmexWorldData extends SavedData {
             ServerLevel overworld = world.getServer().getLevel(world.dimension());
 
             DimensionDataStorage storage = overworld.getDataStorage();
-            MyrmexWorldData data = storage.computeIfAbsent(MyrmexWorldData::new, MyrmexWorldData::new, IDENTIFIER);
+            MyrmexWorldData data = storage.computeIfAbsent(MyrmexWorldData.factory(), IDENTIFIER);
             if (data != null) {
                 data.world = world;
                 data.setDirty();
@@ -125,20 +140,8 @@ public class MyrmexWorldData extends SavedData {
         }
     }
 
-    public void load(CompoundTag nbt) {
-        this.tickCounter = nbt.getInt("Tick");
-        ListTag nbttaglist = nbt.getList("Hives", 10);
-
-        for (int i = 0; i < nbttaglist.size(); ++i) {
-            CompoundTag CompoundNBT = nbttaglist.getCompound(i);
-            MyrmexHive village = new MyrmexHive();
-            village.readVillageDataFromNBT(CompoundNBT);
-            this.hiveList.add(village);
-        }
-    }
-
     @Override
-    public @NotNull CompoundTag save(CompoundTag compound) {
+    public @NotNull CompoundTag save(@NotNull CompoundTag compound, HolderLookup.@NotNull Provider provider) {
         compound.putInt("Tick", this.tickCounter);
         ListTag nbttaglist = new ListTag();
 

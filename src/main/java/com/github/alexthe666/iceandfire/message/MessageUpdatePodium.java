@@ -1,65 +1,56 @@
 package com.github.alexthe666.iceandfire.message;
 
-import com.github.alexthe666.citadel.server.message.PacketBufferUtils;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityPodium;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageUpdatePodium(long blockPos, ItemStack heldStack) implements CustomPacketPayload {
 
-public class MessageUpdatePodium {
+    public static final CustomPacketPayload.Type<MessageUpdatePodium> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_podium"));
 
-    public long blockPos;
-    public ItemStack heldStack;
+    public static final StreamCodec<RegistryFriendlyByteBuf, MessageUpdatePodium> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageUpdatePodium::write, MessageUpdatePodium::read);
 
-    public MessageUpdatePodium(long blockPos, ItemStack heldStack) {
-        this.blockPos = blockPos;
-        this.heldStack = heldStack;
-
+    public static MessageUpdatePodium read(RegistryFriendlyByteBuf buf) {
+        long blockPos = buf.readLong();
+        ItemStack stack = ItemStack.STREAM_CODEC.decode(buf);
+        return new MessageUpdatePodium(blockPos, stack);
     }
 
-    public MessageUpdatePodium() {
+    public void write(RegistryFriendlyByteBuf buf) {
+        buf.writeLong(blockPos);
+        ItemStack.STREAM_CODEC.encode(buf, heldStack);
     }
 
-    public static MessageUpdatePodium read(FriendlyByteBuf buf) {
-        return new MessageUpdatePodium(buf.readLong(), PacketBufferUtils.readItemStack(buf));
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static void write(MessageUpdatePodium message, FriendlyByteBuf buf) {
-        buf.writeLong(message.blockPos);
-        PacketBufferUtils.writeItemStack(buf, message.heldStack);
-    }
+    public static void handle(final MessageUpdatePodium message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player;
+            if (context.flow().isClientbound()) {
+                player = IceAndFire.PROXY.getClientSidePlayer();
+            } else {
+                player = context.player();
+            }
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+            if (player != null) {
+                BlockPos pos = BlockPos.of(message.blockPos());
 
-        public static void handle(final MessageUpdatePodium message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
-
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
-
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
+                if (player.level().getBlockEntity(pos) instanceof TileEntityPodium podium) {
+                    podium.setItem(0, message.heldStack());
                 }
-
-                if (player != null) {
-                    BlockPos pos = BlockPos.of(message.blockPos);
-
-                    if (player.level().getBlockEntity(pos) instanceof TileEntityPodium podium) {
-                        podium.setItem(0, message.heldStack);
-                    }
-                }
-            });
-
-            context;
-        }
+            }
+        });
     }
 }

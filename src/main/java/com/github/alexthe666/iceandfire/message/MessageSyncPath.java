@@ -1,66 +1,30 @@
 package com.github.alexthe666.iceandfire.message;
 
+import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.render.pathfinding.PathfindingDebugRenderer;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.MNode;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.neoforge.network.NetworkDirection;
-import net.neoforged.neoforge.network.NetworkEvent;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Supplier;
 
 /**
  * Message to sync some path over to the client.
  */
-public class MessageSyncPath
-{
-    /**
-     * Set of visited nodes.
-     */
-    public Set<MNode> lastDebugNodesVisited = new HashSet<>();
+public record MessageSyncPath(Set<MNode> lastDebugNodesVisited, Set<MNode> lastDebugNodesNotVisited, Set<MNode> lastDebugNodesPath) implements CustomPacketPayload {
 
-    /**
-     * Set of not visited nodes.
-     */
-    public Set<MNode> lastDebugNodesNotVisited = new HashSet<>();
+    public static final CustomPacketPayload.Type<MessageSyncPath> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "sync_path"));
 
-    /**
-     * Set of chosen nodes for the path.
-     */
-    public Set<MNode> lastDebugNodesPath = new HashSet<>();
+    public static final StreamCodec<FriendlyByteBuf, MessageSyncPath> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageSyncPath::write, MessageSyncPath::read);
 
-    /**
-     * Create a new path message with the filled pathpoints.
-     */
-    public MessageSyncPath(final Set<MNode> lastDebugNodesVisited, final Set<MNode> lastDebugNodesNotVisited, final Set<MNode> lastDebugNodesPath) {
-        super();
-        this.lastDebugNodesVisited = lastDebugNodesVisited;
-        this.lastDebugNodesNotVisited = lastDebugNodesNotVisited;
-        this.lastDebugNodesPath = lastDebugNodesPath;
-    }
-
-    public void write(final FriendlyByteBuf buf) {
-        buf.writeInt(lastDebugNodesVisited.size());
-        for (final MNode MNode : lastDebugNodesVisited) {
-            MNode.serializeToBuf(buf);
-        }
-
-        buf.writeInt(lastDebugNodesNotVisited.size());
-        for (final MNode MNode : lastDebugNodesNotVisited) {
-            MNode.serializeToBuf(buf);
-        }
-
-        buf.writeInt(lastDebugNodesPath.size());
-        for (final MNode MNode : lastDebugNodesPath) {
-            MNode.serializeToBuf(buf);
-        }
-    }
-
-    public static MessageSyncPath read(final FriendlyByteBuf buf) {
+    public static MessageSyncPath read(FriendlyByteBuf buf) {
         int size = buf.readInt();
-
         Set<MNode> lastDebugNodesVisited = new HashSet<>();
         for (int i = 0; i < size; i++) {
             lastDebugNodesVisited.add(new MNode(buf));
@@ -81,22 +45,35 @@ public class MessageSyncPath
         return new MessageSyncPath(lastDebugNodesVisited, lastDebugNodesNotVisited, lastDebugNodesPath);
     }
 
-    public boolean handle(IPayloadContext contextSupplier) {
-        contextSupplier.get().enqueueWork(() -> {
-            contextSupplier.get();
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(lastDebugNodesVisited.size());
+        for (final MNode node : lastDebugNodesVisited) {
+            node.serializeToBuf(buf);
+        }
 
-            if (contextSupplier.get().getDirection() == NetworkDirection.PLAY_TO_CLIENT) {
-                PathfindingDebugRenderer.lastDebugNodesVisited = lastDebugNodesVisited;
-                PathfindingDebugRenderer.lastDebugNodesNotVisited = lastDebugNodesNotVisited;
-                PathfindingDebugRenderer.lastDebugNodesPath = lastDebugNodesPath;
-            }
-        });
-        return true;
+        buf.writeInt(lastDebugNodesNotVisited.size());
+        for (final MNode node : lastDebugNodesNotVisited) {
+            node.serializeToBuf(buf);
+        }
+
+        buf.writeInt(lastDebugNodesPath.size());
+        for (final MNode node : lastDebugNodesPath) {
+            node.serializeToBuf(buf);
+        }
     }
 
-    public LogicalSide getExecutionSide()
-    {
-        return context.flow().isClientbound();
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
+    public static void handle(final MessageSyncPath message, final IPayloadContext context) {
+        if (context.flow().isClientbound()) {
+            context.enqueueWork(() -> {
+                PathfindingDebugRenderer.lastDebugNodesVisited = message.lastDebugNodesVisited();
+                PathfindingDebugRenderer.lastDebugNodesNotVisited = message.lastDebugNodesNotVisited();
+                PathfindingDebugRenderer.lastDebugNodesPath = message.lastDebugNodesPath();
+            });
+        }
+    }
 }

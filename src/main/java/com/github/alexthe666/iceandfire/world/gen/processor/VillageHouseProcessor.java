@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -20,7 +20,7 @@ public class VillageHouseProcessor extends StructureProcessor {
 
     public static final ResourceLocation LOOT = ResourceLocation.fromNamespaceAndPath("iceandfire", "chest/village_scribe");
     public static final VillageHouseProcessor INSTANCE = new VillageHouseProcessor();
-    public static final Codec<VillageHouseProcessor> CODEC = Codec.unit(() -> INSTANCE);
+    public static final MapCodec<VillageHouseProcessor> CODEC = MapCodec.unit(INSTANCE);
 
     public VillageHouseProcessor() {
     }
@@ -39,8 +39,8 @@ public class VillageHouseProcessor extends StructureProcessor {
 
 
     @Override
-    protected @NotNull StructureProcessorType getType() {
-        return IafProcessors.VILLAGEHOUSEPROCESSOR.get();
+    protected @NotNull StructureProcessorType<?> getType() {
+        return IafProcessors.VILLAGEHOUSEPROCESSOR.value();
     }
 
 }

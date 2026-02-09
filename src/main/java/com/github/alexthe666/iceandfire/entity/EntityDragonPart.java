@@ -2,17 +2,11 @@ package com.github.alexthe666.iceandfire.entity;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-// PlayMessages removed in 1.21 - use vanilla entity spawning
-
 public class EntityDragonPart extends EntityMutlipartPart {
     private EntityDragonBase dragon;
 
     public EntityDragonPart(EntityType<?> t, Level world) {
         super(t, world);
-    }
-
-    public EntityDragonPart(PlayMessages.SpawnEntity spawnEntity, Level worldIn) {
-        this(IafEntityRegistry.DRAGON_MULTIPART.get(), worldIn);
     }
 
     public EntityDragonPart(EntityType<?> type, EntityDragonBase dragon, float radius, float angleYaw, float offsetY,

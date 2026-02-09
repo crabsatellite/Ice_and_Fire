@@ -9,9 +9,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -30,8 +31,8 @@ public class RenderTideTridentItem extends BlockEntityWithoutLevelRenderer {
         if (type == ItemDisplayContext.GUI || type == ItemDisplayContext.FIXED || type == ItemDisplayContext.NONE || type == ItemDisplayContext.GROUND) {
             ItemStack tridentInventory = new ItemStack(IafItemRegistry.TIDE_TRIDENT_INVENTORY.get());
             if (stack.isEnchanted()) {
-                ListTag enchantments = stack.getTag().getList("Enchantments", 10);
-                tridentInventory.addTagElement("Enchantments", enchantments);
+                ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+                tridentInventory.set(DataComponents.ENCHANTMENTS, enchantments);
             }
             Minecraft.getInstance().getItemRenderer().renderStatic(tridentInventory, type, type == ItemDisplayContext.GROUND ? combinedLightIn : 240, combinedOverlayIn, stackIn, bufferIn, Minecraft.getInstance().level, 0);
         } else {
@@ -44,7 +45,7 @@ public class RenderTideTridentItem extends BlockEntityWithoutLevelRenderer {
             }
             stackIn.mulPose(Axis.XP.rotationDegrees(160.0F));
             VertexConsumer glintVertexBuilder = ItemRenderer.getFoilBufferDirect(bufferIn, RenderType.entityCutoutNoCull(RenderTideTrident.TRIDENT), false, stack.hasFoil());
-            MODEL.renderToBuffer(stackIn, glintVertexBuilder, combinedLightIn, combinedOverlayIn) /* TODO: renderToBuffer signature changed in 1.21 */;
+            MODEL.renderToBuffer(stackIn, glintVertexBuilder, combinedLightIn, combinedOverlayIn, -1);
             stackIn.popPose();
         }
 

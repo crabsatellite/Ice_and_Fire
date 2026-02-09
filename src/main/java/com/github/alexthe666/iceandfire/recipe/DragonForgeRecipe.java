@@ -1,29 +1,26 @@
 package com.github.alexthe666.iceandfire.recipe;
 
-import com.github.alexthe666.citadel.client.model.container.JsonUtils;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
-import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
-import com.google.gson.JsonObject;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.registries.NewRegistryEvent;
 import org.jetbrains.annotations.NotNull;
 
 
-public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
+public class DragonForgeRecipe implements Recipe<DragonForgeRecipeInput> {
     private final Ingredient input;
     private final Ingredient blood;
     private final ItemStack result;
     private final String dragonType;
     private final int cookTime;
-    private final ResourceLocation recipeId;
 
-    public DragonForgeRecipe(ResourceLocation recipeId, Ingredient input, Ingredient blood, ItemStack result, String dragonType, int cookTime) {
-        this.recipeId = recipeId;
+    public DragonForgeRecipe(Ingredient input, Ingredient blood, ItemStack result, String dragonType, int cookTime) {
         this.input = input;
         this.blood = blood;
         this.result = result;
@@ -53,8 +50,8 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
     }
 
     @Override
-    public boolean matches(TileEntityDragonforge inv, @NotNull Level worldIn) {
-        return this.input.test(inv.getItem(0)) && this.blood.test(inv.getItem(1)) && this.dragonType.equals(inv.getTypeID());
+    public boolean matches(DragonForgeRecipeInput inv, @NotNull Level worldIn) {
+        return this.input.test(inv.getItem(0)) && this.blood.test(inv.getItem(1)) && this.dragonType.equals(inv.typeId());
     }
 
     public boolean isValidInput(ItemStack stack) {
@@ -66,7 +63,7 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
     }
 
     @Override
-    public @NotNull ItemStack getResultItem(RegistryAccess registryAccess) {
+    public @NotNull ItemStack getResultItem(HolderLookup.Provider registryAccess) {
         return result;
     }
 
@@ -75,18 +72,13 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull TileEntityDragonforge dragonforge, RegistryAccess registryAccess) {
-        return result;
+    public @NotNull ItemStack assemble(@NotNull DragonForgeRecipeInput input, HolderLookup.Provider registryAccess) {
+        return result.copy();
     }
 
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return false;
-    }
-
-    @Override
-    public @NotNull ResourceLocation getId() {
-        return this.recipeId;
     }
 
     @Override
@@ -104,34 +96,44 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
         return IafRecipeRegistry.DRAGON_FORGE_TYPE.get();
     }
 
-    public static class Serializer extends NewRegistryEvent implements RecipeSerializer<DragonForgeRecipe> {
+    public static class Serializer implements RecipeSerializer<DragonForgeRecipe> {
+
+        public static final MapCodec<DragonForgeRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Ingredient.CODEC.fieldOf("input").forGetter(DragonForgeRecipe::getInput),
+            Ingredient.CODEC.fieldOf("blood").forGetter(DragonForgeRecipe::getBlood),
+            ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
+            Codec.STRING.fieldOf("dragon_type").forGetter(DragonForgeRecipe::getDragonType),
+            Codec.INT.optionalFieldOf("cook_time", 100).forGetter(DragonForgeRecipe::getCookTime)
+        ).apply(instance, DragonForgeRecipe::new));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, DragonForgeRecipe> STREAM_CODEC =
+            StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
+
         @Override
-        public @NotNull DragonForgeRecipe fromJson(@NotNull ResourceLocation recipeId, @NotNull JsonObject json) {
-            String dragonType = JsonUtils.getString(json, "dragon_type");
-            Ingredient input = /* TODO: Use Ingredient.CODEC.parse(JsonOps.INSTANCE, json).result().orElse(Ingredient.EMPTY) instead */ Ingredient.fromJson(JsonUtils.getJsonObject(json, "input"));
-            Ingredient blood = /* TODO: Use Ingredient.CODEC.parse(JsonOps.INSTANCE, json).result().orElse(Ingredient.EMPTY) instead */ Ingredient.fromJson(JsonUtils.getJsonObject(json, "blood"));
-            int cookTime = JsonUtils.getInt(json, "cook_time");
-            ItemStack result = /* TODO: Use ItemStack.CODEC.parse(JsonOps.INSTANCE, json).result().orElse(ItemStack.EMPTY) instead */ ShapedRecipe.itemStackFromJson(JsonUtils.getJsonObject(json, "result"));
-            return new DragonForgeRecipe(recipeId, input, blood, result, dragonType, cookTime);
+        public MapCodec<DragonForgeRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public DragonForgeRecipe fromNetwork(@NotNull ResourceLocation recipeId, FriendlyByteBuf buffer) {
+        public StreamCodec<RegistryFriendlyByteBuf, DragonForgeRecipe> streamCodec() {
+            return STREAM_CODEC;
+        }
+
+        private static DragonForgeRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
             int cookTime = buffer.readInt();
             String dragonType = buffer.readUtf();
-            Ingredient input = Ingredient.fromNetwork(buffer);
-            Ingredient blood = Ingredient.fromNetwork(buffer);
-            ItemStack result = buffer.readItem();
-            return new DragonForgeRecipe(recipeId, input, blood, result, dragonType, cookTime);
+            Ingredient input = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+            Ingredient blood = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+            ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
+            return new DragonForgeRecipe(input, blood, result, dragonType, cookTime);
         }
 
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, DragonForgeRecipe recipe) {
+        private static void toNetwork(RegistryFriendlyByteBuf buffer, DragonForgeRecipe recipe) {
             buffer.writeInt(recipe.cookTime);
             buffer.writeUtf(recipe.dragonType);
-            recipe.input.toNetwork(buffer);
-            recipe.blood.toNetwork(buffer);
-            buffer.writeItemStack(recipe.result, true);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.input);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.blood);
+            ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
         }
     }
 

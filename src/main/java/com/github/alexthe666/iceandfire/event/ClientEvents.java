@@ -9,7 +9,7 @@ import com.github.alexthe666.iceandfire.client.particle.CockatriceBeamRender;
 import com.github.alexthe666.iceandfire.client.render.entity.RenderChain;
 import com.github.alexthe666.iceandfire.client.render.tile.RenderFrozenState;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
-import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
+import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
 import com.github.alexthe666.iceandfire.entity.util.ICustomMoveController;
 import com.github.alexthe666.iceandfire.enums.EnumParticles;
 import com.github.alexthe666.iceandfire.message.MessageDragonControl;
@@ -126,31 +126,27 @@ public class ClientEvents {
             if (player.level().isClientSide) {
                 GameRenderer renderer = Minecraft.getInstance().gameRenderer;
 
-                EntityDataProvider.getCapability(player).ifPresent(data -> {
-                    if (IafConfig.sirenShader && data.sirenData.charmedBy == null && renderer.currentEffect() != null) {
-                        if (SIREN_SHADER.toString().equals(renderer.currentEffect().getName()))
-                            renderer.shutdownEffect();
-                    }
+                var data = CapabilityHandler.getEntityData(player);
+                if (IafConfig.sirenShader && data.sirenData.charmedBy == null && renderer.currentEffect() != null) {
+                    if (SIREN_SHADER.toString().equals(renderer.currentEffect().getName()))
+                        renderer.shutdownEffect();
+                }
 
-                    if (data.sirenData.charmedBy == null) {
-                        return;
-                    }
-
+                if (data.sirenData.charmedBy != null) {
                     if (IafConfig.sirenShader && !data.sirenData.isCharmed && renderer.currentEffect() != null && SIREN_SHADER.toString().equals(renderer.currentEffect().getName())) {
                         renderer.shutdownEffect();
                     }
 
-                if (data.sirenData.isCharmed) {
-                    if (player.level().isClientSide && rand.nextInt(40) == 0) {
-                        IceAndFire.PROXY.spawnParticle(EnumParticles.Siren_Appearance, player.getX(), player.getY(), player.getZ(), data.sirenData.charmedBy.getHairColor(), 0, 0);
-                    }
+                    if (data.sirenData.isCharmed) {
+                        if (player.level().isClientSide && rand.nextInt(40) == 0) {
+                            IceAndFire.PROXY.spawnParticle(EnumParticles.Siren_Appearance, player.getX(), player.getY(), player.getZ(), data.sirenData.charmedBy.getHairColor(), 0, 0);
+                        }
 
                         if (IafConfig.sirenShader && renderer.currentEffect() == null) {
                             renderer.loadEffect(SIREN_SHADER);
                         }
-
                     }
-                });
+                }
             }
         }
     }
@@ -170,17 +166,16 @@ public class ClientEvents {
 
         LivingEntity entity = event.getEntity();
 
-        EntityDataProvider.getCapability(entity).ifPresent(data -> {
-            for (LivingEntity target : data.miscData.getTargetedByScepter()) {
-                CockatriceBeamRender.render(entity, target, event.getPoseStack(), event.getMultiBufferSource(), event.getPartialTick());
-            }
+        var data = CapabilityHandler.getEntityData(entity);
+        for (LivingEntity target : data.miscData.getTargetedByScepter()) {
+            CockatriceBeamRender.render(entity, target, event.getPoseStack(), event.getMultiBufferSource(), event.getPartialTick());
+        }
 
-            if (data.frozenData.isFrozen) {
-                RenderFrozenState.render(event.getEntity(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), data.frozenData.frozenTicks);
-            }
+        if (data.frozenData.isFrozen) {
+            RenderFrozenState.render(event.getEntity(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), data.frozenData.frozenTicks);
+        }
 
-            RenderChain.render(entity, event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), data.chainData.getChainedTo());
-        });
+        RenderChain.render(entity, event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), data.chainData.getChainedTo());
     }
 
     @SubscribeEvent

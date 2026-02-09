@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.client.ForgeHooksClient;
+import net.neoforged.neoforge.client.ClientHooks;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
@@ -30,9 +30,9 @@ import java.util.concurrent.ThreadLocalRandom;
 public class IceAndFireMainMenu extends TitleScreen {
     public static final int LAYER_COUNT = 2;
     public static final ResourceLocation splash = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "splashes.txt");
-    private static final ResourceLocation MINECRAFT_TITLE_TEXTURES = ResourceLocation.fromNamespaceAndPath("textures/gui/title/minecraft.png");
-    private static final ResourceLocation BESTIARY_TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/main_menu/bestiary_menu.png");
-    private static final ResourceLocation TABLE_TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/main_menu/table.png");
+    private static final ResourceLocation MINECRAFT_TITLE_TEXTURES = ResourceLocation.withDefaultNamespace("textures/gui/title/minecraft.png");
+    private static final ResourceLocation BESTIARY_TEXTURE = ResourceLocation.parse("iceandfire:textures/gui/main_menu/bestiary_menu.png");
+    private static final ResourceLocation TABLE_TEXTURE = ResourceLocation.parse("iceandfire:textures/gui/main_menu/table.png");
     public static ResourceLocation[] pageFlipTextures;
     public static ResourceLocation[] drawingTextures = new ResourceLocation[22];
     private int layerTick;
@@ -192,7 +192,7 @@ public class IceAndFireMainMenu extends TitleScreen {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         ms.blit(MINECRAFT_TITLE_TEXTURES, width / 2 - 256 / 2, 10, 0, 0, 256, 64, 256, 64);
 
-        ForgeHooksClient.renderMainMenu(this, ms, this.getMinecraft().font, width, height, l);
+        ClientHooks.renderMainMenu(this, ms, this.getMinecraft().font, width, height, l);
         if (this.splashText != null) {
             ms.pose().pushPose();
             ms.pose().translate((this.width / 2 + 90), 70.0D, 0.0D);

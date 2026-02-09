@@ -1,12 +1,16 @@
 package com.github.alexthe666.iceandfire.entity.props;
 
-import com.github.alexthe666.iceandfire.IceAndFire;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+import org.jetbrains.annotations.NotNull;
 
-public class EntityData {
+/**
+ * Entity data attachment for Ice and Fire.
+ * Implements INBTSerializable so it can be used with AttachmentType.serializable().
+ */
+public class EntityData implements INBTSerializable<CompoundTag> {
     public FrozenData frozenData = new FrozenData();
     public ChainData chainData = new ChainData();
     public SirenData sirenData = new SirenData();
@@ -26,11 +30,12 @@ public class EntityData {
         triggerClientUpdate = miscData.doesClientNeedUpdate() || triggerClientUpdate;
 
         if (triggerClientUpdate && !entity.level().isClientSide()) {
-            if (entity instanceof ServerPlayer serverPlayer) {
-                IceAndFire.NETWORK_WRAPPER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> serverPlayer), new SyncEntityData(entity.getId(), serialize()));
-            } else {
-                IceAndFire.NETWORK_WRAPPER.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), new SyncEntityData(entity.getId(), serialize()));
-            }
+            // TODO: [Networking Expert] Replace with proper 1.21.1 NeoForge networking
+            // if (entity instanceof ServerPlayer serverPlayer) {
+            //     PacketDistributor.sendToPlayersTrackingEntityAndSelf(serverPlayer, new SyncEntityData(entity.getId(), serialize()));
+            // } else {
+            //     PacketDistributor.sendToPlayersTrackingEntity(entity, new SyncEntityData(entity.getId(), serialize()));
+            // }
         }
     }
 
@@ -50,5 +55,17 @@ public class EntityData {
         sirenData.deserialize(tag);
         chickenData.deserialize(tag);
         miscData.deserialize(tag);
+    }
+
+    // --- INBTSerializable implementation for NeoForge Data Attachments ---
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.@NotNull Provider provider) {
+        return serialize();
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.@NotNull Provider provider, @NotNull CompoundTag nbt) {
+        deserialize(nbt);
     }
 }

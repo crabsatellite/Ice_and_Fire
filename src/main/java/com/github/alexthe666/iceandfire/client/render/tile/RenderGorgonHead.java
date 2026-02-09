@@ -6,6 +6,9 @@ import com.github.alexthe666.iceandfire.client.model.ModelGorgonHeadActive;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -18,8 +21,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class RenderGorgonHead extends BlockEntityWithoutLevelRenderer {
 
-    private static final RenderType ACTIVE_TEXTURE = RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/gorgon/head_active.png"), false);
-    private static final RenderType INACTIVE_TEXTURE = RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/gorgon/head_inactive.png"), false);
+    private static final RenderType ACTIVE_TEXTURE = RenderType.entityCutoutNoCull(ResourceLocation.parse("iceandfire:textures/models/gorgon/head_active.png"), false);
+    private static final RenderType INACTIVE_TEXTURE = RenderType.entityCutoutNoCull(ResourceLocation.parse("iceandfire:textures/models/gorgon/head_inactive.png"), false);
     private static final AdvancedEntityModel ACTIVE_MODEL = new ModelGorgonHeadActive();
     private static final AdvancedEntityModel INACTIVE_MODEL = new ModelGorgonHead();
 
@@ -31,16 +34,17 @@ public class RenderGorgonHead extends BlockEntityWithoutLevelRenderer {
     public void renderByItem(ItemStack stack, @NotNull ItemDisplayContext type, @NotNull PoseStack stackIn, @NotNull MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
         boolean active = false;
         if (stack.getItem() == IafItemRegistry.GORGON_HEAD.get()) {
-            if (stack.getTag() != null) {
-                if (stack.getTag().getBoolean("Active"))
-                    active = true;
+            CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+            CompoundTag tag = customData.copyTag();
+            if (tag.getBoolean("Active")) {
+                active = true;
             }
         }
         AdvancedEntityModel model = active ? ACTIVE_MODEL : INACTIVE_MODEL;
         stackIn.pushPose();
         stackIn.translate(0.5F, active ? 1.5F : 1.25F, 0.5F);
         VertexConsumer ivertexbuilder = bufferIn.getBuffer(active ? ACTIVE_TEXTURE : INACTIVE_TEXTURE);
-        model.renderToBuffer(stackIn, ivertexbuilder, combinedLightIn, combinedOverlayIn) /* TODO: renderToBuffer signature changed in 1.21 */;
+        model.renderToBuffer(stackIn, ivertexbuilder, combinedLightIn, combinedOverlayIn, -1);
         stackIn.popPose();
     }
 

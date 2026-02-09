@@ -19,7 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 
 public class GuiDragon extends AbstractContainerScreen<ContainerDragon> {
-    private static final ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/dragon.png");
+    private static final ResourceLocation texture = ResourceLocation.parse("iceandfire:textures/gui/dragon.png");
 
     public GuiDragon(ContainerDragon dragonInv, Inventory playerInv, Component name) {
         super(dragonInv, playerInv, name);
@@ -33,7 +33,7 @@ public class GuiDragon extends AbstractContainerScreen<ContainerDragon> {
 
     @Override
     public void render(@NotNull GuiGraphics matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
+        this.renderBackground(matrixStack, mouseX, mouseY, partialTicks);
         super.render(matrixStack, mouseX, mouseY, partialTicks);
         this.renderTooltip(matrixStack, mouseX, mouseY);
     }

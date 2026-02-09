@@ -20,9 +20,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge> {
-    private static final ResourceLocation TEXTURE_FIRE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/dragonforge_fire.png");
-    private static final ResourceLocation TEXTURE_ICE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/dragonforge_ice.png");
-    private static final ResourceLocation TEXTURE_LIGHTNING = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/dragonforge_lightning.png");
+    private static final ResourceLocation TEXTURE_FIRE = ResourceLocation.parse("iceandfire:textures/gui/dragonforge_fire.png");
+    private static final ResourceLocation TEXTURE_ICE = ResourceLocation.parse("iceandfire:textures/gui/dragonforge_ice.png");
+    private static final ResourceLocation TEXTURE_LIGHTNING = ResourceLocation.parse("iceandfire:textures/gui/dragonforge_lightning.png");
     private final ContainerDragonForge tileFurnace;
     private final int dragonType;
 
@@ -68,8 +68,8 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
         List<DragonForgeRecipe> recipes = this.getMinecraft().level.getRecipeManager()
                 .getAllRecipesFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get())
                 .stream().filter(item ->
-                        item.isValidInput(tileFurnace.getSlot(0).getItem()) && item.isValidBlood(tileFurnace.getSlot(1).getItem())).collect(Collectors.toList());
-        int maxCookTime = recipes.isEmpty() ? 100 : recipes.get(0).getCookTime();
+                        item.value().isValidInput(tileFurnace.getSlot(0).getItem()) && item.value().isValidBlood(tileFurnace.getSlot(1).getItem())).collect(Collectors.toList());
+        int maxCookTime = recipes.isEmpty() ? 100 : recipes.get(0).value().getCookTime();
         if (te instanceof TileEntityDragonforge) {
             j = Math.min(((TileEntityDragonforge) te).cookTime, maxCookTime);
         }
@@ -78,7 +78,7 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
 
     @Override
     public void render(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(pGuiGraphics);
+        this.renderBackground(pGuiGraphics, mouseX, mouseY, partialTicks);
         super.render(pGuiGraphics, mouseX, mouseY, partialTicks);
         this.renderTooltip(pGuiGraphics, mouseX, mouseY);
     }

@@ -7,6 +7,7 @@ import com.github.alexthe666.iceandfire.world.DragonPosWorldData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -49,10 +51,12 @@ public class ItemSummoningCrystal extends Item {
     }
 
     private static CompoundTag getDragonTag(ItemStack stack) {
-        if (stack.getItem() instanceof ItemSummoningCrystal && stack.getTag() != null) {
-            for (String tagInfo : stack.getTag().getAllKeys()) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (stack.getItem() instanceof ItemSummoningCrystal && customData != null) {
+            CompoundTag tag = customData.copyTag();
+            for (String tagInfo : tag.getAllKeys()) {
                 if (tagInfo.contains("Dragon")) {
-                    return stack.getTag().getCompound(tagInfo);
+                    return tag.getCompound(tagInfo);
                 }
             }
         }
@@ -65,7 +69,7 @@ public class ItemSummoningCrystal extends Item {
 
     @Override
     public void onCraftedBy(ItemStack itemStack, @NotNull Level world, @NotNull Player player) {
-        itemStack.setTag(new CompoundTag());
+        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(new CompoundTag()));
     }
 
     public ItemStack onItemUseFinish(Level worldIn, LivingEntity LivingEntity) {
@@ -83,10 +87,12 @@ public class ItemSummoningCrystal extends Item {
         if (stack.getItem() == IafItemRegistry.SUMMONING_CRYSTAL_LIGHTNING.get()) {
             desc = "entity.iceandfire.lightning_dragon";
         }
-        if (stack.getTag() != null) {
-            for (String tagInfo : stack.getTag().getAllKeys()) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            CompoundTag tag = customData.copyTag();
+            for (String tagInfo : tag.getAllKeys()) {
                 if (tagInfo.contains("Dragon")) {
-                    CompoundTag dragonTag = stack.getTag().getCompound(tagInfo);
+                    CompoundTag dragonTag = tag.getCompound(tagInfo);
                     String dragonName = I18n.get(desc);
                     if (!dragonTag.getString("CustomName").isEmpty()) {
                         dragonName = dragonTag.getString("CustomName");
@@ -190,7 +196,7 @@ public class ItemSummoningCrystal extends Item {
         this.summoningPlayer.playSound(SoundEvents.GLASS_BREAK, 1, 1);
         this.summoningPlayer.swing(this.summoningHand);
         this.summoningPlayer.displayClientMessage(Component.translatable("message.iceandfire.dragonTeleport"), true);
-        stack.setTag(new CompoundTag());
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(new CompoundTag()));
     }
 
     public void delayedSummon() {

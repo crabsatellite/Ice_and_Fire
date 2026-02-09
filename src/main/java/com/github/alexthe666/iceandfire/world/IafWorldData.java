@@ -4,6 +4,7 @@ import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.world.gen.TypedFeature;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -35,15 +36,33 @@ public class IafWorldData extends SavedData {
 
     public IafWorldData() { /* Nothing to do */ }
 
-    public IafWorldData(final CompoundTag tag) {
-        this.load(tag);
+    public static Factory<IafWorldData> factory() {
+        return new SavedData.Factory<>(IafWorldData::new, IafWorldData::load, null);
+    }
+
+    public static IafWorldData load(final CompoundTag tag, HolderLookup.Provider provider) {
+        IafWorldData data = new IafWorldData();
+        FeatureType[] types = FeatureType.values();
+
+        for (FeatureType type : types) {
+            ListTag list = tag.getList(type.toString(), ListTag.TAG_COMPOUND);
+
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag entry = list.getCompound(i);
+                String id = entry.getString("id");
+                BlockPos position = NbtUtils.readBlockPos(entry, "position").orElse(BlockPos.ZERO);
+                LAST_GENERATED.get(type).add(Map.entry(id, position));
+            }
+        }
+
+        return data;
     }
 
     public static IafWorldData get(final Level world) {
         if (world instanceof ServerLevel) {
             ServerLevel overworld = world.getServer().getLevel(world.dimension());
             DimensionDataStorage storage = overworld.getDataStorage();
-            IafWorldData data = storage.computeIfAbsent(IafWorldData::new, IafWorldData::new, IDENTIFIER);
+            IafWorldData data = storage.computeIfAbsent(IafWorldData.factory(), IDENTIFIER);
             data.setDirty();
 
             return data;
@@ -86,25 +105,8 @@ public class IafWorldData extends SavedData {
         return canGenerate;
     }
 
-    public IafWorldData load(final CompoundTag tag) {
-        FeatureType[] types = FeatureType.values();
-
-        for (FeatureType type : types) {
-            ListTag list = tag.getList(type.toString(), ListTag.TAG_COMPOUND);
-
-            for (int i = 0; i < list.size(); i++) {
-                CompoundTag entry = list.getCompound(i);
-                String id = entry.getString("id");
-                BlockPos position = NbtUtils.readBlockPos(entry.getCompound("position"));
-                LAST_GENERATED.get(type).add(Map.entry(id, position));
-            }
-        }
-
-        return this;
-    }
-
     @Override
-    public @NotNull CompoundTag save(@NotNull final CompoundTag tag) {
+    public @NotNull CompoundTag save(@NotNull final CompoundTag tag, HolderLookup.@NotNull Provider provider) {
         for (var e : LAST_GENERATED.entrySet()) {
             ListTag listTag = new ListTag();
 

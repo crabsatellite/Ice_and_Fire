@@ -11,20 +11,20 @@ import org.jetbrains.annotations.NotNull;
 
 public class RenderSeaSerpent extends MobRenderer<EntitySeaSerpent, AdvancedEntityModel<EntitySeaSerpent>> {
 
-    public static final ResourceLocation TEXTURE_BLUE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_blue.png");
-    public static final ResourceLocation TEXTURE_BLUE_BLINK = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_blue_blink.png");
-    public static final ResourceLocation TEXTURE_BRONZE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_bronze.png");
-    public static final ResourceLocation TEXTURE_BRONZE_BLINK = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_bronze_blink.png");
-    public static final ResourceLocation TEXTURE_DARKBLUE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_darkblue.png");
-    public static final ResourceLocation TEXTURE_DARKBLUE_BLINK = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_darkblue_blink.png");
-    public static final ResourceLocation TEXTURE_GREEN = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_green.png");
-    public static final ResourceLocation TEXTURE_GREEN_BLINK = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_green_blink.png");
-    public static final ResourceLocation TEXTURE_PURPLE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_purple.png");
-    public static final ResourceLocation TEXTURE_PURPLE_BLINK = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_purple_blink.png");
-    public static final ResourceLocation TEXTURE_RED = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_red.png");
-    public static final ResourceLocation TEXTURE_RED_BLINK = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_red_blink.png");
-    public static final ResourceLocation TEXTURE_TEAL = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_teal.png");
-    public static final ResourceLocation TEXTURE_TEAL_BLINK = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/seaserpent/seaserpent_teal_blink.png");
+    public static final ResourceLocation TEXTURE_BLUE = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_blue.png");
+    public static final ResourceLocation TEXTURE_BLUE_BLINK = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_blue_blink.png");
+    public static final ResourceLocation TEXTURE_BRONZE = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_bronze.png");
+    public static final ResourceLocation TEXTURE_BRONZE_BLINK = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_bronze_blink.png");
+    public static final ResourceLocation TEXTURE_DARKBLUE = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_darkblue.png");
+    public static final ResourceLocation TEXTURE_DARKBLUE_BLINK = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_darkblue_blink.png");
+    public static final ResourceLocation TEXTURE_GREEN = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_green.png");
+    public static final ResourceLocation TEXTURE_GREEN_BLINK = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_green_blink.png");
+    public static final ResourceLocation TEXTURE_PURPLE = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_purple.png");
+    public static final ResourceLocation TEXTURE_PURPLE_BLINK = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_purple_blink.png");
+    public static final ResourceLocation TEXTURE_RED = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_red.png");
+    public static final ResourceLocation TEXTURE_RED_BLINK = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_red_blink.png");
+    public static final ResourceLocation TEXTURE_TEAL = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_teal.png");
+    public static final ResourceLocation TEXTURE_TEAL_BLINK = ResourceLocation.parse("iceandfire:textures/models/seaserpent/seaserpent_teal_blink.png");
 
     public RenderSeaSerpent(EntityRendererProvider.Context context, AdvancedEntityModel<EntitySeaSerpent> model) {
         super(context, model, 1.6F);

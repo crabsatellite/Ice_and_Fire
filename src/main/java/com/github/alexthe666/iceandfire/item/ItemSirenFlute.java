@@ -1,6 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
-import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
+import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import com.github.alexthe666.iceandfire.entity.util.IBlacklistedFromStatues;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
@@ -82,8 +82,8 @@ public class ItemSirenFlute extends Item {
 
         if (pointedEntity != null) {
             if (pointedEntity instanceof LivingEntity) {
-                EntityDataProvider.getCapability(pointedEntity).ifPresent(data -> data.miscData.setLoveTicks(600));
-                itemStackIn.hurtAndBreak(2, player, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+                CapabilityHandler.getEntityData(pointedEntity).miscData.setLoveTicks(600);
+                itemStackIn.hurtAndBreak(2, player, EquipmentSlot.MAINHAND);
             }
         }
 

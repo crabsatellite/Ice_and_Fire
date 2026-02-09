@@ -2,8 +2,6 @@ package com.github.alexthe666.iceandfire.entity;
 
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -25,14 +23,7 @@ public class EntitySeaSerpentArrow extends AbstractArrow {
         this.setBaseDamage(3F);
     }
 
-    public EntitySeaSerpentArrow(PlayMessages.SpawnEntity spawnEntity, Level world) {
-        this(IafEntityRegistry.SEA_SERPENT_ARROW.get(), world);
-    }
 
-    @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return super.getAddEntityPacket() /* NetworkHooks removed in 1.21 - entities use vanilla spawning */;
-    }
 
 
     public EntitySeaSerpentArrow(EntityType t, Level worldIn, LivingEntity shooter) {

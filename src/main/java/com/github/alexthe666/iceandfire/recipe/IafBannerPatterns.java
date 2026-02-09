@@ -2,30 +2,57 @@ package com.github.alexthe666.iceandfire.recipe;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BannerPattern;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class IafBannerPatterns {
-    public static final DeferredRegister<BannerPattern> BANNERS = DeferredRegister.create(Registries.BANNER_PATTERN, IceAndFire.MODID);
-    public static final DeferredHolder<BannerPattern> PATTERN_FIRE = BANNERS.register("fire", () -> new BannerPattern("iaf_fire"));
-    public static final DeferredHolder<BannerPattern> PATTERN_ICE = BANNERS.register("ice", () -> new BannerPattern("iaf_ice"));
-    public static final DeferredHolder<BannerPattern> PATTERN_LIGHTNING = BANNERS.register("lightning", () -> new BannerPattern("iaf_lightning"));
-    public static final DeferredHolder<BannerPattern> PATTERN_FIRE_HEAD = BANNERS.register("fire_head", () -> new BannerPattern("iaf_fire_head"));
-    public static final DeferredHolder<BannerPattern> PATTERN_ICE_HEAD = BANNERS.register("ice_head", () -> new BannerPattern("iaf_ice_head"));
-    public static final DeferredHolder<BannerPattern> PATTERN_LIGHTNING_HEAD = BANNERS.register("lightning_head", () -> new BannerPattern("iaf_lightning_head"));
-    public static final DeferredHolder<BannerPattern> PATTERN_AMPHITHERE = BANNERS.register("amphithere", () -> new BannerPattern("iaf_amphithere"));
-    public static final DeferredHolder<BannerPattern> PATTERN_BIRD = BANNERS.register("bird", () -> new BannerPattern("iaf_bird"));
-    public static final DeferredHolder<BannerPattern> PATTERN_EYE = BANNERS.register("eye", () -> new BannerPattern("iaf_eye"));
-    public static final DeferredHolder<BannerPattern> PATTERN_FAE = BANNERS.register("fae", () -> new BannerPattern("iaf_fae"));
-    public static final DeferredHolder<BannerPattern> PATTERN_FEATHER = BANNERS.register("feather", () -> new BannerPattern("iaf_feather"));
-    public static final DeferredHolder<BannerPattern> PATTERN_GORGON = BANNERS.register("gorgon", () -> new BannerPattern("iaf_gorgon"));
-    public static final DeferredHolder<BannerPattern> PATTERN_HIPPOCAMPUS = BANNERS.register("hippocampus", () -> new BannerPattern("iaf_hippocampus"));
-    public static final DeferredHolder<BannerPattern> PATTERN_HIPPOGRYPH_HEAD = BANNERS.register("hippogryph_head", () -> new BannerPattern("iaf_hippogryph_head"));
-    public static final DeferredHolder<BannerPattern> PATTERN_MERMAID = BANNERS.register("mermaid", () -> new BannerPattern("iaf_mermaid"));
-    public static final DeferredHolder<BannerPattern> PATTERN_SEA_SERPENT = BANNERS.register("sea_serpent", () -> new BannerPattern("iaf_sea_serpent"));
-    public static final DeferredHolder<BannerPattern> PATTERN_TROLL = BANNERS.register("troll", () -> new BannerPattern("iaf_troll"));
-    public static final DeferredHolder<BannerPattern> PATTERN_WEEZER = BANNERS.register("weezer", () -> new BannerPattern("iaf_weezer"));
-    public static final DeferredHolder<BannerPattern> PATTERN_DREAD = BANNERS.register("dread", () -> new BannerPattern("iaf_dread"));
+
+    public static final ResourceKey<BannerPattern> PATTERN_FIRE = register("fire");
+    public static final ResourceKey<BannerPattern> PATTERN_ICE = register("ice");
+    public static final ResourceKey<BannerPattern> PATTERN_LIGHTNING = register("lightning");
+    public static final ResourceKey<BannerPattern> PATTERN_FIRE_HEAD = register("fire_head");
+    public static final ResourceKey<BannerPattern> PATTERN_ICE_HEAD = register("ice_head");
+    public static final ResourceKey<BannerPattern> PATTERN_LIGHTNING_HEAD = register("lightning_head");
+    public static final ResourceKey<BannerPattern> PATTERN_AMPHITHERE = register("amphithere");
+    public static final ResourceKey<BannerPattern> PATTERN_BIRD = register("bird");
+    public static final ResourceKey<BannerPattern> PATTERN_EYE = register("eye");
+    public static final ResourceKey<BannerPattern> PATTERN_FAE = register("fae");
+    public static final ResourceKey<BannerPattern> PATTERN_FEATHER = register("feather");
+    public static final ResourceKey<BannerPattern> PATTERN_GORGON = register("gorgon");
+    public static final ResourceKey<BannerPattern> PATTERN_HIPPOCAMPUS = register("hippocampus");
+    public static final ResourceKey<BannerPattern> PATTERN_HIPPOGRYPH_HEAD = register("hippogryph_head");
+    public static final ResourceKey<BannerPattern> PATTERN_MERMAID = register("mermaid");
+    public static final ResourceKey<BannerPattern> PATTERN_SEA_SERPENT = register("sea_serpent");
+    public static final ResourceKey<BannerPattern> PATTERN_TROLL = register("troll");
+    public static final ResourceKey<BannerPattern> PATTERN_WEEZER = register("weezer");
+    public static final ResourceKey<BannerPattern> PATTERN_DREAD = register("dread");
+
+    private static ResourceKey<BannerPattern> register(String name) {
+        return ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name));
+    }
+
+    public static void bootstrap(BootstrapContext<BannerPattern> context) {
+        context.register(PATTERN_FIRE, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "fire"), "block.minecraft.banner.iceandfire.iaf_fire"));
+        context.register(PATTERN_ICE, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "ice"), "block.minecraft.banner.iceandfire.iaf_ice"));
+        context.register(PATTERN_LIGHTNING, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "lightning"), "block.minecraft.banner.iceandfire.iaf_lightning"));
+        context.register(PATTERN_FIRE_HEAD, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "fire_head"), "block.minecraft.banner.iceandfire.iaf_fire_head"));
+        context.register(PATTERN_ICE_HEAD, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "ice_head"), "block.minecraft.banner.iceandfire.iaf_ice_head"));
+        context.register(PATTERN_LIGHTNING_HEAD, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "lightning_head"), "block.minecraft.banner.iceandfire.iaf_lightning_head"));
+        context.register(PATTERN_AMPHITHERE, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "amphithere"), "block.minecraft.banner.iceandfire.iaf_amphithere"));
+        context.register(PATTERN_BIRD, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "bird"), "block.minecraft.banner.iceandfire.iaf_bird"));
+        context.register(PATTERN_EYE, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "eye"), "block.minecraft.banner.iceandfire.iaf_eye"));
+        context.register(PATTERN_FAE, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "fae"), "block.minecraft.banner.iceandfire.iaf_fae"));
+        context.register(PATTERN_FEATHER, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "feather"), "block.minecraft.banner.iceandfire.iaf_feather"));
+        context.register(PATTERN_GORGON, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "gorgon"), "block.minecraft.banner.iceandfire.iaf_gorgon"));
+        context.register(PATTERN_HIPPOCAMPUS, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "hippocampus"), "block.minecraft.banner.iceandfire.iaf_hippocampus"));
+        context.register(PATTERN_HIPPOGRYPH_HEAD, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "hippogryph_head"), "block.minecraft.banner.iceandfire.iaf_hippogryph_head"));
+        context.register(PATTERN_MERMAID, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "mermaid"), "block.minecraft.banner.iceandfire.iaf_mermaid"));
+        context.register(PATTERN_SEA_SERPENT, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "sea_serpent"), "block.minecraft.banner.iceandfire.iaf_sea_serpent"));
+        context.register(PATTERN_TROLL, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "troll"), "block.minecraft.banner.iceandfire.iaf_troll"));
+        context.register(PATTERN_WEEZER, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "weezer"), "block.minecraft.banner.iceandfire.iaf_weezer"));
+        context.register(PATTERN_DREAD, new BannerPattern(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "dread"), "block.minecraft.banner.iceandfire.iaf_dread"));
+    }
 
 }

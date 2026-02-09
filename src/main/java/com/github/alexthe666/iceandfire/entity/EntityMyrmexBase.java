@@ -20,10 +20,12 @@ import com.github.alexthe666.iceandfire.world.MyrmexWorldData;
 import com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive;
 import com.google.common.collect.Sets;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -215,11 +217,11 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(CLIMBING, (byte) 0);
-        this.entityData.define(GROWTH_STAGE, 2);
-        this.entityData.define(VARIANT, Boolean.FALSE);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(CLIMBING, (byte) 0);
+        builder.define(GROWTH_STAGE, 2);
+        builder.define(VARIANT, Boolean.FALSE);
     }
 
     @Override
@@ -279,7 +281,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         }
         MerchantOffers merchantoffers = this.getOffers();
         if (!merchantoffers.isEmpty()) {
-            tag.put("Offers", merchantoffers.createTag());
+            tag.put("Offers", MerchantOffers.CODEC.encodeStart(this.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), merchantoffers).getOrThrow());
         }
 
         ListTag listnbt = new ListTag();
@@ -287,7 +289,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         for (int i = 0; i < this.villagerInventory.getContainerSize(); ++i) {
             ItemStack itemstack = this.villagerInventory.getItem(i);
             if (!itemstack.isEmpty()) {
-                listnbt.add(itemstack.save(new CompoundTag()));
+                listnbt.add(itemstack.save(this.registryAccess()));
             }
         }
         tag.put("Inventory", listnbt);
@@ -302,14 +304,17 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         if (tag.hasUUID("HiveUUID")) {
             this.setHive(MyrmexWorldData.get(level()).getHiveFromUUID(tag.getUUID("HiveUUID")));
         }
-        if (tag.contains("Offers", 10)) {
-            this.offers = new MerchantOffers(tag.getCompound("Offers"));
+        if (tag.contains("Offers")) {
+            MerchantOffers.CODEC
+                .parse(this.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag.get("Offers"))
+                .resultOrPartial(s -> {})
+                .ifPresent(offers -> this.offers = offers);
         }
 
         ListTag listnbt = tag.getList("Inventory", 10);
 
         for (int i = 0; i < listnbt.size(); ++i) {
-            ItemStack itemstack = ItemStack.of(listnbt.getCompound(i));
+            ItemStack itemstack = ItemStack.parseOptional(this.registryAccess(), listnbt.getCompound(i));
             if (!itemstack.isEmpty()) {
                 this.villagerInventory.addItem(itemstack);
             }
@@ -485,10 +490,12 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
     }
 
     public void onStaffInteract(Player player, ItemStack itemstack) {
-        if (itemstack.getTag() == null) {
+        CustomData customData = itemstack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null) {
             return;
         }
-        UUID staffUUID = itemstack.getTag().hasUUID("HiveUUID") ? itemstack.getTag().getUUID("HiveUUID") : null;
+        CompoundTag tag = customData.copyTag();
+        UUID staffUUID = tag.hasUUID("HiveUUID") ? tag.getUUID("HiveUUID") : null;
         if (level().isClientSide) {
             return;
         }
@@ -512,7 +519,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
                 } else {
                     player.displayClientMessage(Component.translatable("myrmex.message.staff_set_unnamed", center.getX(), center.getY(), center.getZ()), true);
                 }
-                itemstack.getTag().putUUID("HiveUUID", this.getHive().hiveUUID);
+                CustomData.update(DataComponents.CUSTOM_DATA, itemstack, t -> t.putUUID("HiveUUID", this.getHive().hiveUUID));
             }
 
         }
@@ -521,8 +528,8 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
 
     @Override
     @Nullable
-    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor worldIn, @NotNull DifficultyInstance difficultyIn, @NotNull MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn, @Nullable CompoundTag dataTag) {
-        spawnDataIn = super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor worldIn, @NotNull DifficultyInstance difficultyIn, @NotNull MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn) {
+        spawnDataIn = super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
         this.setHive(MyrmexWorldData.get(level()).getNearestHive(this.blockPosition(), 400));
         if (this.getHive() != null) {
             this.setJungleVariant(isJungleBiome(level(), this.getHive().getCenter()));

@@ -11,7 +11,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 
 public class GuiPodium extends AbstractContainerScreen<ContainerPodium> {
 
-    public static final ResourceLocation PODUIM_TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/podium.png");
+    public static final ResourceLocation PODUIM_TEXTURE = ResourceLocation.parse("iceandfire:textures/gui/podium.png");
 
     public GuiPodium(ContainerPodium container, Inventory inv, Component name) {
         super(container, inv, name);
@@ -30,7 +30,7 @@ public class GuiPodium extends AbstractContainerScreen<ContainerPodium> {
 
     @Override
     public void render(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(pGuiGraphics);
+        this.renderBackground(pGuiGraphics, mouseX, mouseY, partialTicks);
         super.render(pGuiGraphics, mouseX, mouseY, partialTicks);
         this.renderTooltip(pGuiGraphics, mouseX, mouseY);
     }

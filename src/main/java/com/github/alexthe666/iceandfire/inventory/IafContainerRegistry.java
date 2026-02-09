@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.inventory;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 public class IafContainerRegistry {
 
     public static final DeferredRegister<MenuType<?>> CONTAINERS = DeferredRegister
-        .create(BuiltInRegistries.MENU, IceAndFire.MODID);
+        .create(Registries.MENU, IceAndFire.MODID);
 
     public static final DeferredHolder<MenuType<?>, MenuType<ContainerLectern>> IAF_LECTERN_CONTAINER = register(
         () -> new MenuType<>(ContainerLectern::new, FeatureFlags.VANILLA_SET), "iaf_lectern");

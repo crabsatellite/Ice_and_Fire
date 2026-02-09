@@ -2,8 +2,6 @@ package com.github.alexthe666.iceandfire.entity;
 
 import com.google.common.collect.Lists;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -46,9 +44,6 @@ public class EntityGhostSword extends AbstractArrow {
         this.setBaseDamage(dmg);
     }
 
-    public EntityGhostSword(PlayMessages.SpawnEntity spawnEntity, Level worldIn) {
-        this(IafEntityRegistry.GHOST_SWORD.get(), worldIn);
-    }
 
     @Override
     public boolean isInWater() {
@@ -56,8 +51,8 @@ public class EntityGhostSword extends AbstractArrow {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
     }
 
     @Override
@@ -105,7 +100,7 @@ public class EntityGhostSword extends AbstractArrow {
                 }
             }
 
-            if (raytraceresult != null && raytraceresult.getType() != HitResult.Type.MISS && !net.neoforged.neoforge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
+            if (raytraceresult != null && raytraceresult.getType() != HitResult.Type.MISS && !net.neoforged.neoforge.event.EventHooks.onProjectileImpact(this, raytraceresult)) {
                 if (raytraceresult.getType() != HitResult.Type.BLOCK) {
                     this.onHit(raytraceresult);
 
@@ -146,10 +141,6 @@ public class EntityGhostSword extends AbstractArrow {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return super.getAddEntityPacket() /* NetworkHooks removed in 1.21 - entities use vanilla spawning */;
-    }
 
     private IntOpenHashSet piercedEntities;
     private List<Entity> hitEntities;

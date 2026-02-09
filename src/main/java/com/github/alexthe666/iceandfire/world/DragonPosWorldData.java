@@ -2,6 +2,7 @@ package com.github.alexthe666.iceandfire.world;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
@@ -29,8 +30,22 @@ public class DragonPosWorldData extends SavedData {
         this.setDirty();
     }
 
-    public DragonPosWorldData(CompoundTag compoundTag) {
-        this.load(compoundTag);
+    public static Factory<DragonPosWorldData> factory() {
+        return new SavedData.Factory<>(DragonPosWorldData::new, DragonPosWorldData::load, null);
+    }
+
+    public static DragonPosWorldData load(CompoundTag nbt, HolderLookup.Provider provider) {
+        DragonPosWorldData data = new DragonPosWorldData();
+        data.tickCounter = nbt.getInt("Tick");
+        ListTag nbttaglist = nbt.getList("DragonMap", 10);
+        data.lastDragonPositions.clear();
+        for (int i = 0; i < nbttaglist.size(); ++i) {
+            CompoundTag CompoundNBT = nbttaglist.getCompound(i);
+            UUID uuid = CompoundNBT.getUUID("DragonUUID");
+            BlockPos pos = new BlockPos(CompoundNBT.getInt("DragonPosX"), CompoundNBT.getInt("DragonPosY"), CompoundNBT.getInt("DragonPosZ"));
+            data.lastDragonPositions.put(uuid, pos);
+        }
+        return data;
     }
 
     public static DragonPosWorldData get(Level world) {
@@ -38,7 +53,7 @@ public class DragonPosWorldData extends SavedData {
             ServerLevel overworld = world.getServer().getLevel(world.dimension());
 
             DimensionDataStorage storage = overworld.getDataStorage();
-            DragonPosWorldData data = storage.computeIfAbsent(DragonPosWorldData::new, DragonPosWorldData::new, IDENTIFIER);
+            DragonPosWorldData data = storage.computeIfAbsent(DragonPosWorldData.factory(), IDENTIFIER);
             if (data != null) {
                 data.world = world;
                 data.setDirty();
@@ -71,21 +86,8 @@ public class DragonPosWorldData extends SavedData {
         ++this.tickCounter;
     }
 
-    public DragonPosWorldData load(CompoundTag nbt) {
-        this.tickCounter = nbt.getInt("Tick");
-        ListTag nbttaglist = nbt.getList("DragonMap", 10);
-        this.lastDragonPositions.clear();
-        for (int i = 0; i < nbttaglist.size(); ++i) {
-            CompoundTag CompoundNBT = nbttaglist.getCompound(i);
-            UUID uuid = CompoundNBT.getUUID("DragonUUID");
-            BlockPos pos = new BlockPos(CompoundNBT.getInt("DragonPosX"), CompoundNBT.getInt("DragonPosY"), CompoundNBT.getInt("DragonPosZ"));
-            this.lastDragonPositions.put(uuid, pos);
-        }
-        return this;
-    }
-
     @Override
-    public @NotNull CompoundTag save(CompoundTag compound) {
+    public @NotNull CompoundTag save(@NotNull CompoundTag compound, HolderLookup.@NotNull Provider provider) {
         compound.putInt("Tick", this.tickCounter);
         ListTag nbttaglist = new ListTag();
         for (Map.Entry<UUID, BlockPos> pair : lastDragonPositions.entrySet()) {

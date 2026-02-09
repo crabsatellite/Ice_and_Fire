@@ -5,70 +5,57 @@ import com.github.alexthe666.iceandfire.entity.tile.TileEntityJar;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityPixieHouse;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageUpdatePixieHouse(long blockPos, boolean hasPixie, int pixieType) implements CustomPacketPayload {
 
-public class MessageUpdatePixieHouse {
+    public static final CustomPacketPayload.Type<MessageUpdatePixieHouse> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_pixie_house"));
 
-    public long blockPos;
-    public boolean hasPixie;
-    public int pixieType;
+    public static final StreamCodec<FriendlyByteBuf, MessageUpdatePixieHouse> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageUpdatePixieHouse::write, MessageUpdatePixieHouse::new);
 
-    public MessageUpdatePixieHouse(long blockPos, boolean hasPixie, int pixieType) {
-        this.blockPos = blockPos;
-        this.hasPixie = hasPixie;
-        this.pixieType = pixieType;
-
+    public MessageUpdatePixieHouse(FriendlyByteBuf buf) {
+        this(buf.readLong(), buf.readBoolean(), buf.readInt());
     }
 
-    public MessageUpdatePixieHouse() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeLong(blockPos);
+        buf.writeBoolean(hasPixie);
+        buf.writeInt(pixieType);
     }
 
-    public static MessageUpdatePixieHouse read(FriendlyByteBuf buf) {
-        return new MessageUpdatePixieHouse(buf.readLong(), buf.readBoolean(), buf.readInt());
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static void write(MessageUpdatePixieHouse message, FriendlyByteBuf buf) {
-        buf.writeLong(message.blockPos);
-        buf.writeBoolean(message.hasPixie);
-        buf.writeInt(message.pixieType);
-    }
+    public static void handle(final MessageUpdatePixieHouse message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player;
+            if (context.flow().isClientbound()) {
+                player = IceAndFire.PROXY.getClientSidePlayer();
+            } else {
+                player = context.player();
+            }
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+            if (player != null) {
+                BlockPos pos = BlockPos.of(message.blockPos());
+                BlockEntity blockEntity = player.level().getBlockEntity(pos);
 
-        public static void handle(final MessageUpdatePixieHouse message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
-
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
-
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
+                if (blockEntity instanceof TileEntityPixieHouse house) {
+                    house.hasPixie = message.hasPixie();
+                    house.pixieType = message.pixieType();
+                } else if (blockEntity instanceof TileEntityJar jar) {
+                    jar.hasPixie = message.hasPixie();
+                    jar.pixieType = message.pixieType();
                 }
-
-                if (player != null) {
-                    BlockPos pos = BlockPos.of(message.blockPos);
-                    BlockEntity blockEntity = player.level().getBlockEntity(pos);
-
-                    if (blockEntity instanceof TileEntityPixieHouse house) {
-                        house.hasPixie = message.hasPixie;
-                        house.pixieType = message.pixieType;
-                    } else if (blockEntity instanceof TileEntityJar jar) {
-                        jar.hasPixie = message.hasPixie;
-                        jar.pixieType = message.pixieType;
-                    }
-                }
-            });
-
-            context;
-        }
+            }
+        });
     }
-
 }

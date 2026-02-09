@@ -35,6 +35,17 @@ public class CommonProxy {
         }
     }
 
+    @SubscribeEvent
+    public static void onModConfigReloading(final ModConfigEvent.Reloading event) {
+        final ModConfig config = event.getConfig();
+        if (config.getSpec() == ConfigHolder.CLIENT_SPEC) {
+            IafConfig.bakeClient(config);
+        } else if (config.getSpec() == ConfigHolder.SERVER_SPEC) {
+            BiomeConfig.init();
+            IafConfig.bakeServer(config);
+        }
+    }
+
     public void setReferencedHive(MyrmexHive hive) {
 
     }

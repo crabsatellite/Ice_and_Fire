@@ -8,7 +8,6 @@ import com.github.alexthe666.iceandfire.item.IafTabRegistry;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -135,50 +134,50 @@ public class IafBlockRegistry {
     public static final DeferredHolder<Block, Block> DRAGONSTEEL_FIRE_BLOCK = register("dragonsteel_fire_block", () -> BlockGeneric.builder(10.0F, 1000.0F, SoundType.METAL, MapColor.METAL, null, null, false));
     public static final DeferredHolder<Block, Block> DRAGONSTEEL_ICE_BLOCK = register("dragonsteel_ice_block", () -> BlockGeneric.builder(10.0F, 1000.0F, SoundType.METAL, MapColor.METAL, null, null, false));
     public static final DeferredHolder<Block, Block> DRAGONSTEEL_LIGHTNING_BLOCK = register("dragonsteel_lightning_block", () -> BlockGeneric.builder(10.0F, 1000.0F, SoundType.METAL, MapColor.METAL, null, null, false));
-    public static final DeferredHolder<BlockDreadBase> DREAD_STONE = register("dread_stone", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
-    public static final DeferredHolder<BlockDreadBase> DREAD_STONE_BRICKS = register("dread_stone_bricks", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
-    public static final DeferredHolder<BlockDreadBase> DREAD_STONE_BRICKS_CHISELED = register("dread_stone_bricks_chiseled", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
-    public static final DeferredHolder<BlockDreadBase> DREAD_STONE_BRICKS_CRACKED = register("dread_stone_bricks_cracked", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
-    public static final DeferredHolder<BlockDreadBase> DREAD_STONE_BRICKS_MOSSY = register("dread_stone_bricks_mossy", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
-    public static final DeferredHolder<BlockDreadBase> DREAD_STONE_TILE = register("dread_stone_tile", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
+    public static final DeferredHolder<Block, BlockDreadBase> DREAD_STONE = register("dread_stone", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
+    public static final DeferredHolder<Block, BlockDreadBase> DREAD_STONE_BRICKS = register("dread_stone_bricks", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
+    public static final DeferredHolder<Block, BlockDreadBase> DREAD_STONE_BRICKS_CHISELED = register("dread_stone_bricks_chiseled", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
+    public static final DeferredHolder<Block, BlockDreadBase> DREAD_STONE_BRICKS_CRACKED = register("dread_stone_bricks_cracked", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
+    public static final DeferredHolder<Block, BlockDreadBase> DREAD_STONE_BRICKS_MOSSY = register("dread_stone_bricks_mossy", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
+    public static final DeferredHolder<Block, BlockDreadBase> DREAD_STONE_TILE = register("dread_stone_tile", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.STONE, MapColor.STONE, null, false));
     public static final DeferredHolder<Block, Block> DREAD_STONE_FACE = register("dread_stone_face", BlockDreadStoneFace::new);
-    public static final DeferredHolder<TorchBlock> DREAD_TORCH = registerWallBlock("dread_torch", BlockDreadTorch::new);
-    public static final DeferredHolder<BlockDreadTorchWall> DREAD_TORCH_WALL = registerWallTorch("dread_torch_wall", BlockDreadTorchWall::new);
+    public static final DeferredHolder<Block, TorchBlock> DREAD_TORCH = registerWallBlock("dread_torch", BlockDreadTorch::new);
+    public static final DeferredHolder<Block, BlockDreadTorchWall> DREAD_TORCH_WALL = registerWallTorch("dread_torch_wall", BlockDreadTorchWall::new);
     public static final DeferredHolder<Block, Block> DREAD_STONE_BRICKS_STAIRS = register("dread_stone_stairs", () -> new BlockGenericStairs(DREAD_STONE_BRICKS.get().defaultBlockState()));
     public static final DeferredHolder<Block, Block> DREAD_STONE_BRICKS_SLAB = register("dread_stone_slab", () -> new SlabBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(10F, 10000F)));
     public static final DeferredHolder<Block, Block> DREADWOOD_LOG = register("dreadwood_log", BlockDreadWoodLog::new);
-    public static final DeferredHolder<BlockDreadBase> DREADWOOD_PLANKS = register("dreadwood_planks", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.WOOD, MapColor.WOOD, NoteBlockInstrument.BASS, true));
+    public static final DeferredHolder<Block, BlockDreadBase> DREADWOOD_PLANKS = register("dreadwood_planks", () -> BlockDreadBase.builder(-1.0F, 100000.0F, SoundType.WOOD, MapColor.WOOD, NoteBlockInstrument.BASS, true));
     public static final DeferredHolder<Block, Block> DREADWOOD_PLANKS_LOCK = register("dreadwood_planks_lock", BlockDreadWoodLock::new);
     public static final DeferredHolder<Block, Block> DREAD_PORTAL = registerWithRender("dread_portal", BlockDreadPortal::new);
     public static final DeferredHolder<Block, Block> DREAD_SPAWNER = register("dread_spawner", BlockDreadSpawner::new);
-    public static final DeferredHolder<TorchBlock> BURNT_TORCH = registerWallBlock("burnt_torch", BlockBurntTorch::new);
-    public static final DeferredHolder<BlockBurntTorchWall> BURNT_TORCH_WALL = registerWallTorch("burnt_torch_wall", BlockBurntTorchWall::new);
+    public static final DeferredHolder<Block, TorchBlock> BURNT_TORCH = registerWallBlock("burnt_torch", BlockBurntTorch::new);
+    public static final DeferredHolder<Block, BlockBurntTorchWall> BURNT_TORCH_WALL = registerWallTorch("burnt_torch_wall", BlockBurntTorchWall::new);
     public static final DeferredHolder<Block, Block> GHOST_CHEST = registerWithRender("ghost_chest", BlockGhostChest::new);
     public static final DeferredHolder<Block, Block> GRAVEYARD_SOIL = register("graveyard_soil", BlockGraveyardSoil::new);
 
 
-    public static <T extends Block> DeferredHolder<T> register(String name, Supplier<T> block) {
-        DeferredHolder<T> ret = BLOCKS.register(name, block);
+    public static <T extends Block> DeferredHolder<Block, T> register(String name, Supplier<T> block) {
+        DeferredHolder<Block, T> ret = BLOCKS.register(name, block);
         IafItemRegistry.registerItem(name, () -> new BlockItem(ret.get(), new Item.Properties()), false);
         IafTabRegistry.TAB_BLOCKS_LIST.add(ret);
         return ret;
     }
 
-    public static <T extends TorchBlock> DeferredHolder<T> registerWallBlock(String name, Supplier<T> block) {
-        DeferredHolder<T> ret = BLOCKS.register(name, block);
+    public static <T extends TorchBlock> DeferredHolder<Block, T> registerWallBlock(String name, Supplier<T> block) {
+        DeferredHolder<Block, T> ret = BLOCKS.register(name, block);
         IafItemRegistry.registerItem(name, () -> new StandingAndWallBlockItem(ret.get(), ((IWallBlock) ret.get()).wallBlock(), new Item.Properties(), Direction.DOWN), false);
         IafTabRegistry.TAB_BLOCKS_LIST.add(ret);
         return ret;
     }
 
-    public static <T extends Block> DeferredHolder<T> registerWithRender(String name, Supplier<T> block) {
-        DeferredHolder<T> ret = BLOCKS.register(name, block);
+    public static <T extends Block> DeferredHolder<Block, T> registerWithRender(String name, Supplier<T> block) {
+        DeferredHolder<Block, T> ret = BLOCKS.register(name, block);
         IafItemRegistry.registerItem(name, () -> new BlockItemWithRender(ret.get(), new Item.Properties()), false);
         IafTabRegistry.TAB_BLOCKS_LIST.add(ret);
         return ret;
     }
 
-    public static <T extends WallTorchBlock> DeferredHolder<T> registerWallTorch(String name, Supplier<T> block) {
+    public static <T extends WallTorchBlock> DeferredHolder<Block, T> registerWallTorch(String name, Supplier<T> block) {
         return BLOCKS.register(name, block);
     }
 

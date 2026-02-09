@@ -2,35 +2,35 @@ package com.github.alexthe666.iceandfire.message;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageSetMyrmexHiveNull() implements CustomPacketPayload {
 
-public class MessageSetMyrmexHiveNull {
+    public static final CustomPacketPayload.Type<MessageSetMyrmexHiveNull> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "set_myrmex_hive_null"));
 
-    public MessageSetMyrmexHiveNull() {
+    public static final StreamCodec<FriendlyByteBuf, MessageSetMyrmexHiveNull> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageSetMyrmexHiveNull::write, MessageSetMyrmexHiveNull::new);
+
+    public MessageSetMyrmexHiveNull(FriendlyByteBuf buf) {
+        this();
     }
 
-    public static MessageSetMyrmexHiveNull read(FriendlyByteBuf buf) {
-        return new MessageSetMyrmexHiveNull();
+    public void write(FriendlyByteBuf buf) {
+        // No data to write
     }
 
-    public static void write(MessageSetMyrmexHiveNull message, FriendlyByteBuf buf) {
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
-
-        public static void handle(MessageSetMyrmexHiveNull message, IPayloadContext context) {
-            // Packet handling is automatic in NeoForge;
-            Player player = context.player();
-            if (player != null) {
-                IceAndFire.PROXY.setReferencedHive(null);
-            }
-        }
+    public static void handle(final MessageSetMyrmexHiveNull message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            IceAndFire.PROXY.setReferencedHive(null);
+        });
     }
 }

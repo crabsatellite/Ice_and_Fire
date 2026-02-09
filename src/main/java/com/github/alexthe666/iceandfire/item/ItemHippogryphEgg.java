@@ -4,6 +4,7 @@ import com.github.alexthe666.iceandfire.entity.EntityHippogryphEgg;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import com.github.alexthe666.iceandfire.enums.EnumHippogryphTypes;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,25 +36,9 @@ public class ItemHippogryphEgg extends Item {
         ItemStack stack = new ItemStack(IafItemRegistry.HIPPOGRYPH_EGG.get());
         CompoundTag tag = new CompoundTag();
         tag.putInt("EggOrdinal", eggType.ordinal());
-        stack.setTag(tag);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return stack;
     }
-
-
-/*    @Override
-    public void fillItemCategory(@NotNull CreativeModeTab group, @NotNull NonNullList<ItemStack> items) {
-        if (this.allowdedIn(group)) {
-            for (EnumHippogryphTypes type : EnumHippogryphTypes.values()) {
-                ItemStack stack = new ItemStack(this);
-                CompoundTag tag = new CompoundTag();
-                tag.putInt("EggOrdinal", type.ordinal());
-                stack.setTag(tag);
-                items.add(stack);
-
-            }
-        }
-
-    }*/
 
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level worldIn, Player playerIn, @NotNull InteractionHand handIn) {
@@ -76,10 +62,10 @@ public class ItemHippogryphEgg extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level worldIn, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        CompoundTag tag = stack.getTag();
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
         int eggOrdinal = 0;
-        if (tag != null) {
-            eggOrdinal = tag.getInt("EggOrdinal");
+        if (customData != null) {
+            eggOrdinal = customData.copyTag().getInt("EggOrdinal");
         }
 
         String type = EnumHippogryphTypes.values()[Mth.clamp(eggOrdinal, 0, EnumHippogryphTypes.values().length - 1)].name().toLowerCase();

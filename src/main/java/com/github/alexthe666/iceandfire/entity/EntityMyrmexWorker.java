@@ -9,8 +9,10 @@ import com.github.alexthe666.iceandfire.entity.util.MyrmexTrades;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.item.ItemMyrmexEgg;
 import com.google.common.base.Predicate;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -115,10 +117,10 @@ public class EntityMyrmexWorker extends EntityMyrmexBase {
         if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
             if (this.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof ItemMyrmexEgg) {
                 boolean isJungle = this.getItemInHand(InteractionHand.MAIN_HAND).getItem() == IafItemRegistry.MYRMEX_JUNGLE_EGG.get();
-                CompoundTag tag = this.getItemInHand(InteractionHand.MAIN_HAND).getTag();
+                CustomData customData = this.getItemInHand(InteractionHand.MAIN_HAND).get(DataComponents.CUSTOM_DATA);
                 int metadata = 0;
-                if (tag != null) {
-                    metadata = tag.getInt("EggOrdinal");
+                if (customData != null) {
+                    metadata = customData.copyTag().getInt("EggOrdinal");
                 }
                 EntityMyrmexEgg egg = new EntityMyrmexEgg(IafEntityRegistry.MYRMEX_EGG.get(), level());
                 egg.copyPosition(this);

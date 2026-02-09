@@ -3,62 +3,51 @@ package com.github.alexthe666.iceandfire.message;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntitySiren;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageSirenSong(int sirenId, boolean isSinging) implements CustomPacketPayload {
 
-public class MessageSirenSong {
+    public static final CustomPacketPayload.Type<MessageSirenSong> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "siren_song"));
 
-    public int sirenId;
-    public boolean isSinging;
+    public static final StreamCodec<FriendlyByteBuf, MessageSirenSong> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageSirenSong::write, MessageSirenSong::new);
 
-    public MessageSirenSong(int sirenId, boolean isSinging) {
-        this.sirenId = sirenId;
-        this.isSinging = isSinging;
+    public MessageSirenSong(FriendlyByteBuf buf) {
+        this(buf.readInt(), buf.readBoolean());
     }
 
-    public MessageSirenSong() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(sirenId);
+        buf.writeBoolean(isSinging);
     }
 
-    public static MessageSirenSong read(FriendlyByteBuf buf) {
-        return new MessageSirenSong(buf.readInt(), buf.readBoolean());
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static void write(MessageSirenSong message, FriendlyByteBuf buf) {
-        buf.writeInt(message.sirenId);
-        buf.writeBoolean(message.isSinging);
-    }
+    public static void handle(final MessageSirenSong message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player;
+            if (context.flow().isClientbound()) {
+                player = IceAndFire.PROXY.getClientSidePlayer();
+            } else {
+                player = context.player();
+            }
 
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.sirenId());
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
-
-        public static void handle(final MessageSirenSong message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
-
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
-
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
+                if (entity instanceof EntitySiren siren) {
+                    siren.setSinging(message.isSinging());
                 }
-
-                if (player != null) {
-                    Entity entity = player.level().getEntity(message.sirenId);
-
-                    if (entity instanceof EntitySiren siren) {
-                        siren.setSinging(message.isSinging);
-                    }
-                }
-            });
-
-            context;
-        }
+            }
+        });
     }
-
 }

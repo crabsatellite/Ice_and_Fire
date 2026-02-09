@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.item;
 
 import com.github.alexthe666.iceandfire.entity.EntityChainTie;
-import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
+import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -20,7 +20,6 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 import javax.annotation.Nullable;
 
 public class ItemChain extends Item {
@@ -39,18 +38,17 @@ public class ItemChain extends Item {
         int k = fence.getZ();
 
         for (LivingEntity livingEntity : worldIn.getEntitiesOfClass(LivingEntity.class, new AABB((double) i - d0, (double) j - d0, (double) k - d0, (double) i + d0, (double) j + d0, (double) k + d0))) {
-            EntityDataProvider.getCapability(livingEntity).ifPresent(data -> {
-                if (data.chainData.isChainedTo(player)) {
-                    EntityChainTie entityleashknot = EntityChainTie.getKnotForPosition(worldIn, fence);
+            var data = CapabilityHandler.getEntityData(livingEntity);
+            if (data.chainData.isChainedTo(player)) {
+                EntityChainTie entityleashknot = EntityChainTie.getKnotForPosition(worldIn, fence);
 
-                    if (entityleashknot == null) {
-                        entityleashknot = EntityChainTie.createTie(worldIn, fence);
-                    }
-
-                    data.chainData.removeChain(player);
-                    data.chainData.attachChain(entityleashknot);
+                if (entityleashknot == null) {
+                    entityleashknot = EntityChainTie.createTie(worldIn, fence);
                 }
-            });
+
+                data.chainData.removeChain(player);
+                data.chainData.attachChain(entityleashknot);
+            }
         }
     }
 
@@ -66,53 +64,51 @@ public class ItemChain extends Item {
 
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player playerIn, @NotNull LivingEntity target, @NotNull InteractionHand hand) {
-        EntityDataProvider.getCapability(target).ifPresent(targetData -> {
-            if (targetData.chainData.isChainedTo(playerIn)) {
-                return;
-            }
+        var targetData = CapabilityHandler.getEntityData(target);
+        if (targetData.chainData.isChainedTo(playerIn)) {
+            return InteractionResult.SUCCESS;
+        }
 
-            if (sticky) {
-                double d0 = 60.0D;
-                double i = playerIn.getX();
-                double j = playerIn.getY();
-                double k = playerIn.getZ();
-                List<LivingEntity> nearbyEntities = playerIn.level().getEntitiesOfClass(LivingEntity.class, new AABB(i - d0, j - d0, k - d0, i + d0, j + d0, k + d0));
+        if (sticky) {
+            double d0 = 60.0D;
+            double i = playerIn.getX();
+            double j = playerIn.getY();
+            double k = playerIn.getZ();
+            List<LivingEntity> nearbyEntities = playerIn.level().getEntitiesOfClass(LivingEntity.class, new AABB(i - d0, j - d0, k - d0, i + d0, j + d0, k + d0));
 
-                if (playerIn.isCrouching()) {
-                    targetData.chainData.clearChains();
-
-                    for (LivingEntity livingEntity : nearbyEntities) {
-                        EntityDataProvider.getCapability(livingEntity).ifPresent(nearbyData -> nearbyData.chainData.removeChain(target));
-                    }
-
-                    return;
-                }
-
-                AtomicBoolean flag = new AtomicBoolean(false);
+            if (playerIn.isCrouching()) {
+                targetData.chainData.clearChains();
 
                 for (LivingEntity livingEntity : nearbyEntities) {
-                    EntityDataProvider.getCapability(livingEntity).ifPresent(nearbyData -> {
-                        if (nearbyData.chainData.isChainedTo(playerIn)) {
-                            targetData.chainData.removeChain(playerIn);
-                            nearbyData.chainData.removeChain(playerIn);
-                            nearbyData.chainData.attachChain(target);
-
-                            flag.set(true);
-                        }
-                    });
+                    CapabilityHandler.getEntityData(livingEntity).chainData.removeChain(target);
                 }
 
-                if (!flag.get()) {
-                    targetData.chainData.attachChain(playerIn);
+                return InteractionResult.SUCCESS;
+            }
+
+            boolean flag = false;
+
+            for (LivingEntity livingEntity : nearbyEntities) {
+                var nearbyData = CapabilityHandler.getEntityData(livingEntity);
+                if (nearbyData.chainData.isChainedTo(playerIn)) {
+                    targetData.chainData.removeChain(playerIn);
+                    nearbyData.chainData.removeChain(playerIn);
+                    nearbyData.chainData.attachChain(target);
+
+                    flag = true;
                 }
-            } else {
+            }
+
+            if (!flag) {
                 targetData.chainData.attachChain(playerIn);
             }
+        } else {
+            targetData.chainData.attachChain(playerIn);
+        }
 
-            if (!playerIn.isCreative()) {
-                stack.shrink(1);
-            }
-        });
+        if (!playerIn.isCreative()) {
+            stack.shrink(1);
+        }
 
         return InteractionResult.SUCCESS;
     }

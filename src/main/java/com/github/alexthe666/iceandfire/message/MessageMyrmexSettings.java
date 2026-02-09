@@ -5,72 +5,61 @@ import com.github.alexthe666.iceandfire.entity.EntityMyrmexBase;
 import com.github.alexthe666.iceandfire.entity.util.MyrmexHive;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageMyrmexSettings(int queenID, boolean reproduces, boolean deleteRoom, long roomToDelete) implements CustomPacketPayload {
 
-public class MessageMyrmexSettings {
+    public static final CustomPacketPayload.Type<MessageMyrmexSettings> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "myrmex_settings"));
 
-    public int queenID;
-    public boolean reproduces;
-    public boolean deleteRoom;
-    public long roomToDelete;
+    public static final StreamCodec<FriendlyByteBuf, MessageMyrmexSettings> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageMyrmexSettings::write, MessageMyrmexSettings::new);
 
-    public MessageMyrmexSettings(int queenID, boolean repoduces, boolean deleteRoom, long roomToDelete) {
-        this.queenID = queenID;
-        this.reproduces = repoduces;
-        this.deleteRoom = deleteRoom;
-        this.roomToDelete = roomToDelete;
+    public MessageMyrmexSettings(FriendlyByteBuf buf) {
+        this(buf.readInt(), buf.readBoolean(), buf.readBoolean(), buf.readLong());
     }
 
-    public static MessageMyrmexSettings read(FriendlyByteBuf buf) {
-        return new MessageMyrmexSettings(buf.readInt(), buf.readBoolean(), buf.readBoolean(), buf.readLong());
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(queenID);
+        buf.writeBoolean(reproduces);
+        buf.writeBoolean(deleteRoom);
+        buf.writeLong(roomToDelete);
     }
 
-    public static void write(MessageMyrmexSettings message, FriendlyByteBuf buf) {
-        buf.writeInt(message.queenID);
-        buf.writeBoolean(message.reproduces);
-        buf.writeBoolean(message.deleteRoom);
-        buf.writeLong(message.roomToDelete);
-
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+    public static void handle(final MessageMyrmexSettings message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player;
+            if (context.flow().isClientbound()) {
+                player = IceAndFire.PROXY.getClientSidePlayer();
+            } else {
+                player = context.player();
+            }
 
-        public static void handle(final MessageMyrmexSettings message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.queenID());
 
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
+                if (entity instanceof EntityMyrmexBase myrmex) {
+                    MyrmexHive hive = myrmex.getHive();
 
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
-                }
+                    if (hive != null) {
+                        hive.reproduces = message.reproduces();
 
-                if (player != null) {
-                    Entity entity = player.level().getEntity(message.queenID);
-
-                    if (entity instanceof EntityMyrmexBase myrmex) {
-                        MyrmexHive hive = myrmex.getHive();
-
-                        if (hive != null) {
-                            hive.reproduces = message.reproduces;
-
-                            if (message.deleteRoom) {
-                                hive.removeRoom(BlockPos.of(message.roomToDelete));
-                            }
+                        if (message.deleteRoom()) {
+                            hive.removeRoom(BlockPos.of(message.roomToDelete()));
                         }
                     }
                 }
-            });
-
-            context;
-        }
+            }
+        });
     }
 }

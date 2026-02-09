@@ -5,65 +5,54 @@ import com.github.alexthe666.iceandfire.entity.tile.TileEntityJar;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityPixieHouse;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageUpdatePixieHouseModel(long blockPos, int houseType) implements CustomPacketPayload {
 
-public class MessageUpdatePixieHouseModel {
+    public static final CustomPacketPayload.Type<MessageUpdatePixieHouseModel> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_pixie_house_model"));
 
-    public long blockPos;
-    public int houseType;
+    public static final StreamCodec<FriendlyByteBuf, MessageUpdatePixieHouseModel> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageUpdatePixieHouseModel::write, MessageUpdatePixieHouseModel::new);
 
-    public MessageUpdatePixieHouseModel(long blockPos, int houseType) {
-        this.blockPos = blockPos;
-        this.houseType = houseType;
-
+    public MessageUpdatePixieHouseModel(FriendlyByteBuf buf) {
+        this(buf.readLong(), buf.readInt());
     }
 
-    public MessageUpdatePixieHouseModel() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeLong(blockPos);
+        buf.writeInt(houseType);
     }
 
-    public static MessageUpdatePixieHouseModel read(FriendlyByteBuf buf) {
-        return new MessageUpdatePixieHouseModel(buf.readLong(), buf.readInt());
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static void write(MessageUpdatePixieHouseModel message, FriendlyByteBuf buf) {
-        buf.writeLong(message.blockPos);
-        buf.writeInt(message.houseType);
-    }
+    public static void handle(final MessageUpdatePixieHouseModel message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player;
+            if (context.flow().isClientbound()) {
+                player = IceAndFire.PROXY.getClientSidePlayer();
+            } else {
+                player = context.player();
+            }
 
+            if (player != null) {
+                BlockPos pos = BlockPos.of(message.blockPos());
+                BlockEntity blockEntity = player.level().getBlockEntity(pos);
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
-
-        public static void handle(final MessageUpdatePixieHouseModel message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
-
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
-
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
+                if (blockEntity instanceof TileEntityPixieHouse house) {
+                    house.houseType = message.houseType();
+                } else if (blockEntity instanceof TileEntityJar jar) {
+                    jar.pixieType = message.houseType();
                 }
-
-                if (player != null) {
-                    BlockPos pos = BlockPos.of(message.blockPos);
-                    BlockEntity blockEntity = player.level().getBlockEntity(pos);
-
-                    if (blockEntity instanceof TileEntityPixieHouse house) {
-                        house.houseType = message.houseType;
-                    } else if (blockEntity instanceof TileEntityJar jar) {
-                        jar.pixieType = message.houseType;
-                    }
-                }
-            });
-
-            context;
-        }
+            }
+        });
     }
 }

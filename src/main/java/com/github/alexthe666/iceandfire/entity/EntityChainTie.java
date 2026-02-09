@@ -1,11 +1,9 @@
 package com.github.alexthe666.iceandfire.entity;
 
-import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
+import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -128,14 +126,13 @@ public class EntityChainTie extends HangingEntity {
         List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(this.getX() - d0, this.getY() - d0, this.getZ() - d0, this.getX() + d0, this.getY() + d0, this.getZ() + d0));
 
         for (LivingEntity livingEntity : list) {
-            EntityDataProvider.getCapability(livingEntity).ifPresent(data -> {
-                if (data.chainData.isChainedTo(this)) {
-                    data.chainData.removeChain(this);
-                    ItemEntity entityitem = new ItemEntity(this.level(), this.getX(), this.getY() + 1, this.getZ(), new ItemStack(IafItemRegistry.CHAIN.get()));
-                    entityitem.setDefaultPickUpDelay();
-                    this.level().addFreshEntity(entityitem);
-                }
-            });
+            var data = CapabilityHandler.getEntityData(livingEntity);
+            if (data.chainData.isChainedTo(this)) {
+                data.chainData.removeChain(this);
+                ItemEntity entityitem = new ItemEntity(this.level(), this.getX(), this.getY() + 1, this.getZ(), new ItemStack(IafItemRegistry.CHAIN.get()));
+                entityitem.setDefaultPickUpDelay();
+                this.level().addFreshEntity(entityitem);
+            }
         }
     }
 
@@ -149,13 +146,12 @@ public class EntityChainTie extends HangingEntity {
             List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(this.getX() - radius, this.getY() - radius, this.getZ() - radius, this.getX() + radius, this.getY() + radius, this.getZ() + radius));
 
             for (LivingEntity livingEntity : list) {
-                EntityDataProvider.getCapability(livingEntity).ifPresent(data -> {
-                    if (data.chainData.isChainedTo(player)) {
-                        data.chainData.removeChain(player);
-                        data.chainData.attachChain(this);
-                        flag.set(true);
-                    }
-                });
+                var data = CapabilityHandler.getEntityData(livingEntity);
+                if (data.chainData.isChainedTo(player)) {
+                    data.chainData.removeChain(player);
+                    data.chainData.attachChain(this);
+                    flag.set(true);
+                }
             }
 
             if (!flag.get()) {
@@ -168,10 +164,7 @@ public class EntityChainTie extends HangingEntity {
     }
 
 
-    // getAddEntityPacket override not needed in 1.21 - uses vanilla spawning
-    // public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return super.getAddEntityPacket() /* NetworkHooks removed in 1.21 - entities use vanilla spawning */;
-    }
+    // getAddEntityPacket override removed - not needed in 1.21, uses vanilla spawning
 
     @Override
     public boolean survives() {

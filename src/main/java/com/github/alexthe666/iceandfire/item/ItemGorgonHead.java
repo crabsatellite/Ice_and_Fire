@@ -11,6 +11,7 @@ import com.google.common.base.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -57,7 +59,7 @@ public class ItemGorgonHead extends Item {
 
     @Override
     public void onCraftedBy(ItemStack itemStack, @NotNull Level world, @NotNull Player player) {
-        itemStack.setTag(new CompoundTag());
+        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(new CompoundTag()));
     }
 
     @Override
@@ -140,14 +142,14 @@ public class ItemGorgonHead extends Item {
                 }
             }
         }
-        stack.getTag().putBoolean("Active", false);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean("Active", false));
     }
 
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level worldIn, Player playerIn, @NotNull InteractionHand hand) {
         ItemStack itemStackIn = playerIn.getItemInHand(hand);
         playerIn.startUsingItem(hand);
-        itemStackIn.getTag().putBoolean("Active", true);
+        CustomData.update(DataComponents.CUSTOM_DATA, itemStackIn, tag -> tag.putBoolean("Active", true));
         return new InteractionResultHolder<ItemStack>(InteractionResult.SUCCESS, itemStackIn);
     }
 

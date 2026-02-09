@@ -3,18 +3,20 @@ package com.github.alexthe666.iceandfire.recipe;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.*;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -33,116 +35,148 @@ public class IafRecipeRegistry {
     @SubscribeEvent
     public static void preInit(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            DispenserBlock.registerBehavior(IafItemRegistry.STYMPHALIAN_ARROW.get(), new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
+            DispenserBlock.registerBehavior(IafItemRegistry.STYMPHALIAN_ARROW.get(), new DefaultDispenseItemBehavior() {
                 @Override
-                protected @NotNull Projectile getProjectile(@NotNull Level worldIn, @NotNull Position position, @NotNull ItemStack stackIn) {
+                protected @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                    Level level = source.level();
+                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Position position = DispenserBlock.getDispensePosition(source);
                     EntityStymphalianArrow entityarrow = new EntityStymphalianArrow(
-                        IafEntityRegistry.STYMPHALIAN_ARROW.get(), worldIn, position.x(), position.y(),
+                        IafEntityRegistry.STYMPHALIAN_ARROW.get(), level, position.x(), position.y(),
                         position.z());
                     entityarrow.pickup = AbstractArrow.Pickup.ALLOWED;
-                    return entityarrow;
+                    entityarrow.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                    level.addFreshEntity(entityarrow);
+                    stack.shrink(1);
+                    return stack;
                 }
             });
-            DispenserBlock.registerBehavior(IafItemRegistry.AMPHITHERE_ARROW.get(), new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
+            DispenserBlock.registerBehavior(IafItemRegistry.AMPHITHERE_ARROW.get(), new DefaultDispenseItemBehavior() {
                 @Override
-                protected @NotNull Projectile getProjectile(@NotNull Level worldIn, @NotNull Position position, @NotNull ItemStack stackIn) {
+                protected @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                    Level level = source.level();
+                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Position position = DispenserBlock.getDispensePosition(source);
                     EntityAmphithereArrow entityarrow = new EntityAmphithereArrow(IafEntityRegistry.AMPHITHERE_ARROW.get(),
-                        worldIn, position.x(), position.y(), position.z());
+                        level, position.x(), position.y(), position.z());
                     entityarrow.pickup = AbstractArrow.Pickup.ALLOWED;
-                    return entityarrow;
+                    entityarrow.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                    level.addFreshEntity(entityarrow);
+                    stack.shrink(1);
+                    return stack;
                 }
             });
-            DispenserBlock.registerBehavior(IafItemRegistry.SEA_SERPENT_ARROW.get(), new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
+            DispenserBlock.registerBehavior(IafItemRegistry.SEA_SERPENT_ARROW.get(), new DefaultDispenseItemBehavior() {
                 @Override
-                protected @NotNull Projectile getProjectile(@NotNull Level worldIn, @NotNull Position position, @NotNull ItemStack stackIn) {
+                protected @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                    Level level = source.level();
+                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Position position = DispenserBlock.getDispensePosition(source);
                     EntitySeaSerpentArrow entityarrow = new EntitySeaSerpentArrow(IafEntityRegistry.SEA_SERPENT_ARROW.get(),
-                        worldIn, position.x(), position.y(), position.z());
+                        level, position.x(), position.y(), position.z());
                     entityarrow.pickup = AbstractArrow.Pickup.ALLOWED;
-                    return entityarrow;
+                    entityarrow.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                    level.addFreshEntity(entityarrow);
+                    stack.shrink(1);
+                    return stack;
                 }
             });
-            DispenserBlock.registerBehavior(IafItemRegistry.DRAGONBONE_ARROW.get(), new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
+            DispenserBlock.registerBehavior(IafItemRegistry.DRAGONBONE_ARROW.get(), new DefaultDispenseItemBehavior() {
                 @Override
-                protected @NotNull Projectile getProjectile(@NotNull Level worldIn, @NotNull Position position, @NotNull ItemStack stackIn) {
+                protected @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                    Level level = source.level();
+                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Position position = DispenserBlock.getDispensePosition(source);
                     EntityDragonArrow entityarrow = new EntityDragonArrow(IafEntityRegistry.DRAGON_ARROW.get(),
-                        position.x(), position.y(), position.z(), worldIn);
+                        position.x(), position.y(), position.z(), level);
                     entityarrow.pickup = AbstractArrow.Pickup.ALLOWED;
-                    return entityarrow;
+                    entityarrow.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                    level.addFreshEntity(entityarrow);
+                    stack.shrink(1);
+                    return stack;
                 }
             });
-            DispenserBlock.registerBehavior(IafItemRegistry.HYDRA_ARROW.get(), new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
+            DispenserBlock.registerBehavior(IafItemRegistry.HYDRA_ARROW.get(), new DefaultDispenseItemBehavior() {
                 @Override
-                protected @NotNull Projectile getProjectile(@NotNull Level worldIn, @NotNull Position position, @NotNull ItemStack stackIn) {
-                    EntityHydraArrow entityarrow = new EntityHydraArrow(IafEntityRegistry.HYDRA_ARROW.get(), worldIn,
+                protected @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                    Level level = source.level();
+                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Position position = DispenserBlock.getDispensePosition(source);
+                    EntityHydraArrow entityarrow = new EntityHydraArrow(IafEntityRegistry.HYDRA_ARROW.get(), level,
                         position.x(), position.y(), position.z());
                     entityarrow.pickup = AbstractArrow.Pickup.ALLOWED;
-                    return entityarrow;
+                    entityarrow.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                    level.addFreshEntity(entityarrow);
+                    stack.shrink(1);
+                    return stack;
                 }
             });
-            DispenserBlock.registerBehavior(IafItemRegistry.HIPPOGRYPH_EGG.get(), new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
+            DispenserBlock.registerBehavior(IafItemRegistry.HIPPOGRYPH_EGG.get(), new DefaultDispenseItemBehavior() {
                 @Override
-                protected @NotNull Projectile getProjectile(@NotNull Level worldIn, @NotNull Position position, @NotNull ItemStack stackIn) {
-                    return new EntityHippogryphEgg(IafEntityRegistry.HIPPOGRYPH_EGG.get(), worldIn, position.x(),
-                        position.y(), position.z(), stackIn);
+                protected @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                    Level level = source.level();
+                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Position position = DispenserBlock.getDispensePosition(source);
+                    EntityHippogryphEgg egg = new EntityHippogryphEgg(IafEntityRegistry.HIPPOGRYPH_EGG.get(), level, position.x(),
+                        position.y(), position.z(), stack);
+                    egg.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                    level.addFreshEntity(egg);
+                    stack.shrink(1);
+                    return stack;
                 }
             });
-            DispenserBlock.registerBehavior(IafItemRegistry.ROTTEN_EGG.get(), new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
+            DispenserBlock.registerBehavior(IafItemRegistry.ROTTEN_EGG.get(), new DefaultDispenseItemBehavior() {
                 @Override
-                protected @NotNull Projectile getProjectile(@NotNull Level worldIn, @NotNull Position position, @NotNull ItemStack stackIn) {
-                    return new EntityCockatriceEgg(IafEntityRegistry.COCKATRICE_EGG.get(), position.x(), position.y(),
-                        position.z(), worldIn);
+                protected @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                    Level level = source.level();
+                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Position position = DispenserBlock.getDispensePosition(source);
+                    EntityCockatriceEgg egg = new EntityCockatriceEgg(IafEntityRegistry.COCKATRICE_EGG.get(), position.x(), position.y(),
+                        position.z(), level);
+                    egg.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                    level.addFreshEntity(egg);
+                    stack.shrink(1);
+                    return stack;
                 }
             });
-            DispenserBlock.registerBehavior(IafItemRegistry.DEATHWORM_EGG.get(), new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
+            DispenserBlock.registerBehavior(IafItemRegistry.DEATHWORM_EGG.get(), new DefaultDispenseItemBehavior() {
                 @Override
-                protected @NotNull Projectile getProjectile(@NotNull Level worldIn, @NotNull Position position, @NotNull ItemStack stackIn) {
-                    return new EntityDeathWormEgg(IafEntityRegistry.DEATH_WORM_EGG.get(), position.x(), position.y(),
-                        position.z(), worldIn, false);
+                protected @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                    Level level = source.level();
+                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Position position = DispenserBlock.getDispensePosition(source);
+                    EntityDeathWormEgg egg = new EntityDeathWormEgg(IafEntityRegistry.DEATH_WORM_EGG.get(), position.x(), position.y(),
+                        position.z(), level, false);
+                    egg.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                    level.addFreshEntity(egg);
+                    stack.shrink(1);
+                    return stack;
                 }
             });
-            DispenserBlock.registerBehavior(IafItemRegistry.DEATHWORM_EGG_GIGANTIC.get(), new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
+            DispenserBlock.registerBehavior(IafItemRegistry.DEATHWORM_EGG_GIGANTIC.get(), new DefaultDispenseItemBehavior() {
                 @Override
-                protected @NotNull Projectile getProjectile(@NotNull Level worldIn, @NotNull Position position, @NotNull ItemStack stackIn) {
-                    return new EntityDeathWormEgg(IafEntityRegistry.DEATH_WORM_EGG.get(), position.x(), position.y(),
-                        position.z(), worldIn, true);
+                protected @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                    Level level = source.level();
+                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Position position = DispenserBlock.getDispensePosition(source);
+                    EntityDeathWormEgg egg = new EntityDeathWormEgg(IafEntityRegistry.DEATH_WORM_EGG.get(), position.x(), position.y(),
+                        position.z(), level, true);
+                    egg.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                    level.addFreshEntity(egg);
+                    stack.shrink(1);
+                    return stack;
                 }
             });
 
-            // TODO: Use RegisterBrewingRecipesEvent.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX) /* TODO: Tesselator.getBuilder() removed - use begin() directly, this line needs manual fix */.addRecipe() instead
-// // TODO: Use RegisterBrewingRecipesEvent.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX) /* TODO: Tesselator.getBuilder() removed - use begin() directly, this line needs manual fix */.addRecipe() instead
-// BrewingRecipeRegistry.addRecipe(Ingredient.of(createPotion(Potions.WATER).getItem()), Ingredient.of(IafItemRegistry.SHINY_SCALES.get()), createPotion(Potions.WATER_BREATHING));
+            // TODO: Brewing recipes should now be registered via RegisterBrewingRecipesEvent on the MOD bus
+            // RegisterBrewingRecipesEvent handler should call:
+            //   event.getBuilder().addRecipe(Ingredient.of(createPotion(Potions.WATER)), Ingredient.of(IafItemRegistry.SHINY_SCALES.get()), createPotion(Potions.WATER_BREATHING));
         });
     }
 
-    public static ItemStack createPotion(Potion potion) {
-        return // TODO: Use stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion)) instead
-// PotionContents.setPotion(new ItemStack(Items.POTION), potion);
+    public static ItemStack createPotion(Holder<Potion> potion) {
+        ItemStack stack = new ItemStack(Items.POTION);
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
+        return stack;
     }
 }

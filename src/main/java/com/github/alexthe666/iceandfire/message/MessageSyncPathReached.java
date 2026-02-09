@@ -1,43 +1,30 @@
 package com.github.alexthe666.iceandfire.message;
 
+import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.render.pathfinding.PathfindingDebugRenderer;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.MNode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.neoforge.network.NetworkDirection;
-import net.neoforged.neoforge.network.NetworkEvent;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Supplier;
 
 /**
  * Message to sync the reached positions over to the client for rendering.
  */
-public class MessageSyncPathReached {
-    /**
-     * Set of reached positions.
-     */
-    public Set<BlockPos> reached = new HashSet<>();
+public record MessageSyncPathReached(Set<BlockPos> reached) implements CustomPacketPayload {
 
-    /**
-     * Create the message to send a set of positions over to the client side.
-     */
-    public MessageSyncPathReached(final Set<BlockPos> reached) {
-        super();
-        this.reached = reached;
-    }
+    public static final CustomPacketPayload.Type<MessageSyncPathReached> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "sync_path_reached"));
 
-    public void write(final FriendlyByteBuf buf) {
-        buf.writeInt(reached.size());
-        for (final BlockPos node : reached) {
-            buf.writeBlockPos(node);
-        }
+    public static final StreamCodec<FriendlyByteBuf, MessageSyncPathReached> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageSyncPathReached::write, MessageSyncPathReached::read);
 
-    }
-
-    public static MessageSyncPathReached read(final FriendlyByteBuf buf) {
+    public static MessageSyncPathReached read(FriendlyByteBuf buf) {
         int size = buf.readInt();
         Set<BlockPos> reached = new HashSet<>();
         for (int i = 0; i < size; i++) {
@@ -46,24 +33,27 @@ public class MessageSyncPathReached {
         return new MessageSyncPathReached(reached);
     }
 
-    public LogicalSide getExecutionSide() {
-        return context.flow().isClientbound();
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(reached.size());
+        for (final BlockPos node : reached) {
+            buf.writeBlockPos(node);
+        }
     }
 
-    public boolean handle(IPayloadContext contextSupplier) {
-        contextSupplier.get().enqueueWork(() -> {
-            contextSupplier.get();
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
 
-            if (contextSupplier.get().getDirection() == NetworkDirection.PLAY_TO_CLIENT) {
+    public static void handle(final MessageSyncPathReached message, final IPayloadContext context) {
+        if (context.flow().isClientbound()) {
+            context.enqueueWork(() -> {
                 for (final MNode node : PathfindingDebugRenderer.lastDebugNodesPath) {
-                    if (reached.contains(node.pos)) {
+                    if (message.reached().contains(node.pos)) {
                         node.setReachedByWorker(true);
                     }
                 }
-            }
-
-        });
-        return true;
+            });
+        }
     }
-
 }

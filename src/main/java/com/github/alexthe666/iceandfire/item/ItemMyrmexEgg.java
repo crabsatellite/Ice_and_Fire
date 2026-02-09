@@ -4,12 +4,14 @@ import com.github.alexthe666.iceandfire.entity.EntityMyrmexEgg;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
@@ -26,28 +28,18 @@ public class ItemMyrmexEgg extends Item {
         this.isJungle = isJungle;
     }
 
-/*    @Override
-    public void fillItemCategory(@NotNull CreativeModeTab group, @NotNull NonNullList<ItemStack> items) {
-        if (this.allowdedIn(group)) {
-            for (int i = 0; i < 5; i++) {
-                ItemStack stack = new ItemStack(this);
-                CompoundTag tag = new CompoundTag();
-                tag.putInt("EggOrdinal", i);
-                stack.setTag(tag);
-                items.add(stack);
-            }
+    private static int getEggOrdinal(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            return customData.copyTag().getInt("EggOrdinal");
         }
-
-    }*/
+        return 0;
+    }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level worldIn, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         String caste;
-        CompoundTag tag = stack.getTag();
-        int eggOrdinal = 0;
-        if (tag != null) {
-            eggOrdinal = tag.getInt("EggOrdinal");
-        }
+        int eggOrdinal = getEggOrdinal(stack);
         switch (eggOrdinal) {
             default:
                 caste = "worker";
@@ -76,11 +68,7 @@ public class ItemMyrmexEgg extends Item {
         ItemStack itemstack = context.getPlayer().getItemInHand(context.getHand());
         BlockPos offset = context.getClickedPos().relative(context.getClickedFace());
         EntityMyrmexEgg egg = new EntityMyrmexEgg(IafEntityRegistry.MYRMEX_EGG.get(), context.getLevel());
-        CompoundTag tag = itemstack.getTag();
-        int eggOrdinal = 0;
-        if (tag != null) {
-            eggOrdinal = tag.getInt("EggOrdinal");
-        }
+        int eggOrdinal = getEggOrdinal(itemstack);
         egg.setJungle(isJungle);
         egg.setMyrmexCaste(eggOrdinal);
         egg.moveTo(offset.getX() + 0.5, offset.getY(), offset.getZ() + 0.5, 0, 0);
@@ -97,11 +85,6 @@ public class ItemMyrmexEgg extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        int eggOrdinal = 0;
-        if (tag != null) {
-            eggOrdinal = tag.getInt("EggOrdinal");
-        }
-        return super.isFoil(stack) || eggOrdinal == 4;
+        return super.isFoil(stack) || getEggOrdinal(stack) == 4;
     }
 }

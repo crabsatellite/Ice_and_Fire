@@ -13,7 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 
 public class GuiHippocampus extends AbstractContainerScreen<HippocampusContainerMenu> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/hippogryph.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/gui/hippogryph.png");
     private float mousePosx;
     private float mousePosY;
 
@@ -36,7 +36,7 @@ public class GuiHippocampus extends AbstractContainerScreen<HippocampusContainer
 
     @Override
     public void render(GuiGraphics pGuiGraphics,  int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(pGuiGraphics);
+        this.renderBackground(pGuiGraphics, mouseX, mouseY, partialTicks);
         this.mousePosx = mouseX;
         this.mousePosY = mouseY;
         super.render(pGuiGraphics, mouseX, mouseY, partialTicks);

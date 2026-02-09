@@ -1,75 +1,64 @@
 package com.github.alexthe666.iceandfire.message;
 
+import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityHippocampus;
 import com.github.alexthe666.iceandfire.entity.EntityHippogryph;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageHippogryphArmor(int dragonId, int slotIndex, int armorType) implements CustomPacketPayload {
 
-public class MessageHippogryphArmor {
+    public static final CustomPacketPayload.Type<MessageHippogryphArmor> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "hippogryph_armor"));
 
-    public int dragonId;
-    public int slot_index;
-    public int armor_type;
+    public static final StreamCodec<FriendlyByteBuf, MessageHippogryphArmor> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageHippogryphArmor::write, MessageHippogryphArmor::new);
 
-    public MessageHippogryphArmor(int dragonId, int slot_index, int armor_type) {
-        this.dragonId = dragonId;
-        this.slot_index = slot_index;
-        this.armor_type = armor_type;
+    public MessageHippogryphArmor(FriendlyByteBuf buf) {
+        this(buf.readInt(), buf.readInt(), buf.readInt());
     }
 
-    public MessageHippogryphArmor() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(dragonId);
+        buf.writeInt(slotIndex);
+        buf.writeInt(armorType);
     }
 
-    public static MessageHippogryphArmor read(FriendlyByteBuf buf) {
-        return new MessageHippogryphArmor(buf.readInt(), buf.readInt(), buf.readInt());
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static void write(MessageHippogryphArmor message, FriendlyByteBuf buf) {
-        buf.writeInt(message.dragonId);
-        buf.writeInt(message.slot_index);
-        buf.writeInt(message.armor_type);
-    }
+    public static void handle(final MessageHippogryphArmor message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player = context.player();
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.dragonId());
 
-        public static void handle(final MessageHippogryphArmor message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
-
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
-
-                if (player != null) {
-                    Entity entity = player.level().getEntity(message.dragonId);
-
-                    if (entity instanceof EntityHippogryph hippogryph) {
-                        if (message.slot_index == 0) {
-                            hippogryph.setSaddled(message.armor_type == 1);
-                        } else if (message.slot_index == 1) {
-                            hippogryph.setChested(message.armor_type == 1);
-                        } else if (message.slot_index == 2) {
-                            hippogryph.setArmor(message.armor_type);
-                        }
-                    } else if (entity instanceof EntityHippocampus hippo) {
-                        if (message.slot_index == 0) {
-                            hippo.setSaddled(message.armor_type == 1);
-                        } else if (message.slot_index == 1) {
-                            hippo.setChested(message.armor_type == 1);
-                        } else if (message.slot_index == 2) {
-                            hippo.setArmor(message.armor_type);
-                        }
+                if (entity instanceof EntityHippogryph hippogryph) {
+                    if (message.slotIndex() == 0) {
+                        hippogryph.setSaddled(message.armorType() == 1);
+                    } else if (message.slotIndex() == 1) {
+                        hippogryph.setChested(message.armorType() == 1);
+                    } else if (message.slotIndex() == 2) {
+                        hippogryph.setArmor(message.armorType());
+                    }
+                } else if (entity instanceof EntityHippocampus hippo) {
+                    if (message.slotIndex() == 0) {
+                        hippo.setSaddled(message.armorType() == 1);
+                    } else if (message.slotIndex() == 1) {
+                        hippo.setChested(message.armorType() == 1);
+                    } else if (message.slotIndex() == 2) {
+                        hippo.setArmor(message.armorType());
                     }
                 }
-            });
-
-            context;
-        }
+            }
+        });
     }
 }

@@ -13,7 +13,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.jetbrains.annotations.NotNull;
 
 public class LayerGorgonEyes extends RenderLayer<EntityGorgon, ModelGorgon> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/gorgon/gorgon_eyes.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/models/gorgon/gorgon_eyes.png");
     private final RenderGorgon render;
 
     public LayerGorgonEyes(RenderGorgon renderIn) {

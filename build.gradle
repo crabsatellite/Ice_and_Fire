@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.42-beta'
+    id 'net.neoforged.moddev' version '2.0.111'
 }
 
 version = project.mod_version
@@ -38,6 +38,10 @@ neoForge {
         minecraftVersion = project.parchment_minecraft_version
     }
 
+    // Access Transformers are automatically detected from META-INF/accesstransformer.cfg
+    // Uncomment below to explicitly specify the file if needed:
+    // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+
     runs {
         client {
             client()
@@ -58,18 +62,26 @@ neoForge {
 
     mods {
         "${mod_id}" {
-            sourceSet sourceSets.main
+            sourceSet(sourceSets.main)
         }
     }
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
+    // Citadel library dependency (Ice and Fire requires Citadel)
+    // Make sure Citadel is built first: the jar should be at ../Citadel/build/libs/
+    implementation files('../Citadel/build/libs/citadel-1.21.1-2.7.0.jar')
+
     // JEI for recipe viewing
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

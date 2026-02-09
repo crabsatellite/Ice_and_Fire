@@ -2,70 +2,56 @@ package com.github.alexthe666.iceandfire.message;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageMultipartInteract(int creatureID, float dmg) implements CustomPacketPayload {
 
-public class MessageMultipartInteract {
+    public static final CustomPacketPayload.Type<MessageMultipartInteract> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "multipart_interact"));
 
-    public int creatureID;
-    public float dmg;
+    public static final StreamCodec<FriendlyByteBuf, MessageMultipartInteract> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageMultipartInteract::write, MessageMultipartInteract::new);
 
-    public MessageMultipartInteract(int creatureID, float dmg) {
-        this.creatureID = creatureID;
-        this.dmg = dmg;
+    public MessageMultipartInteract(FriendlyByteBuf buf) {
+        this(buf.readInt(), buf.readFloat());
     }
 
-    public MessageMultipartInteract() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(creatureID);
+        buf.writeFloat(dmg);
     }
 
-    public static MessageMultipartInteract read(FriendlyByteBuf buf) {
-        return new MessageMultipartInteract(buf.readInt(), buf.readFloat());
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static void write(MessageMultipartInteract message, FriendlyByteBuf buf) {
-        buf.writeInt(message.creatureID);
-        buf.writeFloat(message.dmg);
-    }
+    public static void handle(final MessageMultipartInteract message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player = context.player();
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.creatureID());
 
-        public static void handle(final MessageMultipartInteract message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
+                if (entity instanceof LivingEntity livingEntity) {
+                    double dist = player.distanceTo(livingEntity);
 
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
-
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
-                }
-
-                if (player != null) {
-                    Entity entity = player.level().getEntity(message.creatureID);
-
-                    if (entity instanceof LivingEntity livingEntity) {
-                        double dist = player.distanceTo(livingEntity);
-
-                        if (dist < 100) {
-                            if (message.dmg > 0F) {
-                                livingEntity.hurt(player.level().damageSources().mobAttack(player), message.dmg);
-                            } else {
-                                livingEntity.interact(player, InteractionHand.MAIN_HAND);
-                            }
+                    if (dist < 100) {
+                        if (message.dmg() > 0F) {
+                            livingEntity.hurt(player.level().damageSources().mobAttack(player), message.dmg());
+                        } else {
+                            livingEntity.interact(player, InteractionHand.MAIN_HAND);
                         }
                     }
                 }
-            });
-
-            context;
-        }
+            }
+        });
     }
 }

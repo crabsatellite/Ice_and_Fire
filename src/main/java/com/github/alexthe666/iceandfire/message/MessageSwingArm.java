@@ -1,40 +1,42 @@
 package com.github.alexthe666.iceandfire.message;
 
+import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.event.ServerEvents;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageSwingArm() implements CustomPacketPayload {
 
-public class MessageSwingArm {
+    public static final CustomPacketPayload.Type<MessageSwingArm> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "swing_arm"));
 
-    public MessageSwingArm() {
+    public static final StreamCodec<FriendlyByteBuf, MessageSwingArm> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageSwingArm::write, MessageSwingArm::new);
 
+    public MessageSwingArm(FriendlyByteBuf buf) {
+        this();
     }
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+    public void write(FriendlyByteBuf buf) {
+        // No data to write
+    }
 
-        public static void handle(MessageSwingArm message, IPayloadContext context) {
-            // Packet handling is automatic in NeoForge;
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(final MessageSwingArm message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
             Player player = context.player();
             if (player != null) {
                 ServerEvents.onLeftClick(player, player.getItemInHand(InteractionHand.MAIN_HAND));
             }
-        }
+        });
     }
-
-
-    public static MessageSwingArm read(FriendlyByteBuf buf) {
-        return new MessageSwingArm();
-    }
-
-    public static void write(MessageSwingArm message, FriendlyByteBuf buf) {
-    }
-
 }

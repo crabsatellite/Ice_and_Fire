@@ -8,7 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.SpawnPlacementType;
+
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.biome.Biome;
@@ -16,7 +16,7 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -134,12 +134,12 @@ public class IafEntityRegistry {
     }
 
     @SubscribeEvent
-    public static void commonSetup(final FMLCommonSetupEvent event) {
-        /* TODO: Move to RegisterSpawnPlacementsEvent handler */ event.register(HIPPOGRYPH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityHippogryph::checkMobSpawnRules, RegisterSpawnPlacementsEvent.Operation.OR);
-        /* TODO: Move to RegisterSpawnPlacementsEvent handler */ event.register(TROLL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityTroll::canTrollSpawnOn, RegisterSpawnPlacementsEvent.Operation.OR);
-        /* TODO: Move to RegisterSpawnPlacementsEvent handler */ event.register(DREAD_LICH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityDreadLich::canLichSpawnOn, RegisterSpawnPlacementsEvent.Operation.OR);
-        /* TODO: Move to RegisterSpawnPlacementsEvent handler */ event.register(COCKATRICE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityCockatrice::checkMobSpawnRules, RegisterSpawnPlacementsEvent.Operation.OR);
-        /* TODO: Move to RegisterSpawnPlacementsEvent handler */ event.register(AMPHITHERE.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING, EntityAmphithere::canAmphithereSpawnOn, RegisterSpawnPlacementsEvent.Operation.OR);
+    public static void registerSpawnPlacements(final RegisterSpawnPlacementsEvent event) {
+        event.register(HIPPOGRYPH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityHippogryph::checkMobSpawnRules, RegisterSpawnPlacementsEvent.Operation.OR);
+        event.register(TROLL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityTroll::canTrollSpawnOn, RegisterSpawnPlacementsEvent.Operation.OR);
+        event.register(DREAD_LICH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityDreadLich::canLichSpawnOn, RegisterSpawnPlacementsEvent.Operation.OR);
+        event.register(COCKATRICE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityCockatrice::checkMobSpawnRules, RegisterSpawnPlacementsEvent.Operation.OR);
+        event.register(AMPHITHERE.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING, EntityAmphithere::canAmphithereSpawnOn, RegisterSpawnPlacementsEvent.Operation.OR);
     }
 
     public static HashMap<String, Boolean> LOADED_ENTITIES;

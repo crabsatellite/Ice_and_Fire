@@ -4,66 +4,59 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageDragonSetBurnBlock(int dragonId, boolean breathingFire, int posX, int posY, int posZ) implements CustomPacketPayload {
 
-public class MessageDragonSetBurnBlock {
-    public int dragonId;
-    public boolean breathingFire;
-    public int posX;
-    public int posY;
-    public int posZ;
+    public static final CustomPacketPayload.Type<MessageDragonSetBurnBlock> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "dragon_set_burn_block"));
+
+    public static final StreamCodec<FriendlyByteBuf, MessageDragonSetBurnBlock> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageDragonSetBurnBlock::write, MessageDragonSetBurnBlock::new);
 
     public MessageDragonSetBurnBlock(int dragonId, boolean breathingFire, BlockPos pos) {
-        this.dragonId = dragonId;
-        this.breathingFire = breathingFire;
-        posX = pos.getX();
-        posY = pos.getY();
-        posZ = pos.getZ();
+        this(dragonId, breathingFire, pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public static MessageDragonSetBurnBlock read(FriendlyByteBuf buf) {
-        return new MessageDragonSetBurnBlock(buf.readInt(), buf.readBoolean(), new BlockPos(buf.readInt(), buf.readInt(), buf.readInt()));
+    public MessageDragonSetBurnBlock(FriendlyByteBuf buf) {
+        this(buf.readInt(), buf.readBoolean(), buf.readInt(), buf.readInt(), buf.readInt());
     }
 
-    public static void write(MessageDragonSetBurnBlock message, FriendlyByteBuf buf) {
-        buf.writeInt(message.dragonId);
-        buf.writeBoolean(message.breathingFire);
-        buf.writeInt(message.posX);
-        buf.writeInt(message.posY);
-        buf.writeInt(message.posZ);
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(dragonId);
+        buf.writeBoolean(breathingFire);
+        buf.writeInt(posX);
+        buf.writeInt(posY);
+        buf.writeInt(posZ);
     }
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
 
-        public static void handle(final MessageDragonSetBurnBlock message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
+    public static void handle(final MessageDragonSetBurnBlock message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player;
+            if (context.flow().isClientbound()) {
+                player = IceAndFire.PROXY.getClientSidePlayer();
+            } else {
+                player = context.player();
+            }
 
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.dragonId());
 
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
+                if (entity instanceof EntityDragonBase dragon) {
+                    dragon.setBreathingFire(message.breathingFire());
+                    dragon.burningTarget = new BlockPos(message.posX(), message.posY(), message.posZ());
                 }
-
-                if (player != null) {
-                    Entity entity = player.level().getEntity(message.dragonId);
-
-                    if (entity instanceof EntityDragonBase dragon) {
-                        dragon.setBreathingFire(message.breathingFire);
-                        dragon.burningTarget = new BlockPos(message.posX, message.posY, message.posZ);
-                    }
-                }
-            });
-
-            context;
-        }
+            }
+        });
     }
 }

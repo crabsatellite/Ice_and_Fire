@@ -6,8 +6,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-// PlayMessages removed in 1.21 - use vanilla entity spawning
-
 public class EntityHydraHead extends EntityMutlipartPart {
     public int headIndex;
     public EntityHydra hydra;
@@ -15,10 +13,6 @@ public class EntityHydraHead extends EntityMutlipartPart {
 
     public EntityHydraHead(EntityType<?> t, Level world) {
         super(t, world);
-    }
-
-    public EntityHydraHead(PlayMessages.SpawnEntity spawnEntity, Level worldIn) {
-        this(IafEntityRegistry.HYDRA_MULTIPART.get(), worldIn);
     }
 
     public EntityHydraHead(EntityHydra entity, float radius, float angle, float y, float width, float height, float damageMulti, int headIndex, boolean neck) {

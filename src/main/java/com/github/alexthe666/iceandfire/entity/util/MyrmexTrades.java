@@ -2,9 +2,15 @@ package com.github.alexthe666.iceandfire.entity.util;
 
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.google.common.collect.ImmutableMap;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.VillagerTrades;
@@ -15,6 +21,7 @@ import net.minecraft.world.item.SuspiciousStewItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -198,7 +205,7 @@ public class MyrmexTrades {
         ItemStack egg = new ItemStack(jungle ? IafItemRegistry.MYRMEX_JUNGLE_EGG.get() : IafItemRegistry.MYRMEX_DESERT_EGG.get());
         CompoundTag tag = new CompoundTag();
         tag.putInt("EggOrdinal", caste);
-        egg.setTag(tag);
+        egg.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return egg;
     }
 
@@ -262,14 +269,14 @@ public class MyrmexTrades {
 
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, RandomSource rand) {
-            ItemStack lvt_3_1_ = new ItemStack(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), this.emeraldCount);
-            List<Potion> lvt_4_1_ = BuiltInRegistries.POTION.stream().filter((potion) -> {
-                return !potion.getEffects().isEmpty() && PotionBrewing.isBrewablePotion(potion);
+            ItemCost lvt_3_1_ = new ItemCost(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), this.emeraldCount);
+            List<net.minecraft.core.Holder<Potion>> potionList = BuiltInRegistries.POTION.holders().filter((potion) -> {
+                return !potion.value().getEffects().isEmpty() && trader.level().potionBrewing().isBrewablePotion(potion);
             }).collect(Collectors.toList());
-            Potion lvt_5_1_ = lvt_4_1_.get(rand.nextInt(lvt_4_1_.size()));
-            ItemStack lvt_6_1_ = // TODO: Use stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion)) instead
-// PotionContents.setPotion(new ItemStack(this.potionStack.getItem(), this.potionCount), lvt_5_1_);
-            return new MerchantOffer(lvt_3_1_, new ItemStack(this.buyingItem, this.buyingItemCount), lvt_6_1_, this.maxUses, this.xpValue, this.priceMultiplier);
+            net.minecraft.core.Holder<Potion> chosenPotion = potionList.get(rand.nextInt(potionList.size()));
+            ItemStack lvt_6_1_ = new ItemStack(this.potionStack.getItem(), this.potionCount);
+            lvt_6_1_.set(DataComponents.POTION_CONTENTS, new PotionContents(chosenPotion));
+            return new MerchantOffer(lvt_3_1_, java.util.Optional.of(new ItemCost(this.buyingItem, this.buyingItemCount)), lvt_6_1_, this.maxUses, this.xpValue, this.priceMultiplier);
         }
     }
 
@@ -295,10 +302,13 @@ public class MyrmexTrades {
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, RandomSource rand) {
             int lvt_3_1_ = 5 + rand.nextInt(15);
-            ItemStack lvt_4_1_ = EnchantmentHelper.enchantItem(rand, new ItemStack(this.sellingStack.getItem()), lvt_3_1_, false);
+            RegistryAccess registryAccess = trader.level().registryAccess();
+            java.util.Optional<HolderSet.Named<Enchantment>> optional = registryAccess.registryOrThrow(Registries.ENCHANTMENT)
+                .getTag(EnchantmentTags.ON_TRADED_EQUIPMENT);
+            ItemStack lvt_4_1_ = EnchantmentHelper.enchantItem(rand, new ItemStack(this.sellingStack.getItem()), lvt_3_1_, registryAccess, optional);
             int lvt_5_1_ = Math.min(this.emeraldCount + lvt_3_1_, 64);
-            ItemStack lvt_6_1_ = new ItemStack(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), lvt_5_1_);
-            return new MerchantOffer(lvt_6_1_, lvt_4_1_, this.maxUses, this.xpValue, this.priceMultiplier);
+            ItemCost cost = new ItemCost(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), lvt_5_1_);
+            return new MerchantOffer(cost, lvt_4_1_, this.maxUses, this.xpValue, this.priceMultiplier);
         }
     }
 
@@ -360,7 +370,10 @@ public class MyrmexTrades {
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, @NotNull RandomSource rand) {
             ItemStack cloneStack = new ItemStack(this.stack.getItem(), this.itemCount);
-            cloneStack.setTag(this.stack.getTag());
+            CustomData customData = this.stack.get(DataComponents.CUSTOM_DATA);
+            if (customData != null) {
+                cloneStack.set(DataComponents.CUSTOM_DATA, customData);
+            }
             return new MerchantOffer(new ItemCost(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), this.emeraldCount), cloneStack, this.maxUses, this.exp, this.multiplier);
         }
     }
@@ -476,10 +489,13 @@ public class MyrmexTrades {
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, RandomSource rand) {
             int lvt_3_1_ = 5 + rand.nextInt(15);
-            ItemStack lvt_4_1_ = EnchantmentHelper.enchantItem(rand, new ItemStack(this.sellingStack.getItem()), lvt_3_1_, false);
+            RegistryAccess registryAccess = trader.level().registryAccess();
+            java.util.Optional<HolderSet.Named<Enchantment>> optional = registryAccess.registryOrThrow(Registries.ENCHANTMENT)
+                .getTag(EnchantmentTags.ON_TRADED_EQUIPMENT);
+            ItemStack lvt_4_1_ = EnchantmentHelper.enchantItem(rand, new ItemStack(this.sellingStack.getItem()), lvt_3_1_, registryAccess, optional);
             int lvt_5_1_ = Math.min(this.emeraldCount + lvt_3_1_, 64);
-            ItemStack lvt_6_1_ = new ItemStack(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get(), lvt_5_1_);
-            return new MerchantOffer(lvt_6_1_, lvt_4_1_, this.maxUses, this.xpValue, this.priceMultiplier);
+            ItemCost cost = new ItemCost(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get(), lvt_5_1_);
+            return new MerchantOffer(cost, lvt_4_1_, this.maxUses, this.xpValue, this.priceMultiplier);
         }
     }
 
@@ -519,7 +535,10 @@ public class MyrmexTrades {
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, @NotNull RandomSource rand) {
             ItemStack cloneStack = new ItemStack(this.stack.getItem(), this.itemCount);
-            cloneStack.setTag(this.stack.getTag());
+            CustomData customData = this.stack.get(DataComponents.CUSTOM_DATA);
+            if (customData != null) {
+                cloneStack.set(DataComponents.CUSTOM_DATA, customData);
+            }
             return new MerchantOffer(new ItemCost(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get(), this.emeraldCount), cloneStack, this.maxUses, this.exp, this.multiplier);
         }
     }

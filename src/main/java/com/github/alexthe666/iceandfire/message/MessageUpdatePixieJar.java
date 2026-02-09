@@ -4,60 +4,50 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityJar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageUpdatePixieJar(long blockPos, boolean isProducing) implements CustomPacketPayload {
 
-public class MessageUpdatePixieJar {
+    public static final CustomPacketPayload.Type<MessageUpdatePixieJar> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_pixie_jar"));
 
-    public long blockPos;
-    public boolean isProducing;
+    public static final StreamCodec<FriendlyByteBuf, MessageUpdatePixieJar> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageUpdatePixieJar::write, MessageUpdatePixieJar::new);
 
-    public MessageUpdatePixieJar(long blockPos, boolean isProducing) {
-        this.blockPos = blockPos;
-        this.isProducing = isProducing;
-
+    public MessageUpdatePixieJar(FriendlyByteBuf buf) {
+        this(buf.readLong(), buf.readBoolean());
     }
 
-    public MessageUpdatePixieJar() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeLong(blockPos);
+        buf.writeBoolean(isProducing);
     }
 
-    public static MessageUpdatePixieJar read(FriendlyByteBuf buf) {
-        return new MessageUpdatePixieJar(buf.readLong(), buf.readBoolean());
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static void write(MessageUpdatePixieJar message, FriendlyByteBuf buf) {
-        buf.writeLong(message.blockPos);
-        buf.writeBoolean(message.isProducing);
-    }
+    public static void handle(final MessageUpdatePixieJar message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player;
+            if (context.flow().isClientbound()) {
+                player = IceAndFire.PROXY.getClientSidePlayer();
+            } else {
+                player = context.player();
+            }
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+            if (player != null) {
+                BlockPos pos = BlockPos.of(message.blockPos());
 
-        public static void handle(final MessageUpdatePixieJar message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
-
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
-
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
+                if (player.level().getBlockEntity(pos) instanceof TileEntityJar jar) {
+                    jar.hasProduced = message.isProducing();
                 }
-
-                if (player != null) {
-                    BlockPos pos = BlockPos.of(message.blockPos);
-
-                    if (player.level().getBlockEntity(pos) instanceof TileEntityJar jar) {
-                        jar.hasProduced = message.isProducing;
-                    }
-                }
-            });
-
-            context;
-        }
+            }
+        });
     }
 }

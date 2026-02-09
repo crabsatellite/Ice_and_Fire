@@ -1,34 +1,57 @@
 package com.github.alexthe666.iceandfire.item;
 
-import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.ForgeTier;
-import net.neoforged.neoforge.common.TierSortingRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.function.Supplier;
 
 public class DragonSteelTier {
 
-    public static final TagKey<Block> DRAGONSTEEL_TIER_TAG = BlockTags.create(ResourceLocation.fromNamespaceAndPath("iceandfire:needs_dragonsteel"));
-    public static final Tier DRAGONSTEEL_TIER_FIRE = createTierWithRepairItem(() -> Ingredient.of(IafItemRegistry.DRAGONSTEEL_FIRE_INGOT.get()), "dragonsteel_tier_fire");
-    public static final Tier DRAGONSTEEL_TIER_ICE = createTierWithRepairItem(() -> Ingredient.of(IafItemRegistry.DRAGONSTEEL_ICE_INGOT.get()), "dragonsteel_tier_ice");
-    public static final Tier DRAGONSTEEL_TIER_LIGHTNING = createTierWithRepairItem(() -> Ingredient.of(IafItemRegistry.DRAGONSTEEL_LIGHTNING_INGOT.get()), "dragonsteel_tier_lightning");
+    public static final TagKey<Block> DRAGONSTEEL_TIER_TAG = BlockTags.create(ResourceLocation.fromNamespaceAndPath("iceandfire", "needs_dragonsteel"));
+
+    public static final Tier DRAGONSTEEL_TIER_FIRE = createTier(() -> Ingredient.of(IafItemRegistry.DRAGONSTEEL_FIRE_INGOT.get()));
+    public static final Tier DRAGONSTEEL_TIER_ICE = createTier(() -> Ingredient.of(IafItemRegistry.DRAGONSTEEL_ICE_INGOT.get()));
+    public static final Tier DRAGONSTEEL_TIER_LIGHTNING = createTier(() -> Ingredient.of(IafItemRegistry.DRAGONSTEEL_LIGHTNING_INGOT.get()));
     //FIXME: Probably shouldn't be called dragonsteel
-    public static final Tier DRAGONSTEEL_TIER_DREAD_QUEEN = createTierWithRepairItem(() -> Ingredient.of(), "dragonsteel_tier_dread_queen");
+    public static final Tier DRAGONSTEEL_TIER_DREAD_QUEEN = createTier(Ingredient::of);
 
-    private static Tier createTierWithRepairItem(Supplier<Ingredient> ingredient, String name) {
-        return TierSortingRegistry.registerTier(
-            new ForgeTier(4, 8000, 10, 21, 10, DRAGONSTEEL_TIER_TAG, ingredient),
-            ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name),
-            List.of(Tiers.NETHERITE), List.of());
+    private static Tier createTier(Supplier<Ingredient> repairIngredient) {
+        return new Tier() {
+            @Override
+            public int getUses() {
+                return 8000;
+            }
+
+            @Override
+            public float getSpeed() {
+                return 10.0F;
+            }
+
+            @Override
+            public float getAttackDamageBonus() {
+                return 21.0F;
+            }
+
+            @Override
+            public @NotNull TagKey<Block> getIncorrectBlocksForDrops() {
+                return DRAGONSTEEL_TIER_TAG;
+            }
+
+            @Override
+            public int getEnchantmentValue() {
+                return 10;
+            }
+
+            @Override
+            public @NotNull Ingredient getRepairIngredient() {
+                return repairIngredient.get();
+            }
+        };
     }
-
 
 }

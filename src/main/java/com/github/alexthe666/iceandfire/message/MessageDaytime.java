@@ -3,60 +3,51 @@ package com.github.alexthe666.iceandfire.message;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record MessageDaytime(int dragonId, boolean isDay) implements CustomPacketPayload {
 
-public class MessageDaytime {
+    public static final CustomPacketPayload.Type<MessageDaytime> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "daytime"));
 
-    public int dragonId;
-    public boolean isDay;
+    public static final StreamCodec<FriendlyByteBuf, MessageDaytime> STREAM_CODEC =
+        CustomPacketPayload.codec(MessageDaytime::write, MessageDaytime::new);
 
-    public MessageDaytime(int dragonId, boolean isDay) {
-        this.dragonId = dragonId;
-        this.isDay = isDay;
+    public MessageDaytime(FriendlyByteBuf buf) {
+        this(buf.readInt(), buf.readBoolean());
     }
 
-    public MessageDaytime() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(dragonId);
+        buf.writeBoolean(isDay);
     }
 
-    public static MessageDaytime read(FriendlyByteBuf buf) {
-        return new MessageDaytime(buf.readInt(), buf.readBoolean());
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static void write(MessageDaytime message, FriendlyByteBuf buf) {
-        buf.writeInt(message.dragonId);
-        buf.writeBoolean(message.isDay);
-    }
+    public static void handle(final MessageDaytime message, final IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player;
+            if (context.flow().isClientbound()) {
+                player = IceAndFire.PROXY.getClientSidePlayer();
+            } else {
+                player = context.player();
+            }
 
-    // Handler class not needed in NeoForge 1.21 - use static handle method
-// public static class Handler {
-        public Handler() {
-        }
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.dragonId());
 
-        public static void handle(final MessageDaytime message, final IPayloadContext contextSupplier) {
-            IPayloadContext context = contextSupplier.get();
-
-            context.enqueueWork(() -> {
-                Player player = context.getSender();
-
-                if (context.getDirection().getReceptionSide() == context.flow().isClientbound()) {
-                    player = IceAndFire.PROXY.getClientSidePlayer();
+                if (entity instanceof EntityDragonBase dragon) {
+                    dragon.isDaytime = message.isDay();
                 }
-
-                if (player != null) {
-                    Entity entity = player.level().getEntity(message.dragonId);
-
-                    if (entity instanceof EntityDragonBase dragon) {
-                        dragon.isDaytime = message.isDay;
-                    }
-                }
-            });
-
-            context;
-        }
+            }
+        });
     }
 }

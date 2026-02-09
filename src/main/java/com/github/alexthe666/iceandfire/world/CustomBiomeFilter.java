@@ -7,7 +7,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 */
 public class CustomBiomeFilter extends PlacementFilter {
     private static final CustomBiomeFilter INSTANCE = new CustomBiomeFilter();
-    public static Codec<CustomBiomeFilter> CODEC = Codec.unit(() -> INSTANCE);
+    public static MapCodec<CustomBiomeFilter> CODEC = MapCodec.unit(() -> INSTANCE);
 
     private CustomBiomeFilter() { /* Nothing to do */ }
 

@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.item;
 
 import com.github.alexthe666.iceandfire.entity.EntityGorgon;
-import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
+import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import com.github.alexthe666.iceandfire.entity.util.IBlacklistedFromStatues;
 import net.minecraft.ChatFormatting;
@@ -50,11 +50,11 @@ public class ItemCockatriceScepter extends Item {
     @Override
     public void releaseUsing(@NotNull ItemStack stack, @NotNull Level worldIn, @NotNull LivingEntity livingEntity, int timeLeft) {
         if (specialWeaponDmg > 0) {
-            stack.hurtAndBreak(specialWeaponDmg, livingEntity, player -> player.broadcastBreakEvent(livingEntity.getUsedItemHand()));
+            stack.hurtAndBreak(specialWeaponDmg, livingEntity, LivingEntity.getSlotForHand(livingEntity.getUsedItemHand()));
             specialWeaponDmg = 0;
         }
 
-        EntityDataProvider.getCapability(livingEntity).ifPresent(data -> data.miscData.getTargetedByScepter().clear());
+        CapabilityHandler.getEntityData(livingEntity).miscData.getTargetedByScepter().clear();
     }
 
     @Override
@@ -120,7 +120,7 @@ public class ItemCockatriceScepter extends Item {
                     return;
                 }
 
-                EntityDataProvider.getCapability(player).ifPresent(data -> data.miscData.addScepterTarget(target));
+                CapabilityHandler.getEntityData(player).miscData.addScepterTarget(target);
             }
 
             attackTargets(player);
@@ -128,25 +128,24 @@ public class ItemCockatriceScepter extends Item {
     }
 
     private void attackTargets(final LivingEntity caster) {
-        EntityDataProvider.getCapability(caster).ifPresent(data -> {
-            List<LivingEntity> targets = new ArrayList<>(data.miscData.getTargetedByScepter());
+        var data = CapabilityHandler.getEntityData(caster);
+        List<LivingEntity> targets = new ArrayList<>(data.miscData.getTargetedByScepter());
 
-            for (LivingEntity target : targets) {
-                if (!EntityGorgon.isEntityLookingAt(caster, target, 0.2F) || !caster.isAlive() || !target.isAlive()) {
-                    data.miscData.removeScepterTarget(target);
-                    continue;
-                }
-
-                target.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 2));
-
-                if (caster.tickCount % 20 == 0) {
-                    specialWeaponDmg++;
-                    target.hurt(caster.level().damageSources().wither(), 2);
-                }
-
-                drawParticleBeam(caster, target);
+        for (LivingEntity target : targets) {
+            if (!EntityGorgon.isEntityLookingAt(caster, target, 0.2F) || !caster.isAlive() || !target.isAlive()) {
+                data.miscData.removeScepterTarget(target);
+                continue;
             }
-        });
+
+            target.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 2));
+
+            if (caster.tickCount % 20 == 0) {
+                specialWeaponDmg++;
+                target.hurt(caster.level().damageSources().wither(), 2);
+            }
+
+            drawParticleBeam(caster, target);
+        }
     }
 
     private void drawParticleBeam(LivingEntity origin, LivingEntity target) {

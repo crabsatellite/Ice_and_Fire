@@ -16,7 +16,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 
 //TODO: We do the same thing here as we do for the other GUI entity screens, that's dumb
 public class GuiHippogryph extends AbstractContainerScreen<ContainerHippogryph> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/gui/hippogryph.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/gui/hippogryph.png");
     private float mousePosx;
     private float mousePosY;
 
@@ -37,7 +37,7 @@ public class GuiHippogryph extends AbstractContainerScreen<ContainerHippogryph> 
 
     @Override
     public void render(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(pGuiGraphics);
+        this.renderBackground(pGuiGraphics, mouseX, mouseY, partialTicks);
         this.mousePosx = mouseX;
         this.mousePosY = mouseY;
         super.render(pGuiGraphics, mouseX, mouseY, partialTicks);

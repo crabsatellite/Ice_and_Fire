@@ -1,11 +1,12 @@
 package com.github.alexthe666.iceandfire.item;
 
 import com.github.alexthe666.iceandfire.client.render.tile.RenderDeathWormGauntlet;
-import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
+import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -73,11 +75,11 @@ public class ItemDeathwormGauntlet extends Item {
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity entity, @NotNull ItemStack stack, int count) {
         if (!deathwormReceded && !deathwormLaunched) {
             if (entity instanceof Player player) {
-                CompoundTag tag = stack.getOrCreateTag();
-
-                if (tag.getInt("HolderID") != player.getId()) {
-                    tag.putInt("HolderID", player.getId());
-                }
+                CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+                    if (tag.getInt("HolderID") != player.getId()) {
+                        tag.putInt("HolderID", player.getId());
+                    }
+                });
 
                 if (player.getCooldowns().getCooldownPercent(this, 0.0F) == 0) {
                     player.getCooldowns().addCooldown(this, 10);
@@ -92,15 +94,15 @@ public class ItemDeathwormGauntlet extends Item {
     @Override
     public void releaseUsing(@NotNull ItemStack stack, @NotNull Level worldIn, @NotNull LivingEntity LivingEntity, int timeLeft) {
         if (specialDamage > 0) {
-            stack.hurtAndBreak(specialDamage, LivingEntity, player -> player.broadcastBreakEvent(LivingEntity.getUsedItemHand()));
+            stack.hurtAndBreak(specialDamage, LivingEntity, LivingEntity.getSlotForHand(LivingEntity.getUsedItemHand()));
             specialDamage = 0;
         }
 
-        CompoundTag tag = stack.getOrCreateTag();
-
-        if (tag.getInt("HolderID") != -1) {
-            tag.putInt("HolderID", -1);
-        }
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            if (tag.getInt("HolderID") != -1) {
+                tag.putInt("HolderID", -1);
+            }
+        });
     }
 
     @Override
@@ -114,55 +116,54 @@ public class ItemDeathwormGauntlet extends Item {
             return;
         }
 
-        EntityDataProvider.getCapability(entity).ifPresent(data -> {
-            int tempLungeTicks = data.miscData.lungeTicks;
+        var data = CapabilityHandler.getEntityData(entity);
+        int tempLungeTicks = data.miscData.lungeTicks;
 
-            if (deathwormReceded) {
-                if (tempLungeTicks > 0) {
-                    tempLungeTicks = tempLungeTicks - 4;
-                }
-
-                if (tempLungeTicks <= 0) {
-                    tempLungeTicks = 0;
-                    deathwormReceded = false;
-                    deathwormLaunched = false;
-                }
-            } else if (deathwormLaunched) {
-                tempLungeTicks = 4 + tempLungeTicks;
-
-                if (tempLungeTicks > 20) {
-                    deathwormReceded = true;
-                }
+        if (deathwormReceded) {
+            if (tempLungeTicks > 0) {
+                tempLungeTicks = tempLungeTicks - 4;
             }
 
-            if (data.miscData.lungeTicks == 20) {
-                if (entity instanceof Player player) {
-                    Vec3 Vector3d = player.getViewVector(1.0F).normalize();
-                    double range = 5;
+            if (tempLungeTicks <= 0) {
+                tempLungeTicks = 0;
+                deathwormReceded = false;
+                deathwormLaunched = false;
+            }
+        } else if (deathwormLaunched) {
+            tempLungeTicks = 4 + tempLungeTicks;
 
-                    for (LivingEntity livingEntity : world.getEntitiesOfClass(LivingEntity.class, new AABB(player.getX() - range, player.getY() - range, player.getZ() - range, player.getX() + range, player.getY() + range, player.getZ() + range))) {
-                        //Let's not pull/hit ourselves
-                        if (livingEntity == entity) {
-                            continue;
-                        }
+            if (tempLungeTicks > 20) {
+                deathwormReceded = true;
+            }
+        }
 
-                        Vec3 Vector3d1 = new Vec3(livingEntity.getX() - player.getX(), livingEntity.getY() - player.getY(), livingEntity.getZ() - player.getZ());
-                        double d0 = Vector3d1.length();
-                        Vector3d1 = Vector3d1.normalize();
-                        double d1 = Vector3d.dot(Vector3d1);
-                        boolean canSee = d1 > 1.0D - 0.5D / d0 && player.hasLineOfSight(livingEntity);
+        if (data.miscData.lungeTicks == 20) {
+            if (entity instanceof Player player) {
+                Vec3 Vector3d = player.getViewVector(1.0F).normalize();
+                double range = 5;
 
-                        if (canSee) {
-                            specialDamage++;
-                            livingEntity.hurt(entity.level().damageSources().playerAttack((Player) entity), 3F);
-                            livingEntity.knockback(0.5F, livingEntity.getX() - player.getX(), livingEntity.getZ() - player.getZ());
-                        }
+                for (LivingEntity livingEntity : world.getEntitiesOfClass(LivingEntity.class, new AABB(player.getX() - range, player.getY() - range, player.getZ() - range, player.getX() + range, player.getY() + range, player.getZ() + range))) {
+                    //Let's not pull/hit ourselves
+                    if (livingEntity == entity) {
+                        continue;
+                    }
+
+                    Vec3 Vector3d1 = new Vec3(livingEntity.getX() - player.getX(), livingEntity.getY() - player.getY(), livingEntity.getZ() - player.getZ());
+                    double d0 = Vector3d1.length();
+                    Vector3d1 = Vector3d1.normalize();
+                    double d1 = Vector3d.dot(Vector3d1);
+                    boolean canSee = d1 > 1.0D - 0.5D / d0 && player.hasLineOfSight(livingEntity);
+
+                    if (canSee) {
+                        specialDamage++;
+                        livingEntity.hurt(entity.level().damageSources().playerAttack((Player) entity), 3F);
+                        livingEntity.knockback(0.5F, livingEntity.getX() - player.getX(), livingEntity.getZ() - player.getZ());
                     }
                 }
             }
+        }
 
-            data.miscData.setLungeTicks(tempLungeTicks);
-        });
+        data.miscData.setLungeTicks(tempLungeTicks);
     }
 
     @Override

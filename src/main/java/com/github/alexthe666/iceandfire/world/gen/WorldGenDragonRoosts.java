@@ -8,9 +8,13 @@ import com.github.alexthe666.iceandfire.util.WorldUtil;
 import com.github.alexthe666.iceandfire.world.IafWorldData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.*;
@@ -188,7 +192,7 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
 
             if (position.distSqr(context.origin()) <= circularArea && heightDifference < 2 + context.random().nextInt(height) && !context.level().isEmptyBlock(position.below())) {
                 if (context.level().isEmptyBlock(position.above())) {
-                    context.level().setBlock(position, transform(Blocks.GRASS), Block.UPDATE_CLIENTS);
+                    context.level().setBlock(position, transform(Blocks.SHORT_GRASS), Block.UPDATE_CLIENTS);
                 } else {
                     // TODO :: Usually not much / anything of this survives the next generation steps
                     context.level().setBlock(position, transform(Blocks.DIRT), Block.UPDATE_CLIENTS);
@@ -230,7 +234,7 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
     }
 
     private void spawnDragon(@NotNull final FeaturePlaceContext<NoneFeatureConfiguration> context, int ageOffset, boolean isMale) {
-        EntityDragonBase dragon = getDragonType().create(context.level().getLevel());
+        EntityDragonBase dragon = getDragonType().create(context.level().getLevel(), EntitySpawnReason.CHUNK_GENERATION);
         dragon.setGender(isMale);
         dragon.growDragon(40 + ageOffset);
         dragon.setAgingDisabled(true);
@@ -245,7 +249,7 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
 
     protected abstract EntityType<? extends EntityDragonBase> getDragonType();
 
-    protected abstract ResourceLocation getRoostLootTable();
+    protected abstract ResourceKey<LootTable> getRoostLootTable();
 
     protected abstract BlockState transform(final BlockState block);
 

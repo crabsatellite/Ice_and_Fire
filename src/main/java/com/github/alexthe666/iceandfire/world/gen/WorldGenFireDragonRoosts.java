@@ -4,8 +4,11 @@ import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -17,7 +20,7 @@ import com.mojang.serialization.Codec;
 import org.jetbrains.annotations.NotNull;
 
 public class WorldGenFireDragonRoosts extends WorldGenDragonRoosts {
-    private static final ResourceLocation DRAGON_CHEST = ResourceLocation.fromNamespaceAndPath("iceandfire", "chest/fire_dragon_roost");
+    private static final ResourceKey<LootTable> DRAGON_CHEST = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "chest/fire_dragon_roost"));
 
     public WorldGenFireDragonRoosts(final Codec<NoneFeatureConfiguration> configuration) {
         super(configuration, IafBlockRegistry.GOLD_PILE.get());
@@ -29,7 +32,7 @@ public class WorldGenFireDragonRoosts extends WorldGenDragonRoosts {
     }
 
     @Override
-    protected ResourceLocation getRoostLootTable() {
+    protected ResourceKey<LootTable> getRoostLootTable() {
         return DRAGON_CHEST;
     }
 
@@ -41,17 +44,17 @@ public class WorldGenFireDragonRoosts extends WorldGenDragonRoosts {
             block = IafBlockRegistry.CHARRED_GRASS.get();
         } else if (state.is(Blocks.DIRT_PATH)) {
             block = IafBlockRegistry.CHARRED_DIRT_PATH.get();
-        } else if (state.is(Tags.Blocks.GRAVEL)) {
+        } else if (state.is(Tags.Blocks.GRAVELS)) {
             block = IafBlockRegistry.CHARRED_GRAVEL.get();
         } else if (state.is(BlockTags.DIRT)) {
             block = IafBlockRegistry.CHARRED_DIRT.get();
-        } else if (state.is(Tags.Blocks.STONE)) {
+        } else if (state.is(Tags.Blocks.STONES)) {
             block = IafBlockRegistry.CHARRED_STONE.get();
-        } else if (state.is(Tags.Blocks.COBBLESTONE)) {
+        } else if (state.is(Tags.Blocks.COBBLESTONES)) {
             block = IafBlockRegistry.CHARRED_COBBLESTONE.get();
         } else if (state.is(BlockTags.LOGS) || state.is(BlockTags.PLANKS)) {
             block = IafBlockRegistry.ASH.get();
-        } else if (state.is(Blocks.GRASS) || state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.CROPS)) {
+        } else if (state.is(Blocks.SHORT_GRASS) || state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.CROPS)) {
             block = Blocks.AIR;
         }
 

@@ -52,7 +52,7 @@ public class DreadPortalProcessor extends StructureProcessor {
     }
 
     @Override
-    protected @NotNull StructureProcessorType getType() {
+    protected @NotNull StructureProcessorType<?> getType() {
         return StructureProcessorType.BLOCK_ROT;
     }
 

@@ -5,6 +5,7 @@ import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
@@ -44,15 +46,16 @@ public class ItemDragonSkull extends Item {
 
     @Override
     public void onCraftedBy(ItemStack itemStack, @NotNull Level world, @NotNull Player player) {
-        itemStack.setTag(new CompoundTag());
+        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(new CompoundTag()));
     }
 
     @Override
     public void inventoryTick(ItemStack stack, @NotNull Level worldIn, @NotNull Entity entityIn, int itemSlot, boolean isSelected) {
-        if (stack.getTag() == null) {
-            stack.setTag(new CompoundTag());
-            stack.getTag().putInt("Stage", 4);
-            stack.getTag().putInt("DragonAge", 75);
+        if (!stack.has(DataComponents.CUSTOM_DATA)) {
+            CompoundTag tag = new CompoundTag();
+            tag.putInt("Stage", 4);
+            tag.putInt("DragonAge", 75);
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         }
     }
 
@@ -60,24 +63,23 @@ public class ItemDragonSkull extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         String iceorfire = "dragon." + getType(dragonType);
         tooltip.add(Component.translatable(iceorfire).withStyle(ChatFormatting.GRAY));
-        if (stack.getTag() != null) {
-            tooltip.add(Component.translatable("dragon.stage").withStyle(ChatFormatting.GRAY).append(Component.literal(" " + stack.getTag().getInt("Stage"))));
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            CompoundTag tag = customData.copyTag();
+            tooltip.add(Component.translatable("dragon.stage").withStyle(ChatFormatting.GRAY).append(Component.literal(" " + tag.getInt("Stage"))));
         }
     }
 
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
         ItemStack stack = context.getPlayer().getItemInHand(context.getHand());
-        /*
-         * EntityDragonEgg egg = new EntityDragonEgg(worldIn);
-         * egg.setPosition(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() +
-         * 0.5); if(!worldIn.isRemote){ worldIn.spawnEntityInWorld(egg); }
-         */
-        if (stack.getTag() != null) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            CompoundTag tag = customData.copyTag();
             EntityDragonSkull skull = new EntityDragonSkull(IafEntityRegistry.DRAGON_SKULL.get(), context.getLevel());
             skull.setDragonType(dragonType);
-            skull.setStage(stack.getTag().getInt("Stage"));
-            skull.setDragonAge(stack.getTag().getInt("DragonAge"));
+            skull.setStage(tag.getInt("Stage"));
+            skull.setDragonAge(tag.getInt("DragonAge"));
             BlockPos offset = context.getClickedPos().relative(context.getClickedFace(), 1);
             skull.moveTo(offset.getX() + 0.5, offset.getY(), offset.getZ() + 0.5, 0, 0);
             float yaw = context.getPlayer().getYRot();
