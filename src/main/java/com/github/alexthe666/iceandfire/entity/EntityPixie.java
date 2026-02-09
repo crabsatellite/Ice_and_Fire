@@ -122,8 +122,13 @@ public class EntityPixie extends TamableAnimal {
     }
 
     @Override
-    public int getExperienceReward() {
+    protected int getBaseExperienceReward() {
         return 3;
+    }
+
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return false;
     }
 
     public static AttributeSupplier.Builder bakeAttributes() {

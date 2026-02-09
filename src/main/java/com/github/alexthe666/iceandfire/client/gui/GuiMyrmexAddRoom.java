@@ -37,7 +37,7 @@ public class GuiMyrmexAddRoom extends Screen {
     }
 
     public static void onGuiClosed() {
-        IceAndFire.PacketDistributor.sendToServer(new MessageGetMyrmexHive(ClientProxy.getReferedClientHive().toNBT()));
+        IceAndFire.sendMSGToServer(new MessageGetMyrmexHive(ClientProxy.getReferedClientHive().toNBT()));
     }
 
     @Override
@@ -102,10 +102,9 @@ public class GuiMyrmexAddRoom extends Screen {
     }
 
     @Override
-    public void renderBackground(@NotNull GuiGraphics ms) {
-        super.renderBackground(ms);
+    public void renderBackground(@NotNull GuiGraphics ms, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(ms, mouseX, mouseY, partialTick);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        this.getMinecraft().getTextureManager().bindForSetup(jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
         ms.blit(jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE, i, j, 0, 0, 248, 166);

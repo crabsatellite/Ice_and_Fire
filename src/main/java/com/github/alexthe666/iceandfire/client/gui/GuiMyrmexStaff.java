@@ -118,8 +118,8 @@ public class GuiMyrmexStaff extends Screen {
     }
 
     @Override
-    public void renderBackground(@NotNull GuiGraphics ms) {
-        super.renderBackground(ms);
+    public void renderBackground(@NotNull GuiGraphics ms, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(ms, mouseX, mouseY, partialTick);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
@@ -177,7 +177,7 @@ public class GuiMyrmexStaff extends Screen {
     @Override
     public void removed() {
         if (ClientProxy.getReferedClientHive() != null) {
-            IceAndFire.PacketDistributor.sendToServer(new MessageGetMyrmexHive(ClientProxy.getReferedClientHive().toNBT()));
+            IceAndFire.sendMSGToServer(new MessageGetMyrmexHive(ClientProxy.getReferedClientHive().toNBT()));
         }
     }
 

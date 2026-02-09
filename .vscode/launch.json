@@ -9,7 +9,7 @@
         "group": "Mod Development - iceandfire",
         "order": 0
       },
-      "projectName": "iceandfire-Ice_and_Fire",
+      "projectName": "iceandfire",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
         "@E:\\MinecraftDev\\AlexProject\\Ice_and_Fire\\build\\moddev\\clientRunProgramArgs.txt"
@@ -31,7 +31,7 @@
         "group": "Mod Development - iceandfire",
         "order": 1
       },
-      "projectName": "iceandfire-Ice_and_Fire",
+      "projectName": "iceandfire",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
         "@E:\\MinecraftDev\\AlexProject\\Ice_and_Fire\\build\\moddev\\dataRunProgramArgs.txt"
@@ -53,7 +53,7 @@
         "group": "Mod Development - iceandfire",
         "order": 2
       },
-      "projectName": "iceandfire-Ice_and_Fire",
+      "projectName": "iceandfire",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
         "@E:\\MinecraftDev\\AlexProject\\Ice_and_Fire\\build\\moddev\\serverRunProgramArgs.txt"

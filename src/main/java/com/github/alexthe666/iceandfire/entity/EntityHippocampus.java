@@ -137,7 +137,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     @Override
-    public int getExperienceReward() {
+    protected int getBaseExperienceReward() {
         return 2;
     }
 
@@ -634,7 +634,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
 
     public void openInventory(Player player) {
         if (!this.level().isClientSide)
-            NetworkHooks.openScreen((ServerPlayer) player, getMenuProvider());
+            ((ServerPlayer) player).openMenu(getMenuProvider());
         IceAndFire.PROXY.setReferencedMob(this);
     }
 

@@ -16,6 +16,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -65,7 +67,7 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
         BlockEntity te = IceAndFire.PROXY.getRefrencedTE();
         int j = 0;
 
-        List<DragonForgeRecipe> recipes = this.getMinecraft().level.getRecipeManager()
+        List<RecipeHolder<DragonForgeRecipe>> recipes = this.getMinecraft().level.getRecipeManager()
                 .getAllRecipesFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get())
                 .stream().filter(item ->
                         item.value().isValidInput(tileFurnace.getSlot(0).getItem()) && item.value().isValidBlood(tileFurnace.getSlot(1).getItem())).collect(Collectors.toList());
