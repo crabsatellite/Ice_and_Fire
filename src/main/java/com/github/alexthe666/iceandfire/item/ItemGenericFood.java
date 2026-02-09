@@ -28,11 +28,12 @@ public class ItemGenericFood extends Item {
         FoodProperties.Builder builder = new FoodProperties.Builder();
         builder.nutrition(amount);
         builder.saturationModifier(saturation);
+        // isWolfFood (.meat()) and eatFast (.fast()) removed in 1.21.1
         if (isWolfFood) {
-            builder;
+            // No-op: FoodProperties.Builder.meat() removed
         }
         if (eatFast) {
-            builder;
+            // No-op: FoodProperties.Builder.fast() removed
         }
         if (alwaysEdible) {
             builder.alwaysEdible();

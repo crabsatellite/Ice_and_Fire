@@ -7,23 +7,28 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.common.util.NonNullLazy;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class BlockItemWithRender extends BlockItem {
     public BlockItemWithRender(Block p_40565_, Properties p_40566_) {
         super(p_40565_, p_40566_);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new CitadelItemRenderProperties() {
-            static final NonNullLazy<BlockEntityWithoutLevelRenderer> renderer = NonNullLazy.of(() -> new IceAndFireTEISR(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()));
+            private static final Supplier<BlockEntityWithoutLevelRenderer> renderer = () -> new IceAndFireTEISR(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+            private static BlockEntityWithoutLevelRenderer cachedRenderer;
 
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return renderer.get();
+                if (cachedRenderer == null) {
+                    cachedRenderer = renderer.get();
+                }
+                return cachedRenderer;
             }
         });
     }

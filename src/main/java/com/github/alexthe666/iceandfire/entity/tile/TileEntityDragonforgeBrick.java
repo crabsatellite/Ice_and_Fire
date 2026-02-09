@@ -4,11 +4,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.ForgeCapabilities;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
-import org.jetbrains.annotations.NotNull;
-
-import javax.annotation.Nullable;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 public class TileEntityDragonforgeBrick extends BlockEntity {
 
@@ -16,18 +14,22 @@ public class TileEntityDragonforgeBrick extends BlockEntity {
         super(IafTileEntityRegistry.DRAGONFORGE_BRICK.get(), pos, state);
     }
 
-    @Override
-    public <T> net.neoforged.neoforge.common.util.@NotNull LazyOptional<T> getCapability(net.neoforged.neoforge.capabilities.@NotNull Capability<T> capability, @Nullable Direction facing) {
-        if (getConnectedTileEntity() != null && capability == ForgeCapabilities.ITEM_HANDLER) {
-            return getConnectedTileEntity().getCapability(capability, facing);
+    /**
+     * Delegates item handler capability to the connected Dragonforge core.
+     * Called by RegisterCapabilitiesEvent in CapabilityHandler.
+     */
+    public @Nullable IItemHandler getConnectedItemHandler(@Nullable Direction direction) {
+        TileEntityDragonforge core = getConnectedTileEntity();
+        if (core != null && level != null) {
+            return level.getCapability(Capabilities.ItemHandler.BLOCK, core.getBlockPos(), direction);
         }
-        return super.getCapability(capability, facing);
+        return null;
     }
 
-    private ICapabilityProvider getConnectedTileEntity() {
+    private @Nullable TileEntityDragonforge getConnectedTileEntity() {
         for (Direction facing : Direction.values()) {
-            if (level.getBlockEntity(worldPosition.relative(facing)) instanceof TileEntityDragonforge) {
-                return level.getBlockEntity(worldPosition.relative(facing));
+            if (level != null && level.getBlockEntity(worldPosition.relative(facing)) instanceof TileEntityDragonforge forge) {
+                return forge;
             }
         }
         return null;

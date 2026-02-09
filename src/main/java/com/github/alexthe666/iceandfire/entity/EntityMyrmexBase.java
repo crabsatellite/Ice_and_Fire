@@ -359,11 +359,6 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         this.entityData.set(VARIANT, isJungle);
     }
 
-    @Override
-    public @NotNull MobType getMobType() {
-        return MobType.ARTHROPOD;
-    }
-
     public boolean isBesideClimbableBlock() {
         return (this.entityData.get(CLIMBING).byteValue() & 1) != 0;
     }
@@ -794,9 +789,9 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
 
     @Override
     @Nullable
-    public Entity changeDimension(@NotNull ServerLevel server, net.neoforged.neoforge.common.util.@NotNull ITeleporter teleporter) {
+    public Entity changeDimension(@NotNull net.minecraft.world.level.portal.DimensionTransition transition) {
         this.resetCustomer();
-        return super.changeDimension(server, teleporter);
+        return super.changeDimension(transition);
     }
 
     public SimpleContainer getVillagerInventory() {

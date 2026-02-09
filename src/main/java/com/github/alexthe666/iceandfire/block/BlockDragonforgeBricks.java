@@ -4,9 +4,9 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.DragonType;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforgeBrick;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +30,14 @@ import javax.annotation.Nullable;
 public class BlockDragonforgeBricks extends BaseEntityBlock implements IDragonProof {
 
     public static final BooleanProperty GRILL = BooleanProperty.create("grill");
+    public static final MapCodec<BlockDragonforgeBricks> CODEC = simpleCodec(BlockDragonforgeBricks::new);
     private final int isFire;
+
+    public BlockDragonforgeBricks(Properties properties) {
+        super(properties);
+        this.isFire = 0;
+        this.registerDefaultState(this.getStateDefinition().any().setValue(GRILL, Boolean.FALSE));
+    }
 
     public BlockDragonforgeBricks(int isFire) {
         super(
@@ -47,6 +54,11 @@ public class BlockDragonforgeBricks extends BaseEntityBlock implements IDragonPr
         this.registerDefaultState(this.getStateDefinition().any().setValue(GRILL, Boolean.FALSE));
     }
 
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     static String name(int dragonType) {
         return "dragonforge_%s_brick".formatted(DragonType.getNameFromInt(dragonType));
     }
@@ -57,7 +69,7 @@ public class BlockDragonforgeBricks extends BaseEntityBlock implements IDragonPr
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level worldIn, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand handIn, BlockHitResult resultIn) {
+    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level worldIn, @NotNull BlockPos pos, @NotNull Player player, @NotNull BlockHitResult resultIn) {
         if (this.getConnectedTileEntity(worldIn, resultIn.getBlockPos()) != null) {
             TileEntityDragonforge forge = this.getConnectedTileEntity(worldIn, resultIn.getBlockPos());
             if (forge != null && forge.fireType == isFire) {

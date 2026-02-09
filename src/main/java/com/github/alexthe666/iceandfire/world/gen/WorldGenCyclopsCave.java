@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.item.DyeColor;
@@ -114,7 +114,7 @@ public class WorldGenCyclopsCave extends Feature<NoneFeatureConfiguration> imple
             }
         }
 
-        EntityCyclops cyclops = IafEntityRegistry.CYCLOPS.get().create(context.level().getLevel(), EntitySpawnReason.CHUNK_GENERATION);
+        EntityCyclops cyclops = IafEntityRegistry.CYCLOPS.get().create(context.level().getLevel());
         cyclops.absMoveTo(context.origin().getX() + 0.5, context.origin().getY() + 1.5, context.origin().getZ() + 0.5, context.random().nextFloat() * 360, 0);
         // TODO :: Finalize spawn?
         context.level().addFreshEntity(cyclops);

@@ -6,6 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -37,7 +38,13 @@ public record SyncEntityData(int entityId, CompoundTag tag) implements CustomPac
                 Player localPlayer = CapabilityHandler.getLocalPlayer();
 
                 if (localPlayer != null) {
-                    EntityDataProvider.getCapability(localPlayer.level().getEntity(message.entityId())).ifPresent(data -> data.deserialize(message.tag()));
+                    Entity target = localPlayer.level().getEntity(message.entityId());
+                    if (target != null) {
+                        EntityData data = EntityDataProvider.getCapability(target);
+                        if (data != null) {
+                            data.deserialize(message.tag());
+                        }
+                    }
                 }
             });
         }

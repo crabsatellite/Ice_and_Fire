@@ -4,9 +4,9 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.DragonType;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
 import static com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry.DRAGONFORGE_CORE;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -28,9 +28,16 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 
 public class BlockDragonforgeCore extends BaseEntityBlock implements IDragonProof, INoTab {
+    public static final MapCodec<BlockDragonforgeCore> CODEC = simpleCodec(BlockDragonforgeCore::new);
     private static boolean keepInventory;
     private final int isFire;
     private final boolean activated;
+
+    public BlockDragonforgeCore(Properties properties) {
+        super(properties);
+        this.isFire = 0;
+        this.activated = false;
+    }
 
     public BlockDragonforgeCore(int isFire, boolean activated) {
         super(
@@ -45,6 +52,11 @@ public class BlockDragonforgeCore extends BaseEntityBlock implements IDragonProo
 
         this.isFire = isFire;
         this.activated = activated;
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
     }
 
     static String name(int dragonType, boolean activated) {
@@ -93,7 +105,7 @@ public class BlockDragonforgeCore extends BaseEntityBlock implements IDragonProo
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level worldIn, @NotNull BlockPos pos, Player player, @NotNull InteractionHand handIn, @NotNull BlockHitResult hit) {
+    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level worldIn, @NotNull BlockPos pos, @NotNull Player player, @NotNull BlockHitResult hit) {
         if (!player.isShiftKeyDown()) {
             if (worldIn.isClientSide) {
                 IceAndFire.PROXY.setRefrencedTE(worldIn.getBlockEntity(pos));
@@ -128,11 +140,13 @@ public class BlockDragonforgeCore extends BaseEntityBlock implements IDragonProo
 
     @Override
     public void onRemove(@NotNull BlockState state, Level worldIn, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
-        BlockEntity tileentity = worldIn.getBlockEntity(pos);
-        if (tileentity instanceof TileEntityDragonforge) {
-            Containers.dropContents(worldIn, pos, (TileEntityDragonforge) tileentity);
-            worldIn.updateNeighbourForOutputSignal(pos, this);
-            worldIn.removeBlockEntity(pos);
+        if (state.getBlock() != newState.getBlock()) {
+            BlockEntity tileentity = worldIn.getBlockEntity(pos);
+            if (tileentity instanceof TileEntityDragonforge) {
+                Containers.dropContents(worldIn, pos, (TileEntityDragonforge) tileentity);
+                worldIn.updateNeighbourForOutputSignal(pos, this);
+            }
+            super.onRemove(state, worldIn, pos, newState, isMoving);
         }
     }
 

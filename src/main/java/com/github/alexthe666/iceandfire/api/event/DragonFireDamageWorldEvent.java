@@ -1,9 +1,8 @@
 package com.github.alexthe666.iceandfire.api.event;
 
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
-import net.neoforged.bus.api.Cancelable;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 
 /**
  * DragonFireDamageWorldEvent is fired right before a Dragon damages/changes terrain fire, lightning or ice. <br>
@@ -22,8 +21,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * <br>
  * This event is fired on the {@link MinecraftForge#EVENT_BUS}.
  **/
-@Cancelable
-public class DragonFireDamageWorldEvent extends LivingEvent {
+public class DragonFireDamageWorldEvent extends LivingEvent implements ICancellableEvent {
     private EntityDragonBase dragonBase;
     private double targetX;
     private double targetY;

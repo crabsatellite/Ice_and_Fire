@@ -2,6 +2,7 @@ package com.github.alexthe666.iceandfire.client.model;
 
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.github.alexthe666.iceandfire.entity.props.EntityData;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.Minecraft;
@@ -115,7 +116,8 @@ public class ModelDeathWormGauntlet extends ModelDragonBase {
             return;
         }
 
-        EntityDataProvider.getCapability(holder).ifPresent(data -> {
+        EntityData data = EntityDataProvider.getCapability(holder);
+        if (data != null) {
             float lungeTicks = data.miscData.lungeTicks + partialTick;
             progressRotation(TopJaw, lungeTicks, (float) Math.toRadians(-30), 0, 0);
             progressRotation(BottomJaw, lungeTicks, (float) Math.toRadians(30), 0, 0);
@@ -123,7 +125,7 @@ public class ModelDeathWormGauntlet extends ModelDragonBase {
             progressPosition(JawExtender2, lungeTicks, 0, 0, -10);
             progressPosition(JawExtender3, lungeTicks, 0, 0, -10);
             progressPosition(JawExtender4, lungeTicks, 0, 0, -10);
-        });
+        }
 
         /*animator.setAnimation(EntityDeathWorm.ANIMATION_BITE);
         animator.startKeyframe(3);

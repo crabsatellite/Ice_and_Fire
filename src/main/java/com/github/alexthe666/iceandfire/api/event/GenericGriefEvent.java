@@ -1,9 +1,8 @@
 package com.github.alexthe666.iceandfire.api.event;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.bus.api.Cancelable;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 
 /**
  * GenericGriefEvent is fired right before an entity destroys or modifies blocks in some aspect. <br>
@@ -20,8 +19,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * <br>
  * This event is fired on the {@link MinecraftForge#EVENT_BUS}.
  **/
-@Cancelable
-public class GenericGriefEvent extends LivingEvent {
+public class GenericGriefEvent extends LivingEvent implements ICancellableEvent {
     private final double targetX;
     private final double targetY;
     private final double targetZ;

@@ -8,9 +8,9 @@ import com.github.alexthe666.iceandfire.item.ItemBestiary;
 import com.github.alexthe666.iceandfire.message.MessageUpdateLectern;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
@@ -24,7 +24,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.ForgeCapabilities;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -60,8 +59,6 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
     public float pageHelp1;
     public float pageHelp2;
     public EnumBestiaryPages[] selectedPages = new EnumBestiaryPages[3];
-    net.neoforged.neoforge.common.util.LazyOptional<? extends net.neoforged.neoforge.items.IItemHandler>[] handlers =
-        net.neoforged.neoforge.items.wrapper.SidedInvWrapper.create(this, Direction.UP, Direction.DOWN);
     private final Random localRand = new Random();
     private NonNullList<ItemStack> stacks = NonNullList.withSize(3, ItemStack.EMPTY);
 
@@ -83,13 +80,18 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
     }
 
     @Override
-    public int getContainerSize() {
-        return 2;
+    protected NonNullList<ItemStack> getItems() {
+        return this.stacks;
     }
 
     @Override
-    public @NotNull ItemStack getItem(int index) {
-        return this.stacks.get(index);
+    protected void setItems(NonNullList<ItemStack> items) {
+        this.stacks = items;
+    }
+
+    @Override
+    public int getContainerSize() {
+        return 2;
     }
 
     private List<EnumBestiaryPages> getPossiblePages() {
@@ -98,29 +100,6 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
             return list;
         }
         return EMPTY_LIST;
-    }
-
-    @Override
-    public @NotNull ItemStack removeItem(int index, int count) {
-        if (!this.stacks.get(index).isEmpty()) {
-            ItemStack itemstack;
-
-            if (this.stacks.get(index).getCount() <= count) {
-                itemstack = this.stacks.get(index);
-                this.stacks.set(index, ItemStack.EMPTY);
-                return itemstack;
-            } else {
-                itemstack = this.stacks.get(index).split(count);
-
-                if (this.stacks.get(index).getCount() == 0) {
-                    this.stacks.set(index, ItemStack.EMPTY);
-                }
-
-                return itemstack;
-            }
-        } else {
-            return ItemStack.EMPTY;
-        }
     }
 
     @Override
@@ -177,25 +156,16 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
     }
 
     @Override
-    public void load(@NotNull CompoundTag compound) {
-        super.load(compound);
+    protected void loadAdditional(@NotNull CompoundTag compound, HolderLookup.Provider registries) {
+        super.loadAdditional(compound, registries);
         this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compound, this.stacks);
-
+        ContainerHelper.loadAllItems(compound, this.stacks, registries);
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag compound) {
-        super.saveAdditional(compound);
-        ContainerHelper.saveAllItems(compound, this.stacks);
-    }
-
-    @Override
-    public void startOpen(@NotNull Player player) {
-    }
-
-    @Override
-    public void stopOpen(@NotNull Player player) {
+    protected void saveAdditional(@NotNull CompoundTag compound, HolderLookup.Provider registries) {
+        super.saveAdditional(compound, registries);
+        ContainerHelper.saveAllItems(compound, this.stacks, registries);
     }
 
     @Override
@@ -215,27 +185,12 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
     }
 
     @Override
-    public boolean stillValid(@NotNull Player player) {
-        return true;
-    }
-
-    @Override
-    public void clearContent() {
-        this.stacks.clear();
-    }
-
-    @Override
     public @NotNull Component getName() {
         return Component.translatable("block.iceandfire.lectern");
     }
 
     @Override
     public boolean canTakeItemThroughFace(int index, @NotNull ItemStack stack, @NotNull Direction direction) {
-        return false;
-    }
-
-    @Override
-    public boolean hasCustomName() {
         return false;
     }
 
@@ -250,23 +205,13 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
     }
 
     @Override
-    public @NotNull ItemStack removeItemNoUpdate(int index) {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
-        load(packet.getTag());
-    }
-
-    @Override
-    public @NotNull CompoundTag getUpdateTag() {
-        return this.saveWithFullMetadata();
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithFullMetadata(registries);
     }
 
     @Override
@@ -279,32 +224,9 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
         return null;
     }
 
-    @Override
-    public boolean isEmpty() {
-        for (ItemStack itemstack : this.stacks) {
-            if (!itemstack.isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    @Override
-    public <T> net.neoforged.neoforge.common.util.@NotNull LazyOptional<T> getCapability(net.neoforged.neoforge.capabilities.@NotNull Capability<T> capability, @Nullable Direction facing) {
-        if (!this.remove && facing != null && capability == ForgeCapabilities.ITEM_HANDLER) {
-            if (facing == Direction.DOWN)
-                return handlers[1].cast();
-            else
-                return handlers[0].cast();
-        }
-        return super.getCapability(capability, facing);
-    }
-
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int id, @NotNull Inventory playerInventory, @NotNull Player player) {
         return new ContainerLectern(id, this, playerInventory, furnaceData);
     }
-
-
 }

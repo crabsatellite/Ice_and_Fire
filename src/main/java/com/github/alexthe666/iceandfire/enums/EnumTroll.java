@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.enums;
 
-import com.github.alexthe666.citadel.server.item.CustomArmorMaterial;
 import com.github.alexthe666.iceandfire.config.BiomeConfig;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.item.ItemTrollArmor;
@@ -10,6 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
 
@@ -28,14 +28,14 @@ public enum EnumTroll {
     public ResourceLocation TEXTURE;
     public ResourceLocation TEXTURE_STONE;
     public ResourceLocation TEXTURE_EYES;
-    public CustomArmorMaterial material;
+    public Holder<ArmorMaterial> material;
     public Supplier<Item> leather;
     public Supplier<Item> helmet;
     public Supplier<Item> chestplate;
     public Supplier<Item> leggings;
     public Supplier<Item> boots;
 
-    EnumTroll(CustomArmorMaterial material, Weapon... weapons) {
+    EnumTroll(Holder<ArmorMaterial> material, Weapon... weapons) {
         this.weapons = weapons;
         this.material = material;
         TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + ".png");

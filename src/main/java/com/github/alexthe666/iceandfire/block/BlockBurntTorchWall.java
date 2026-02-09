@@ -14,14 +14,14 @@ public class BlockBurntTorchWall extends WallTorchBlock implements IDreadBlock {
 
     public BlockBurntTorchWall() {
         super(
+            DustParticleOptions.REDSTONE,
             Properties.of()
                     .mapColor(MapColor.WOOD)
                     .ignitedByLava()
                     .lightLevel((state) -> 0)
                     .sound(SoundType.WOOD).noOcclusion().dynamicShape()
                     .lootFrom(IafBlockRegistry.BURNT_TORCH)
-                    .noCollission(),
-            DustParticleOptions.REDSTONE
+                    .noCollission()
         );
     }
 

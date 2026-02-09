@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.*;
@@ -234,7 +234,7 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
     }
 
     private void spawnDragon(@NotNull final FeaturePlaceContext<NoneFeatureConfiguration> context, int ageOffset, boolean isMale) {
-        EntityDragonBase dragon = getDragonType().create(context.level().getLevel(), EntitySpawnReason.CHUNK_GENERATION);
+        EntityDragonBase dragon = getDragonType().create(context.level().getLevel());
         dragon.setGender(isMale);
         dragon.growDragon(40 + ageOffset);
         dragon.setAgingDisabled(true);

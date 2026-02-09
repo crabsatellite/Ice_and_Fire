@@ -105,8 +105,4 @@ public class EntityDreadHorse extends SkeletonHorse implements IDreadMob {
         }
     }
 
-    @Override
-    public @NotNull MobType getMobType() {
-        return MobType.UNDEAD;
-    }
 }

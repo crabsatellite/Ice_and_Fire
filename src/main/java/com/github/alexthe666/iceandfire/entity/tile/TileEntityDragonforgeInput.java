@@ -15,12 +15,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capability;
-import net.neoforged.neoforge.capabilities.ForgeCapabilities;
-import net.neoforged.neoforge.common.util.LazyOptional;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
-
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class TileEntityDragonforgeInput extends BlockEntity {
     private static final int LURE_DISTANCE = 50;
@@ -162,12 +160,14 @@ public class TileEntityDragonforgeInput extends BlockEntity {
         return null;
     }
 
-    @Override
-    public <T> @NotNull LazyOptional<T> getCapability(@NotNull final Capability<T> capability, @Nullable final Direction facing) {
-        if (core != null && capability == ForgeCapabilities.ITEM_HANDLER) {
-            return core.getCapability(capability, facing);
+    /**
+     * Delegates item handler capability to the connected Dragonforge core.
+     * Called by RegisterCapabilitiesEvent in CapabilityHandler.
+     */
+    public @Nullable IItemHandler getConnectedItemHandler(@Nullable Direction direction) {
+        if (core != null && level != null) {
+            return level.getCapability(Capabilities.ItemHandler.BLOCK, core.getBlockPos(), direction);
         }
-
-        return super.getCapability(capability, facing);
+        return null;
     }
 }

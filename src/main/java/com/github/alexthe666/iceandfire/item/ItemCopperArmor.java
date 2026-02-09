@@ -2,6 +2,7 @@ package com.github.alexthe666.iceandfire.item;
 
 import com.github.alexthe666.iceandfire.client.model.armor.ModelCopperArmor;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,7 +18,7 @@ import javax.annotation.Nullable;
 
 public class ItemCopperArmor extends ArmorItem {
 
-    public ItemCopperArmor(ArmorMaterial material, ArmorItem.Type slot) {
+    public ItemCopperArmor(Holder<ArmorMaterial> material, ArmorItem.Type slot) {
         super(material, slot, new Item.Properties()/*.tab(IceAndFire.TAB_ITEMS)*/);
     }
 

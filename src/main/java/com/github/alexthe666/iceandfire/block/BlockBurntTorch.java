@@ -15,6 +15,7 @@ public class BlockBurntTorch extends TorchBlock implements IDreadBlock, IWallBlo
 
     public BlockBurntTorch() {
         super(
+            DustParticleOptions.REDSTONE,
             Properties.of()
                     .mapColor(MapColor.WOOD)
                     .ignitedByLava()
@@ -22,8 +23,7 @@ public class BlockBurntTorch extends TorchBlock implements IDreadBlock, IWallBlo
                     .sound(SoundType.WOOD)
                     .noOcclusion()
                     .dynamicShape()
-                    .noCollission(),
-            DustParticleOptions.REDSTONE
+                    .noCollission()
         );
     }
 

@@ -4,22 +4,20 @@ import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.EntityDeathWorm;
 import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
 import com.github.alexthe666.iceandfire.event.ServerEvents;
-import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
-import javax.annotation.Nullable;
 
 
 public interface DragonSteelOverrides<T extends TieredItem> {
@@ -30,21 +28,14 @@ public interface DragonSteelOverrides<T extends TieredItem> {
      * @deprecated use data pack overrides instead
      */
     @Deprecated
-    Multimap<Holder<Attribute>, AttributeModifier> bakeDragonsteel();
+    ItemAttributeModifiers bakeDragonsteel();
 
     default float getAttackDamage(T item) {
-        if (item instanceof SwordItem) {
-            return ((SwordItem) item).getDamage();
-        }
-        if (item instanceof DiggerItem) {
-            return ((DiggerItem) item).getAttackDamage();
-        }
         return item.getTier().getAttackDamageBonus();
-        //return item.getDamage(item.asItem().getDefaultInstance())
     }
 
     default boolean isDragonsteel(Tier tier) {
-        return tier.getTag() == DragonSteelTier.DRAGONSTEEL_TIER_TAG;
+        return tier.getIncorrectBlocksForDrops() == DragonSteelTier.DRAGONSTEEL_TIER_TAG;
     }
 
     default boolean isDragonsteelFire(Tier tier) {
@@ -61,13 +52,13 @@ public interface DragonSteelOverrides<T extends TieredItem> {
 
     default void hurtEnemy(T item, ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (item.getTier() == IafItemRegistry.SILVER_TOOL_MATERIAL) {
-            if (target/* TODO: getMobType() removed in 1.21 - use EntityType.getCategory() or check tags */ == MobType.UNDEAD) {
+            if (target.getType().is(EntityTypeTags.UNDEAD)) {
                 target.hurt(attacker.level().damageSources().magic(), getAttackDamage(item) + 3.0F);
             }
         }
 
         if (item.getTier() == IafItemRegistry.MYRMEX_CHITIN_TOOL_MATERIAL) {
-            if (target/* TODO: getMobType() removed in 1.21 - use EntityType.getCategory() or check tags */ != MobType.ARTHROPOD) {
+            if (!target.getType().is(EntityTypeTags.ARTHROPOD)) {
                 target.hurt(attacker.level().damageSources().generic(), getAttackDamage(item) + 5.0F);
             }
             if (target instanceof EntityDeathWorm) {
@@ -104,7 +95,7 @@ public interface DragonSteelOverrides<T extends TieredItem> {
 
     }
 
-    default void appendHoverText(Tier tier, ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+    default void appendHoverText(Tier tier, ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
         if (tier == IafItemRegistry.SILVER_TOOL_MATERIAL) {
             tooltip.add(Component.translatable("silvertools.hurt").withStyle(ChatFormatting.GREEN));
         }

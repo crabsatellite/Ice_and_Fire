@@ -461,8 +461,8 @@ public class MyrmexTrades {
                 return !potion.getEffects().isEmpty() && PotionBrewing.isBrewablePotion(potion);
             }).collect(Collectors.toList());
             Potion lvt_5_1_ = lvt_4_1_.get(rand.nextInt(lvt_4_1_.size()));
-            ItemStack lvt_6_1_ = // TODO: Use stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion)) instead
-// PotionContents.setPotion(new ItemStack(this.potionStack.getItem(), this.potionCount), lvt_5_1_);
+            ItemStack lvt_6_1_ = new ItemStack(this.potionStack.getItem(), this.potionCount);
+            lvt_6_1_.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(BuiltInRegistries.POTION.wrapAsHolder(lvt_5_1_)));
             return new MerchantOffer(lvt_3_1_, new ItemStack(this.buyingItem, this.buyingItemCount), lvt_6_1_, this.maxUses, this.xpValue, this.priceMultiplier);
         }
     }

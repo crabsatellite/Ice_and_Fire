@@ -1,10 +1,10 @@
 package com.github.alexthe666.iceandfire.item;
 
-import com.github.alexthe666.citadel.server.item.CustomArmorMaterial;
 import com.github.alexthe666.iceandfire.client.model.armor.ModelTrollArmor;
 import com.github.alexthe666.iceandfire.enums.EnumTroll;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,7 +23,7 @@ public class ItemTrollArmor extends ArmorItem{
 
     public EnumTroll troll;
 
-    public ItemTrollArmor(EnumTroll troll, CustomArmorMaterial material, ArmorItem.Type slot) {
+    public ItemTrollArmor(EnumTroll troll, Holder<ArmorMaterial> material, ArmorItem.Type slot) {
         super(material, slot, new Item.Properties()/*.tab(IceAndFire.TAB_ITEMS)*/);
         this.troll = troll;
     }
@@ -33,7 +33,7 @@ public class ItemTrollArmor extends ArmorItem{
     }
 
     @Override
-    public @NotNull ArmorMaterial getMaterial() {
+    public @NotNull Holder<ArmorMaterial> getMaterial() {
         return troll.material;
     }
 

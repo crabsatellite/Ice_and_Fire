@@ -8,12 +8,13 @@ import com.github.alexthe666.iceandfire.entity.DragonType;
 import com.github.alexthe666.iceandfire.inventory.ContainerDragonForge;
 import com.github.alexthe666.iceandfire.message.MessageUpdateDragonforge;
 import com.github.alexthe666.iceandfire.recipe.DragonForgeRecipe;
+import com.github.alexthe666.iceandfire.recipe.DragonForgeRecipeInput;
 import com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
@@ -26,13 +27,11 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.ForgeCapabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -50,8 +49,6 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
     public int fireType;
     public int cookTime;
     public int lastDragonFlameTimer = 0;
-    net.neoforged.neoforge.common.util.LazyOptional<? extends IItemHandler>[] handlers = SidedInvWrapper
-        .create(this, Direction.UP, Direction.DOWN, Direction.NORTH);
     private NonNullList<ItemStack> forgeItemStacks = NonNullList.withSize(3, ItemStack.EMPTY);
     private boolean prevAssembled;
     private boolean canAddFlameAgain = true;
@@ -121,18 +118,18 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
     }
 
     @Override
-    public int getContainerSize() {
-        return this.forgeItemStacks.size();
+    protected NonNullList<ItemStack> getItems() {
+        return this.forgeItemStacks;
     }
 
     @Override
-    public boolean isEmpty() {
-        for (ItemStack itemstack : this.forgeItemStacks) {
-            if (!itemstack.isEmpty())
-                return false;
-        }
+    protected void setItems(NonNullList<ItemStack> items) {
+        this.forgeItemStacks = items;
+    }
 
-        return true;
+    @Override
+    public int getContainerSize() {
+        return this.forgeItemStacks.size();
     }
 
     private void updateGrills(boolean grill) {
@@ -165,21 +162,6 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
     }
 
     @Override
-    public @NotNull ItemStack getItem(int index) {
-        return this.forgeItemStacks.get(index);
-    }
-
-    @Override
-    public @NotNull ItemStack removeItem(int index, int count) {
-        return ContainerHelper.removeItem(this.forgeItemStacks, index, count);
-    }
-
-    @Override
-    public @NotNull ItemStack removeItemNoUpdate(int index) {
-        return ContainerHelper.takeItem(this.forgeItemStacks, index);
-    }
-
-    @Override
     public void setItem(int index, ItemStack stack) {
         ItemStack itemstack = this.forgeItemStacks.get(index);
         boolean flag = !stack.isEmpty() && ItemStack.isSameItem(stack, itemstack)
@@ -198,17 +180,18 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
     }
 
     @Override
-    public void load(@NotNull CompoundTag compound) {
-        super.load(compound);
+    protected void loadAdditional(@NotNull CompoundTag compound, HolderLookup.Provider registries) {
+        super.loadAdditional(compound, registries);
         this.forgeItemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compound, this.forgeItemStacks);
+        ContainerHelper.loadAllItems(compound, this.forgeItemStacks, registries);
         this.cookTime = compound.getInt("CookTime");
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound) {
+    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
+        super.saveAdditional(compound, registries);
         compound.putInt("CookTime", (short) this.cookTime);
-        ContainerHelper.saveAllItems(compound, this.forgeItemStacks);
+        ContainerHelper.saveAllItems(compound, this.forgeItemStacks, registries);
     }
 
     @Override
@@ -245,7 +228,7 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
     }
 
     public int getMaxCookTime() {
-        return getCurrentRecipe().map(DragonForgeRecipe::getCookTime).orElse(100);
+        return getCurrentRecipe().map(holder -> holder.value().getCookTime()).orElse(100);
     }
 
     private Block getDefaultOutput() {
@@ -253,16 +236,18 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
     }
 
     private ItemStack getCurrentResult() {
-        Optional<DragonForgeRecipe> recipe = getCurrentRecipe();
-        return recipe.map(DragonForgeRecipe::getResultItem)
+        Optional<RecipeHolder<DragonForgeRecipe>> recipe = getCurrentRecipe();
+        return recipe.map(holder -> holder.value().getResultItem())
                 .orElseGet(() -> new ItemStack(getDefaultOutput()));
     }
 
-    public Optional<DragonForgeRecipe> getCurrentRecipe() {
-        return level.getRecipeManager().getRecipeFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get(), this, level);
+    public Optional<RecipeHolder<DragonForgeRecipe>> getCurrentRecipe() {
+        DragonForgeRecipeInput recipeInput = new DragonForgeRecipeInput(
+            this.forgeItemStacks.get(0), this.forgeItemStacks.get(1), getTypeID());
+        return level.getRecipeManager().getRecipeFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get(), recipeInput, level);
     }
 
-    public List<DragonForgeRecipe> getRecipes() {
+    public List<RecipeHolder<DragonForgeRecipe>> getRecipes() {
         return level.getRecipeManager().getAllRecipesFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get());
     }
 
@@ -318,7 +303,7 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
     @Override
     public boolean canPlaceItem(int index, @NotNull ItemStack stack) {
         return switch (index) {
-            case 1 -> getRecipes().stream().anyMatch(item -> item.isValidBlood(stack));
+            case 1 -> getRecipes().stream().anyMatch(holder -> holder.value().isValidBlood(stack));
             case 0 -> true;//getRecipes().stream().anyMatch(item -> item.isValidInput(stack))
             default -> false;
         };
@@ -347,26 +332,6 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
         }
 
         return true;
-    }
-
-    @Override
-    public void clearContent() {
-        this.forgeItemStacks.clear();
-    }
-
-    @Override
-    public <T> net.neoforged.neoforge.common.util.@NotNull LazyOptional<T> getCapability(
-        net.neoforged.neoforge.capabilities.@NotNull Capability<T> capability, @Nullable Direction facing) {
-        if (!this.remove && facing != null
-            && capability == ForgeCapabilities.ITEM_HANDLER) {
-            if (facing == Direction.UP)
-                return handlers[0].cast();
-            if (facing == Direction.DOWN)
-                return handlers[1].cast();
-            else
-                return handlers[2].cast();
-        }
-        return super.getCapability(capability, facing);
     }
 
     @Override
@@ -417,13 +382,8 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
-        load(packet.getTag());
-    }
-
-    @Override
-    public @NotNull CompoundTag getUpdateTag() {
-        return this.saveWithFullMetadata();
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithFullMetadata(registries);
     }
 
     public boolean assembled() {
