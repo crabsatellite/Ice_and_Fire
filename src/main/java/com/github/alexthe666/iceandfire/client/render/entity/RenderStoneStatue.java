@@ -59,22 +59,7 @@ public class RenderStoneStatue extends EntityRenderer<EntityStoneStatue> {
     public void render(EntityStoneStatue entityIn, float entityYaw, float partialTicks, @NotNull PoseStack matrixStackIn, @NotNull MultiBufferSource bufferIn, int packedLightIn) {
         EntityModel model = new PigModel(context.bakeLayer(ModelLayers.PIG));
 
-        // Get the correct model
-        if (modelMap.get(entityIn.getTrappedEntityTypeString()) != null) {
-            model = modelMap.get(entityIn.getTrappedEntityTypeString());
-        } else {
-            EntityRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().renderers.get(entityIn.getTrappedEntityType());
-
-            if (renderer instanceof RenderLayerParent) {
-                model = ((RenderLayerParent<?, ?>) renderer).getModel();
-            } else if (entityIn.getTrappedEntityType() == EntityType.PLAYER) {
-                model = new ModelStonePlayer(context.bakeLayer(ModelLayers.PLAYER));
-            }
-            modelMap.put(entityIn.getTrappedEntityTypeString(), model);
-        }
-        if (model == null)
-            return;
-
+        // Build the fake entity first so we can use it for renderer lookup
         Entity fakeEntity = null;
         if (this.hollowEntityMap.get(entityIn.getTrappedEntityTypeString()) == null) {
             Entity build = entityIn.getTrappedEntityType().create(Minecraft.getInstance().level);
@@ -85,10 +70,32 @@ public class RenderStoneStatue extends EntityRenderer<EntityStoneStatue> {
                     IceAndFire.LOGGER.warn("Mob " + entityIn.getTrappedEntityTypeString() + " could not build statue NBT");
                 }
                 fakeEntity = this.hollowEntityMap.putIfAbsent(entityIn.getTrappedEntityTypeString(), build);
+                if (fakeEntity == null) {
+                    fakeEntity = build;
+                }
             }
         } else {
             fakeEntity = this.hollowEntityMap.get(entityIn.getTrappedEntityTypeString());
         }
+
+        // Get the correct model
+        if (modelMap.get(entityIn.getTrappedEntityTypeString()) != null) {
+            model = modelMap.get(entityIn.getTrappedEntityTypeString());
+        } else {
+            EntityRenderer renderer = null;
+            if (fakeEntity != null) {
+                renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(fakeEntity);
+            }
+
+            if (renderer instanceof RenderLayerParent) {
+                model = ((RenderLayerParent<?, ?>) renderer).getModel();
+            } else if (entityIn.getTrappedEntityType() == EntityType.PLAYER) {
+                model = new ModelStonePlayer(context.bakeLayer(ModelLayers.PLAYER));
+            }
+            modelMap.put(entityIn.getTrappedEntityTypeString(), model);
+        }
+        if (model == null)
+            return;
         RenderType tex = IafRenderType.getStoneMobRenderType(200, 200);
         if (fakeEntity instanceof EntityTroll) {
             tex = RenderType.entityCutout(((EntityTroll) fakeEntity).getTrollType().TEXTURE_STONE);

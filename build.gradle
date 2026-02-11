@@ -7,7 +7,7 @@ plugins {
 }
 
 version = project.mod_version
-group = 'com.github.iceandfire'
+group = 'com.github.alexthe667'
 
 repositories {
     mavenLocal()

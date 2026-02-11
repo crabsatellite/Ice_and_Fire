@@ -19,11 +19,22 @@ import java.util.List;
 
 public class DragonAIMate extends Goal {
     private static final BlockState NEST = IafBlockRegistry.NEST.get().defaultBlockState();
+    private static final int SEARCH_COOLDOWN_TICKS = 40;
+    private static final double NEAR_SEARCH_RADIUS = 60.0D;
+    private static final double FULL_SEARCH_RADIUS = 180.0D;
+    // Only do the expensive full-radius search every 3rd search cycle
+    private static final int FULL_SEARCH_CYCLE = 3;
+
     private final EntityDragonBase dragon;
     Level theWorld;
     int spawnBabyDelay;
     double moveSpeed;
     private EntityDragonBase targetMate;
+
+    // Cached mate search state
+    private EntityDragonBase cachedMate;
+    private int searchCooldown = 0;
+    private int searchCycleCount = 0;
 
     public DragonAIMate(EntityDragonBase dragon, double speedIn) {
         this.dragon = dragon;
@@ -37,7 +48,7 @@ public class DragonAIMate extends Goal {
         if (!this.dragon.isInLove() || !this.dragon.canMove()) {
             return false;
         } else {
-            this.targetMate = this.getNearbyMate();
+            this.targetMate = this.findOrReuseMate();
             return this.targetMate != null;
         }
     }
@@ -45,8 +56,9 @@ public class DragonAIMate extends Goal {
     /**
      * Returns whether an in-progress Goal should continue executing
      */
-    public boolean continueExecuting() {
-        return this.targetMate.isAlive() && this.targetMate.isInLove() && this.spawnBabyDelay < 60;
+    @Override
+    public boolean canContinueToUse() {
+        return this.targetMate != null && this.targetMate.isAlive() && this.targetMate.isInLove() && this.spawnBabyDelay < 60;
     }
 
     /**
@@ -55,6 +67,7 @@ public class DragonAIMate extends Goal {
     @Override
     public void stop() {
         this.targetMate = null;
+        this.cachedMate = null;
         this.spawnBabyDelay = 0;
     }
 
@@ -74,11 +87,47 @@ public class DragonAIMate extends Goal {
     }
 
     /**
+     * Returns a cached mate if still valid, otherwise performs a new search
+     * with a tiered radius approach to reduce expensive large-radius scans.
+     */
+    private EntityDragonBase findOrReuseMate() {
+        // If we have a cached mate, validate it before reuse
+        if (cachedMate != null) {
+            if (cachedMate.isAlive() && !cachedMate.isRemoved()
+                    && cachedMate.isInLove() && this.dragon.canMate(cachedMate)
+                    && this.dragon.distanceToSqr(cachedMate) < FULL_SEARCH_RADIUS * FULL_SEARCH_RADIUS) {
+                return cachedMate;
+            }
+            // Cached mate is no longer valid
+            cachedMate = null;
+        }
+
+        // Throttle entity searches
+        if (searchCooldown > 0) {
+            searchCooldown--;
+            return null;
+        }
+        searchCooldown = SEARCH_COOLDOWN_TICKS;
+
+        // Tiered search: try nearby first, only expand to full radius periodically
+        searchCycleCount++;
+        double radius;
+        if (searchCycleCount % FULL_SEARCH_CYCLE == 0) {
+            radius = FULL_SEARCH_RADIUS;
+        } else {
+            radius = NEAR_SEARCH_RADIUS;
+        }
+
+        cachedMate = getNearbyMate(radius);
+        return cachedMate;
+    }
+
+    /**
      * Loops through nearby animals and finds another animal of the same type that can be mated with. Returns the first
      * valid mate found.
      */
-    private EntityDragonBase getNearbyMate() {
-        List<? extends EntityDragonBase> list = this.theWorld.getEntitiesOfClass(this.dragon.getClass(), this.dragon.getBoundingBox().inflate(180.0D, 180.0D, 180.0D));
+    private EntityDragonBase getNearbyMate(double searchRadius) {
+        List<? extends EntityDragonBase> list = this.theWorld.getEntitiesOfClass(this.dragon.getClass(), this.dragon.getBoundingBox().inflate(searchRadius, searchRadius, searchRadius));
         double d0 = Double.MAX_VALUE;
         EntityDragonBase mate = null;
         for (EntityDragonBase partner : list) {

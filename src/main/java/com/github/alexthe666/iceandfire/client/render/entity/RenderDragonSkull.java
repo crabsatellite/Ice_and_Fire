@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class RenderDragonSkull extends EntityRenderer<EntityDragonSkull> {
 
+    private static final java.util.Map<ResourceLocation, RenderType> RENDER_TYPE_CACHE = new java.util.HashMap<>();
     public static final float[] growth_stage_1 = new float[]{1F, 3F};
     public static final float[] growth_stage_2 = new float[]{3F, 7F};
     public static final float[] growth_stage_3 = new float[]{7F, 12.5F};
@@ -51,7 +52,9 @@ public class RenderDragonSkull extends EntityRenderer<EntityDragonSkull> {
         } else {
             model = fireDragonModel;
         }
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
+        ResourceLocation texture = getTextureLocation(entity);
+        RenderType renderType = RENDER_TYPE_CACHE.computeIfAbsent(texture, RenderType::entityTranslucent);
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(renderType);
         matrixStackIn.pushPose();
         matrixStackIn.mulPose(Axis.XP.rotationDegrees(-180.0F));
         matrixStackIn.mulPose(Axis.YN.rotationDegrees(-180.0F - entity.getYaw()));
@@ -62,7 +65,7 @@ public class RenderDragonSkull extends EntityRenderer<EntityDragonSkull> {
         matrixStackIn.translate(0, entity.isOnWall() ? -0.24F : -0.12F, entity.isOnWall() ? 0.4F : 0.5F);
         model.resetToDefaultPose();
         setRotationAngles(model.getCube("Head"), entity.isOnWall() ? (float) Math.toRadians(50F) : 0F, 0, 0);
-        model.getCube("Head").render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        model.getCube("Head").render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         matrixStackIn.popPose();
     }
 

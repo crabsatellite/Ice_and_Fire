@@ -63,17 +63,15 @@ public class RenderHippocampus extends MobRenderer<EntityHippocampus, ModelHippo
 
 
     private class LayerHippocampusSaddle extends RenderLayer<EntityHippocampus, ModelHippocampus> {
-        private final RenderHippocampus renderer;
-        private final RenderType SADDLE_TEXTURE = RenderType.entityNoOutline(ResourceLocation.parse("iceandfire:textures/models/hippocampus/saddle.png"));
-        private final RenderType BRIDLE = RenderType.entityNoOutline(ResourceLocation.parse("iceandfire:textures/models/hippocampus/bridle.png"));
-        private final RenderType CHEST = RenderType.entityTranslucent(ResourceLocation.parse("iceandfire:textures/models/hippocampus/chest.png"));
-        private final RenderType TEXTURE_DIAMOND = RenderType.entityCutout(ResourceLocation.parse("iceandfire:textures/models/hippocampus/armor_diamond.png"));
-        private final RenderType TEXTURE_GOLD = RenderType.entityCutout(ResourceLocation.parse("iceandfire:textures/models/hippocampus/armor_gold.png"));
-        private final RenderType TEXTURE_IRON = RenderType.entityCutout(ResourceLocation.parse("iceandfire:textures/models/hippocampus/armor_iron.png"));
+        private static final RenderType SADDLE_TEXTURE = RenderType.entityNoOutline(ResourceLocation.parse("iceandfire:textures/models/hippocampus/saddle.png"));
+        private static final RenderType BRIDLE = RenderType.entityNoOutline(ResourceLocation.parse("iceandfire:textures/models/hippocampus/bridle.png"));
+        private static final RenderType CHEST = RenderType.entityTranslucent(ResourceLocation.parse("iceandfire:textures/models/hippocampus/chest.png"));
+        private static final RenderType TEXTURE_DIAMOND = RenderType.entityCutout(ResourceLocation.parse("iceandfire:textures/models/hippocampus/armor_diamond.png"));
+        private static final RenderType TEXTURE_GOLD = RenderType.entityCutout(ResourceLocation.parse("iceandfire:textures/models/hippocampus/armor_gold.png"));
+        private static final RenderType TEXTURE_IRON = RenderType.entityCutout(ResourceLocation.parse("iceandfire:textures/models/hippocampus/armor_iron.png"));
 
         public LayerHippocampusSaddle(RenderHippocampus renderer) {
             super(renderer);
-            this.renderer = renderer;
         }
 
         @Override
@@ -111,13 +109,11 @@ public class RenderHippocampus extends MobRenderer<EntityHippocampus, ModelHippo
     }
 
     private class LayerHippocampusRainbow extends RenderLayer<EntityHippocampus, ModelHippocampus> {
-        private final RenderHippocampus renderer;
-        private final RenderType TEXTURE = RenderType.entityNoOutline(ResourceLocation.parse("iceandfire:textures/models/hippocampus/rainbow.png"));
-        private final RenderType TEXTURE_BLINK = RenderType.entityNoOutline(ResourceLocation.parse("iceandfire:textures/models/hippocampus/rainbow_blink.png"));
+        private static final RenderType TEXTURE = RenderType.entityNoOutline(ResourceLocation.parse("iceandfire:textures/models/hippocampus/rainbow.png"));
+        private static final RenderType TEXTURE_BLINK = RenderType.entityNoOutline(ResourceLocation.parse("iceandfire:textures/models/hippocampus/rainbow_blink.png"));
 
         public LayerHippocampusRainbow(RenderHippocampus renderer) {
             super(renderer);
-            this.renderer = renderer;
         }
 
         @Override

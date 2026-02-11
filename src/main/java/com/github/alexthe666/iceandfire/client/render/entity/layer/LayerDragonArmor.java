@@ -24,6 +24,7 @@ import java.util.Map;
 
 public class LayerDragonArmor extends RenderLayer<EntityDragonBase, AdvancedEntityModel<EntityDragonBase>> {
     private static final Map<String, ResourceLocation> LAYERED_ARMOR_CACHE = Maps.newHashMap();
+    private static final Map<String, RenderType> LAYERED_ARMOR_RENDER_TYPE_CACHE = Maps.newHashMap();
     private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private final MobRenderer render;
 
@@ -34,6 +35,7 @@ public class LayerDragonArmor extends RenderLayer<EntityDragonBase, AdvancedEnti
 
     public static void clearCache(String str) {
         LAYERED_ARMOR_CACHE.remove(str);
+        LAYERED_ARMOR_RENDER_TYPE_CACHE.remove(str);
     }
 
     @Override
@@ -61,7 +63,12 @@ public class LayerDragonArmor extends RenderLayer<EntityDragonBase, AdvancedEnti
                 Minecraft.getInstance().getTextureManager().register(resourcelocation, layeredBase);
                 LAYERED_ARMOR_CACHE.put(armorTexture, resourcelocation);
             }
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityCutoutNoCull(resourcelocation));
+            RenderType renderType = LAYERED_ARMOR_RENDER_TYPE_CACHE.get(armorTexture);
+            if (renderType == null) {
+                renderType = RenderType.entityCutoutNoCull(resourcelocation);
+                LAYERED_ARMOR_RENDER_TYPE_CACHE.put(armorTexture, renderType);
+            }
+            VertexConsumer ivertexbuilder = bufferIn.getBuffer(renderType);
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         }
     }

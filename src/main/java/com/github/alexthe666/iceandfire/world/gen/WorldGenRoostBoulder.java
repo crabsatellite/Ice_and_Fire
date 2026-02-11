@@ -6,8 +6,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.stream.Collectors;
-
 public class WorldGenRoostBoulder {
 
     private final Block block;
@@ -21,6 +19,7 @@ public class WorldGenRoostBoulder {
     }
 
     public boolean generate(LevelAccessor worldIn, RandomSource rand, BlockPos position) {
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
         while (true) {
             label50:
             {
@@ -47,10 +46,16 @@ public class WorldGenRoostBoulder {
                     int k = i1 + rand.nextInt(2);
                     int l = i1 + rand.nextInt(2);
                     float f = (float) (j + k + l) * 0.333F + 0.5F;
+                    float fSq = f * f;
 
-                    for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-                        if (blockpos.distSqr(position) <= (double) (f * f) && (replaceAir || worldIn.getBlockState(blockpos).canOcclude())) {
-                            worldIn.setBlock(blockpos, this.block.defaultBlockState(), 2);
+                    for (int dx = -j; dx <= j; dx++) {
+                        for (int dy = -k; dy <= k; dy++) {
+                            for (int dz = -l; dz <= l; dz++) {
+                                mutable.set(position.getX() + dx, position.getY() + dy, position.getZ() + dz);
+                                if (mutable.distSqr(position) <= (double) fSq && (replaceAir || worldIn.getBlockState(mutable).canOcclude())) {
+                                    worldIn.setBlock(mutable, this.block.defaultBlockState(), 2);
+                                }
+                            }
                         }
                     }
 

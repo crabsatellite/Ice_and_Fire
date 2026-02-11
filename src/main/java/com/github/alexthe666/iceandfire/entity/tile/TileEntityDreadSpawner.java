@@ -36,8 +36,8 @@ public class TileEntityDreadSpawner extends SpawnerBlockEntity {
 
         @Override
         @javax.annotation.Nullable
-        public net.minecraft.world.level.block.entity.BlockEntity getSpawnerEntity() {
-            return TileEntityDreadSpawner.this;
+        public com.mojang.datafixers.util.Either<net.minecraft.world.level.block.entity.BlockEntity, net.minecraft.world.entity.Entity> getOwner() {
+            return com.mojang.datafixers.util.Either.left(TileEntityDreadSpawner.this);
         }
     };
 

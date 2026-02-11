@@ -21,23 +21,25 @@ import org.jetbrains.annotations.NotNull;
 
 public class EntityHydraBreath extends Fireball implements IDragonProjectile {
 
+    private Vec3 storedPower = Vec3.ZERO;
+
     public EntityHydraBreath(EntityType<? extends Fireball> t, Level worldIn) {
         super(t, worldIn);
     }
 
     public EntityHydraBreath(EntityType<? extends Fireball> t, Level worldIn, double posX, double posY,
                              double posZ, double accelX, double accelY, double accelZ) {
-        super(t, posX, posY, posZ, accelX, accelY, accelZ, worldIn);
+        super(t, posX, posY, posZ, new Vec3(accelX, accelY, accelZ), worldIn);
     }
 
 
     public EntityHydraBreath(EntityType<? extends Fireball> t, Level worldIn, EntityHydra shooter,
                              double accelX, double accelY, double accelZ) {
-        super(t, shooter, accelX, accelY, accelZ, worldIn);
+        super(t, shooter, new Vec3(accelX, accelY, accelZ), worldIn);
         double d0 = Math.sqrt(accelX * accelX + accelY * accelY + accelZ * accelZ);
-        this.xPower = accelX / d0 * 0.02D;
-        this.yPower = accelY / d0 * 0.02D;
-        this.zPower = accelZ / d0 * 0.02D;
+        if (d0 != 0) {
+            this.storedPower = new Vec3(accelX / d0 * 0.02D, accelY / d0 * 0.02D, accelZ / d0 * 0.02D);
+        }
     }
 
 
@@ -72,7 +74,7 @@ public class EntityHydraBreath extends Fireball implements IDragonProjectile {
         if (this.level().isClientSide || (shootingEntity == null || shootingEntity.isAlive()) && this.level().hasChunkAt(this.blockPosition())) {
             this.baseTick();
             if (this.shouldBurn()) {
-                this.setSecondsOnFire(1);
+                this.igniteForSeconds(1.0F);
             }
 
             HitResult raytraceresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
@@ -92,12 +94,10 @@ public class EntityHydraBreath extends Fireball implements IDragonProjectile {
                 }
             }
 
-            this.setDeltaMovement(Vector3d.add(this.xPower, this.yPower, this.zPower).scale(f));
+            this.setDeltaMovement(Vector3d.add(this.storedPower).scale(f));
 
-            this.xPower *= 0.95F;
-            this.yPower *= 0.95F;
-            this.zPower *= 0.95F;
-            this.push(this.xPower, this.yPower, this.zPower);
+            this.storedPower = this.storedPower.scale(0.95F);
+            this.push(this.storedPower.x, this.storedPower.y, this.storedPower.z);
 
             if (this.isInWater()) {
                 for (int i = 0; i < 4; ++i) {

@@ -5,19 +5,20 @@ import com.github.alexthe666.iceandfire.client.ClientProxy;
 import com.github.alexthe666.iceandfire.config.ConfigHolder;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import com.github.alexthe666.iceandfire.entity.IafVillagerRegistry;
+import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
 import com.github.alexthe666.iceandfire.entity.props.SyncEntityData;
 import com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry;
 import com.github.alexthe666.iceandfire.inventory.IafContainerRegistry;
 import com.github.alexthe666.iceandfire.item.IafArmorMaterial;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.item.IafTabRegistry;
+import com.github.alexthe666.iceandfire.item.ItemSummoningCrystal;
 import com.github.alexthe666.iceandfire.loot.IafLootRegistry;
 import com.github.alexthe666.iceandfire.message.*;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
 import com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry;
 import com.github.alexthe666.iceandfire.recipe.IafRecipeSerializers;
 import com.github.alexthe666.iceandfire.world.*;
-import com.mojang.serialization.Codec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -30,13 +31,11 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -69,10 +68,8 @@ public class IceAndFire {
 
         NeoForge.EVENT_BUS.addListener(IceAndFire::onServerStarted);
 
-        final DeferredRegister<Codec<? extends BiomeModifier>> biomeModifiers = DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, IceAndFire.MODID);
-        biomeModifiers.register(modBus);
-        biomeModifiers.register("iaf_mob_spawns", IafMobSpawnBiomeModifier::makeCodec);
-        biomeModifiers.register("iaf_features", IafFeatureBiomeModifier::makeCodec);
+        IafMobSpawnBiomeModifier.BIOME_MODIFIER_SERIALIZERS.register(modBus);
+        IafFeatureBiomeModifier.BIOME_MODIFIER_SERIALIZERS.register(modBus);
 
         IafArmorMaterial.ARMOR_MATERIALS.register(modBus);
         IafItemRegistry.ITEMS.register(modBus);
@@ -93,12 +90,16 @@ public class IceAndFire {
         IafVillagerRegistry.POI_TYPES.register(modBus);
         IafVillagerRegistry.PROFESSIONS.register(modBus);
 
-        NeoForge.EVENT_BUS.register(IafBlockRegistry.class);
-        NeoForge.EVENT_BUS.register(IafRecipeRegistry.class);
+        // Entity data attachments (replaces old Capability system in 1.21.1)
+        CapabilityHandler.ATTACHMENT_TYPES.register(modBus);
+
+        // IafBlockRegistry and IafRecipeRegistry use @EventBusSubscriber for MOD bus auto-registration.
+        // They have no NeoForge GAME bus @SubscribeEvent methods, so do NOT register them on NeoForge.EVENT_BUS.
         modBus.addListener(IceAndFire::setup);
         modBus.addListener(IceAndFire::setupComplete);
         modBus.addListener(IceAndFire::setupClient);
         modBus.addListener(IceAndFire::onRegisterPayloads);
+        modBus.addListener(IceAndFire::onRegisterTicketControllers);
     }
 
     public static void onServerStarted(ServerStartedEvent event) {
@@ -151,6 +152,10 @@ public class IceAndFire {
         registrar.playToClient(MessageSyncPath.TYPE, MessageSyncPath.STREAM_CODEC, MessageSyncPath::handle);
         registrar.playToClient(MessageSyncPathReached.TYPE, MessageSyncPathReached.STREAM_CODEC, MessageSyncPathReached::handle);
         registrar.playToClient(SyncEntityData.TYPE, SyncEntityData.STREAM_CODEC, SyncEntityData::handle);
+    }
+
+    private static void onRegisterTicketControllers(final RegisterTicketControllersEvent event) {
+        event.register(ItemSummoningCrystal.TICKET_CONTROLLER);
     }
 
     private static void setup(final FMLCommonSetupEvent event) {

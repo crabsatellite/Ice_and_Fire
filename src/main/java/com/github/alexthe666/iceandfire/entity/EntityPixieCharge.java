@@ -23,6 +23,7 @@ public class EntityPixieCharge extends Fireball {
 
     public int ticksInAir;
     private final float[] rgb;
+    private Vec3 storedPower = Vec3.ZERO;
 
     public EntityPixieCharge(EntityType<? extends Fireball> t, Level worldIn) {
         super(t, worldIn);
@@ -33,21 +34,21 @@ public class EntityPixieCharge extends Fireball {
 
     public EntityPixieCharge(EntityType<? extends Fireball> t, Level worldIn, double posX, double posY,
                              double posZ, double accelX, double accelY, double accelZ) {
-        super(t, posX, posY, posZ, accelX, accelY, accelZ, worldIn);
+        super(t, posX, posY, posZ, new Vec3(accelX, accelY, accelZ), worldIn);
         double d0 = Math.sqrt(accelX * accelX + accelY * accelY + accelZ * accelZ);
-        this.xPower = accelX / d0 * 0.07D;
-        this.yPower = accelY / d0 * 0.07D;
-        this.zPower = accelZ / d0 * 0.07D;
+        if (d0 != 0) {
+            this.storedPower = new Vec3(accelX / d0 * 0.07D, accelY / d0 * 0.07D, accelZ / d0 * 0.07D);
+        }
         rgb = EntityPixie.PARTICLE_RGB[random.nextInt(EntityPixie.PARTICLE_RGB.length - 1)];
     }
 
     public EntityPixieCharge(EntityType<? extends Fireball> t, Level worldIn, Player shooter,
                              double accelX, double accelY, double accelZ) {
-        super(t, shooter, accelX, accelY, accelZ, worldIn);
+        super(t, shooter, new Vec3(accelX, accelY, accelZ), worldIn);
         double d0 = Math.sqrt(accelX * accelX + accelY * accelY + accelZ * accelZ);
-        this.xPower = accelX / d0 * 0.07D;
-        this.yPower = accelY / d0 * 0.07D;
-        this.zPower = accelZ / d0 * 0.07D;
+        if (d0 != 0) {
+            this.storedPower = new Vec3(accelX / d0 * 0.07D, accelY / d0 * 0.07D, accelZ / d0 * 0.07D);
+        }
         rgb = EntityPixie.PARTICLE_RGB[random.nextInt(EntityPixie.PARTICLE_RGB.length - 1)];
     }
 
@@ -77,7 +78,7 @@ public class EntityPixieCharge extends Fireball {
         if (this.level().isClientSide || (shootingEntity == null || shootingEntity.isAlive()) && this.level().hasChunkAt(this.blockPosition())) {
             this.baseTick();
             if (this.shouldBurn()) {
-                this.setSecondsOnFire(1);
+                this.igniteForSeconds(1.0F);
             }
 
             ++this.ticksInAir;
@@ -92,12 +93,10 @@ public class EntityPixieCharge extends Fireball {
             double d2 = this.getZ() + vector3d.z;
             ProjectileUtil.rotateTowardsMovement(this, 0.2F);
             float f = this.getInertia();
-            this.setDeltaMovement(vector3d.add(this.xPower, this.yPower, this.zPower).scale(f));
+            this.setDeltaMovement(vector3d.add(this.storedPower).scale(f));
 
-            this.xPower *= 0.95F;
-            this.yPower *= 0.95F;
-            this.zPower *= 0.95F;
-            this.push(this.xPower, this.yPower, this.zPower);
+            this.storedPower = this.storedPower.scale(0.95F);
+            this.push(this.storedPower.x, this.storedPower.y, this.storedPower.z);
             ++this.ticksInAir;
 
             if (this.isInWater()) {

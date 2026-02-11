@@ -250,7 +250,7 @@ public abstract class EntityMutlipartPart extends Entity {
     public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand) {
         Entity parent = getParent();
         if (level().isClientSide && parent != null) {
-            IceAndFire.PacketDistributor.sendToServer(new MessageMultipartInteract(parent.getId(), 0));
+            PacketDistributor.sendToServer(new MessageMultipartInteract(parent.getId(), 0));
         }
         return parent != null ? parent.interact(player, hand) : InteractionResult.PASS;
     }
@@ -259,7 +259,7 @@ public abstract class EntityMutlipartPart extends Entity {
     public boolean hurt(@NotNull DamageSource source, float damage) {
         Entity parent = getParent();
         if (level().isClientSide && source.getEntity() instanceof Player && parent != null) {
-            IceAndFire.PacketDistributor.sendToServer(new MessageMultipartInteract(parent.getId(), damage * damageMultiplier));
+            PacketDistributor.sendToServer(new MessageMultipartInteract(parent.getId(), damage * damageMultiplier));
         }
         return parent != null && parent.hurt(source, damage * this.damageMultiplier);
     }
@@ -270,6 +270,6 @@ public abstract class EntityMutlipartPart extends Entity {
     }
 
     public boolean shouldContinuePersisting() {
-        return isAddedToWorld() || this.isRemoved();
+        return this.isAlive() || this.isRemoved();
     }
 }

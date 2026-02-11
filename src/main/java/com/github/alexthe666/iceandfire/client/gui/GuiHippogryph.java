@@ -57,7 +57,7 @@ public class GuiHippogryph extends AbstractContainerScreen<ContainerHippogryph> 
             if (hippo.isChested()) {
                 pGuiGraphics.blit(TEXTURE, i + 79, j + 17, 0, this.imageHeight, 5 * 18, 54);
             }
-            InventoryScreen.renderEntityInInventoryFollowsMouse(pGuiGraphics,i + 51, j + 60, 17, i + 51 - this.mousePosx, j + 75 - 50 - this.mousePosY,
+            InventoryScreen.renderEntityInInventoryFollowsMouse(pGuiGraphics, i + 26, j + 18, i + 76, j + 68, 17, 0.0625F, this.mousePosx, this.mousePosY,
                 hippo);
         }
     }

@@ -83,7 +83,7 @@ public class GuiBestiary extends Screen {
     }
 
     private static Item getItemByRegistryName(String registryName) {
-        return BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(registryName));
+        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(registryName));
     }
 
     @Override

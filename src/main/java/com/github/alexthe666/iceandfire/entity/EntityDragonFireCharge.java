@@ -42,7 +42,7 @@ public class EntityDragonFireCharge extends EntityDragonCharge {
             remove(RemovalReason.DISCARDED);
         }
         if (this.shouldBurn()) {
-            this.setSecondsOnFire(1);
+            this.igniteForSeconds(1.0F);
         }
         super.tick();
     }

@@ -69,7 +69,7 @@ public class EntityCyclops extends Monster implements IAnimatedEntity, IBlacklis
 
     public EntityCyclops(EntityType<EntityCyclops> type, Level worldIn) {
         super(type, worldIn);
-        this.setMaxUpStep(2.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(2.5);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, 0.0F);
         ANIMATION_STOMP = Animation.create(27);
@@ -169,7 +169,7 @@ public class EntityCyclops extends Monster implements IAnimatedEntity, IBlacklis
             if (!entityIn.hasPassenger(this)
                 && entityIn.getBbWidth() < 1.95F
                 && !(entityIn instanceof EntityDragonBase)
-                && !entityIn.getType().is((BuiltInRegistries.ENTITY_TYPE.tags().createTagKey(IafTagRegistry.CYCLOPS_UNLIFTABLES)))) {
+                && !entityIn.getType().is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, IafTagRegistry.CYCLOPS_UNLIFTABLES))) {
                 this.setAnimation(ANIMATION_EATPLAYER);
                 entityIn.stopRiding();
                 entityIn.startRiding(this, true);
@@ -339,18 +339,20 @@ public class EntityCyclops extends Monster implements IAnimatedEntity, IBlacklis
 
     public void breakBlock() {
         if (IafConfig.cyclopsGriefing) {
-            for (int a = (int) Math.round(this.getBoundingBox().minX) - 1; a <= (int) Math.round(this.getBoundingBox().maxX) + 1; a++) {
-                for (int b = (int) Math.round(this.getBoundingBox().minY) + 1; (b <= (int) Math.round(this.getBoundingBox().maxY) + 2) && (b <= 127); b++) {
-                    for (int c = (int) Math.round(this.getBoundingBox().minZ) - 1; c <= (int) Math.round(this.getBoundingBox().maxZ) + 1; c++) {
-                        BlockPos pos = new BlockPos(a, b, c);
-                        BlockState state = level().getBlockState(pos);
+            net.minecraft.world.phys.AABB bb = this.getBoundingBox();
+            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
+            for (int a = (int) Math.round(bb.minX) - 1; a <= (int) Math.round(bb.maxX) + 1; a++) {
+                for (int b = (int) Math.round(bb.minY) + 1; (b <= (int) Math.round(bb.maxY) + 2) && (b <= 127); b++) {
+                    for (int c = (int) Math.round(bb.minZ) - 1; c <= (int) Math.round(bb.maxZ) + 1; c++) {
+                        mutablePos.set(a, b, c);
+                        BlockState state = level().getBlockState(mutablePos);
                         Block block = state.getBlock();
-                        if (!state.isAir() && !state.getShape(level(), pos).isEmpty() && !(block instanceof BushBlock) && block != Blocks.BEDROCK && (state.getBlock() instanceof LeavesBlock || state.is(BlockTags.LOGS))) {
+                        if (!state.isAir() && !state.getShape(level(), mutablePos).isEmpty() && !(block instanceof BushBlock) && block != Blocks.BEDROCK && (block instanceof LeavesBlock || state.is(BlockTags.LOGS))) {
                             this.getDeltaMovement().scale(0.6D);
                             if (NeoForge.EVENT_BUS.post(new GenericGriefEvent(this, a, b, c)).isCanceled()) continue;
                             if (block != Blocks.AIR) {
                                 if (!level().isClientSide) {
-                                    level().destroyBlock(pos, true);
+                                    level().destroyBlock(new BlockPos(mutablePos), true);
                                 }
                             }
                         }

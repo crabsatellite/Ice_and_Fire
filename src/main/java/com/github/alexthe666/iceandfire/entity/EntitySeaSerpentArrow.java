@@ -27,8 +27,13 @@ public class EntitySeaSerpentArrow extends AbstractArrow {
 
 
     public EntitySeaSerpentArrow(EntityType t, Level worldIn, LivingEntity shooter) {
-        super(t, shooter, worldIn);
+        super(t, shooter, worldIn, ItemStack.EMPTY, null);
         this.setBaseDamage(3F);
+    }
+
+    @Override
+    protected @NotNull ItemStack getDefaultPickupItem() {
+        return new ItemStack(IafItemRegistry.SEA_SERPENT_ARROW.get());
     }
 
     @Override

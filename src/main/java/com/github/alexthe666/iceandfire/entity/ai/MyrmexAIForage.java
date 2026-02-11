@@ -183,16 +183,16 @@ public class MyrmexAIForage extends Goal {
 
     private List<BlockPos> getEdibleBlocks() {
         List<BlockPos> allBlocks = new ArrayList<>();
-        BlockPos.betweenClosedStream(this.myrmex.blockPosition().offset(-RADIUS, -RADIUS / 2, -RADIUS),
-            this.myrmex.blockPosition().offset(RADIUS, RADIUS / 2, RADIUS)).map(BlockPos::immutable).forEach(pos -> {
+        for (BlockPos pos : BlockPos.betweenClosed(this.myrmex.blockPosition().offset(-RADIUS, -RADIUS / 2, -RADIUS),
+            this.myrmex.blockPosition().offset(RADIUS, RADIUS / 2, RADIUS))) {
             if (!NeoForge.EVENT_BUS
-                .post(new GenericGriefEvent(this.myrmex, pos.getX(), pos.getY(), pos.getZ()))) {
+                .post(new GenericGriefEvent(this.myrmex, pos.getX(), pos.getY(), pos.getZ())).isCanceled()) {
                 if (EntityMyrmexBase.isEdibleBlock(this.myrmex.level().getBlockState(pos))) {
-                    allBlocks.add(pos);
+                    allBlocks.add(pos.immutable());
                     this.myrmex.keepSearching = false;
                 }
             }
-        });
+        }
         return allBlocks;
     }
 

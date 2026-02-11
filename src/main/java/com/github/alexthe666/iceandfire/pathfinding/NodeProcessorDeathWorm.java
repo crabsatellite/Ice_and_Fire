@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.Target;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,29 +18,37 @@ import javax.annotation.Nullable;
 
 public class NodeProcessorDeathWorm extends NodeEvaluator {
 
+    // Performance: reuse MutableBlockPos instances across method calls instead of allocating per call
+    private final BlockPos.MutableBlockPos reusablePos = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos reusableBelowPos = new BlockPos.MutableBlockPos();
+
     @Override
     public @NotNull Node getStart() {
         return this.getNode(Mth.floor(this.mob.getBoundingBox().minX), Mth.floor(this.mob.getBoundingBox().minY + 0.5D), Mth.floor(this.mob.getBoundingBox().minZ));
     }
 
     @Override
-    public @NotNull Target getGoal(double x, double y, double z) {
+    public @NotNull Target getTarget(double x, double y, double z) {
         return new Target(this.getNode(Mth.floor(x - 0.4), Mth.floor(y + 0.5D), Mth.floor(z - 0.4)));
     }
 
     @Override
-    public @NotNull PathType getBlockPathType(@NotNull BlockGetter blockaccessIn, int x, int y, int z, @NotNull Mob entitylivingIn) {
-        return this.getBlockPathType(blockaccessIn, x, y, z);
+    public @NotNull PathType getPathTypeOfMob(@NotNull PathfindingContext context, int x, int y, int z, @NotNull Mob entitylivingIn) {
+        return this.getPathType(context, x, y, z);
     }
 
     @Override
-    public @NotNull PathType getBlockPathType(BlockGetter worldIn, int x, int y, int z) {
-        BlockPos blockpos = new BlockPos(x, y, z);
+    public @NotNull PathType getPathType(@NotNull PathfindingContext context, int x, int y, int z) {
+        // Performance: use MutableBlockPos to avoid allocating new BlockPos and .below() each call
+        BlockPos.MutableBlockPos blockpos = reusablePos.set(x, y, z);
+        BlockGetter worldIn = context.level();
+        // Performance: read each block state once instead of multiple times via isPassable(BlockGetter, BlockPos)
         BlockState blockstate = worldIn.getBlockState(blockpos);
-        if (!isPassable(worldIn, blockpos.below()) && (blockstate.isAir() || isPassable(worldIn, blockpos))) {
+        BlockState belowState = worldIn.getBlockState(reusableBelowPos.set(x, y - 1, z));
+        if (!isPassable(belowState) && (blockstate.isAir() || isPassable(blockstate))) {
             return PathType.BREACH;
         } else {
-            return isPassable(worldIn, blockpos) ? PathType.WATER : PathType.BLOCKED;
+            return isPassable(blockstate) ? PathType.WATER : PathType.BLOCKED;
         }
     }
 
@@ -64,12 +73,19 @@ public class NodeProcessorDeathWorm extends NodeEvaluator {
     }
 
     private PathType isFree(int p_186327_1_, int p_186327_2_, int p_186327_3_) {
-        BlockPos.MutableBlockPos blockpos$mutable = new BlockPos.MutableBlockPos();
+        // Performance: reuse instance-level MutableBlockPos instead of allocating new ones per call
+        BlockPos.MutableBlockPos blockpos$mutable = this.reusablePos;
+        BlockPos.MutableBlockPos belowPos = this.reusableBelowPos;
+        BlockGetter level = this.currentContext.level();
         for (int i = p_186327_1_; i < p_186327_1_ + this.entityWidth; ++i) {
             for (int j = p_186327_2_; j < p_186327_2_ + this.entityHeight; ++j) {
                 for (int k = p_186327_3_; k < p_186327_3_ + this.entityDepth; ++k) {
-                    BlockState blockstate = this.level.getBlockState(blockpos$mutable.set(i, j, k));
-                    if (!isPassable(this.level, blockpos$mutable.below()) && (blockstate.isAir() || isPassable(this.level, blockpos$mutable))) {
+                    blockpos$mutable.set(i, j, k);
+                    BlockState blockstate = level.getBlockState(blockpos$mutable);
+                    // Performance: read the below-state once using a mutable pos, and use isPassable(BlockState) to avoid double getBlockState calls
+                    belowPos.set(i, j - 1, k);
+                    BlockState belowState = level.getBlockState(belowPos);
+                    if (!isPassable(belowState) && (blockstate.isAir() || isPassable(blockstate))) {
                         return PathType.BREACH;
                     }
 
@@ -77,13 +93,15 @@ public class NodeProcessorDeathWorm extends NodeEvaluator {
             }
         }
 
-        BlockState blockstate1 = this.level.getBlockState(blockpos$mutable);
+        BlockState blockstate1 = level.getBlockState(blockpos$mutable);
         return isPassable(blockstate1) ? PathType.WATER : PathType.BLOCKED;
     }
 
 
+    // Performance: replaced dual-getBlockState version with single-read delegation
     private boolean isPassable(BlockGetter world, BlockPos pos) {
-        return world.getBlockState(pos).is(BlockTags.SAND) || world.getBlockState(pos).isAir();
+        BlockState state = world.getBlockState(pos);
+        return state.is(BlockTags.SAND) || state.isAir();
     }
 
     private boolean isPassable(BlockState state) {

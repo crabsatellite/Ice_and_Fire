@@ -290,17 +290,17 @@ public class IafItemTags extends ItemTagsProvider {
             } else if (item instanceof HoeItem) {
                 tag(ItemTags.HOES).add(item);
             } else if (item instanceof BowItem) {
-                tag(Tags.Items.TOOLS_BOWS).add(item);
+                tag(Tags.Items.TOOLS_BOW).add(item);
             } else if (item instanceof TridentItem) {
-                tag(Tags.Items.TOOLS_TRIDENTS).add(item);
+                tag(Tags.Items.TOOLS_SPEAR).add(item);
             } else if (item instanceof ArmorItem armorItem) {
                 tag(Tags.Items.ARMORS).add(item);
 
                 switch (armorItem.getEquipmentSlot()) {
-                    case HEAD -> tag(Tags.Items.ARMORS_HELMETS).add(item);
-                    case CHEST -> tag(Tags.Items.ARMORS_CHESTPLATES).add(item);
-                    case LEGS -> tag(Tags.Items.ARMORS_LEGGINGS).add(item);
-                    case FEET -> tag(Tags.Items.ARMORS_BOOTS).add(item);
+                    case HEAD -> tag(ItemTags.HEAD_ARMOR).add(item);
+                    case CHEST -> tag(ItemTags.CHEST_ARMOR).add(item);
+                    case LEGS -> tag(ItemTags.LEG_ARMOR).add(item);
+                    case FEET -> tag(ItemTags.FOOT_ARMOR).add(item);
                     default -> {}
                 }
             } else if (item instanceof ItemMobSkull) {
@@ -309,10 +309,6 @@ public class IafItemTags extends ItemTagsProvider {
 
             if (item instanceof TieredItem || item instanceof BowItem || item instanceof TridentItem) {
                 tag(Tags.Items.TOOLS).add(item);
-
-                if (item instanceof TridentItem) {
-                    tag(ItemTags.TOOLS).add(item);
-                }
             }
         });
     }

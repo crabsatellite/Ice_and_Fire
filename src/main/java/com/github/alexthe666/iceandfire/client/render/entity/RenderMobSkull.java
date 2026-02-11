@@ -24,6 +24,7 @@ import java.util.Map;
 public class RenderMobSkull extends EntityRenderer<EntityMobSkull> {
 
     private static final Map<String, ResourceLocation> SKULL_TEXTURE_CACHE = Maps.newHashMap();
+    private static final Map<EnumSkullType, RenderType> SKULL_RENDER_TYPE_CACHE = Maps.newHashMap();
     private final ModelHippogryph hippogryphModel;
     private final ModelCyclops cyclopsModel;
     private final ModelCockatrice cockatriceModel;
@@ -66,21 +67,22 @@ public class RenderMobSkull extends EntityRenderer<EntityMobSkull> {
     }
 
     private void renderForEnum(EnumSkullType skull, boolean onWall, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityTranslucent(getSkullTexture(skull)));
+        RenderType renderType = SKULL_RENDER_TYPE_CACHE.computeIfAbsent(skull, s -> RenderType.entityTranslucent(getSkullTexture(s)));
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(renderType);
         switch (skull) {
             case HIPPOGRYPH:
                 matrixStackIn.translate(0, -0.0F, -0.2F);
                 matrixStackIn.scale(1.2F, 1.2F, 1.2F);
                 hippogryphModel.resetToDefaultPose();
                 setRotationAngles(hippogryphModel.Head, onWall ? (float) Math.toRadians(50F) : (float) Math.toRadians(-5), 0, 0);
-                hippogryphModel.Head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                hippogryphModel.Head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
                 break;
             case CYCLOPS:
                 matrixStackIn.translate(0, 1.8F, -0.5F);
                 matrixStackIn.scale(2.25F, 2.25F, 2.25F);
                 cyclopsModel.resetToDefaultPose();
                 setRotationAngles(cyclopsModel.Head, onWall ? (float) Math.toRadians(50F) : 0F, 0, 0);
-                cyclopsModel.Head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                cyclopsModel.Head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
                 break;
             case COCKATRICE:
@@ -89,7 +91,7 @@ public class RenderMobSkull extends EntityRenderer<EntityMobSkull> {
                 }
                 cockatriceModel.resetToDefaultPose();
                 setRotationAngles(cockatriceModel.head, onWall ? (float) Math.toRadians(50F) : 0F, 0, 0);
-                cockatriceModel.head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                cockatriceModel.head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
                 break;
             case STYMPHALIAN:
@@ -98,7 +100,7 @@ public class RenderMobSkull extends EntityRenderer<EntityMobSkull> {
                 }
                 stymphalianBirdModel.resetToDefaultPose();
                 setRotationAngles(stymphalianBirdModel.HeadBase, onWall ? (float) Math.toRadians(50F) : 0F, 0, 0);
-                stymphalianBirdModel.HeadBase.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                stymphalianBirdModel.HeadBase.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
                 break;
             case TROLL:
@@ -108,7 +110,7 @@ public class RenderMobSkull extends EntityRenderer<EntityMobSkull> {
                 }
                 trollModel.resetToDefaultPose();
                 setRotationAngles(trollModel.head, onWall ? (float) Math.toRadians(50F) : (float) Math.toRadians(-20), 0, 0);
-                trollModel.head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                trollModel.head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
                 break;
             case AMPHITHERE:
@@ -116,7 +118,7 @@ public class RenderMobSkull extends EntityRenderer<EntityMobSkull> {
                 matrixStackIn.scale(2.0F, 2.0F, 2.0F);
                 amphithereModel.resetToDefaultPose();
                 setRotationAngles(amphithereModel.Head, onWall ? (float) Math.toRadians(50F) : 0F, 0, 0);
-                amphithereModel.Head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                amphithereModel.Head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
                 break;
             case SEASERPENT:
@@ -124,7 +126,7 @@ public class RenderMobSkull extends EntityRenderer<EntityMobSkull> {
                 matrixStackIn.scale(2.5F, 2.5F, 2.5F);
                 seaSerpentModel.resetToDefaultPose();
                 setRotationAngles(seaSerpentModel.getCube("Head"), onWall ? (float) Math.toRadians(50F) : 0F, 0, 0);
-                seaSerpentModel.getCube("Head").render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                seaSerpentModel.getCube("Head").render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
                 break;
             case HYDRA:
@@ -132,7 +134,7 @@ public class RenderMobSkull extends EntityRenderer<EntityMobSkull> {
                 matrixStackIn.scale(2.0F, 2.0F, 2.0F);
                 hydraModel.resetToDefaultPose();
                 setRotationAngles(hydraModel.Head1, onWall ? (float) Math.toRadians(50F) : 0F, 0, 0);
-                hydraModel.Head1.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                hydraModel.Head1.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
                 break;
         }

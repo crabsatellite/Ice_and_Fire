@@ -197,6 +197,58 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     public int hoverTicks;
     public int tacklingTicks;
     public int ticksStill;
+
+    // --- Cached config values refreshed every 100 ticks (Issue 2: avoid per-tick config reads) ---
+    private int configRefreshCounter = 0;
+    private static final int CONFIG_REFRESH_INTERVAL = 100;
+    protected boolean cachedDragonDigWhenStuck = IafConfig.dragonDigWhenStuck;
+    public int cachedDragonGriefing = IafConfig.dragonGriefing;
+    protected double cachedDragonBlockBreakingDropChance = IafConfig.dragonBlockBreakingDropChance;
+    protected int cachedDragonBreakBlockCooldown = IafConfig.dragonBreakBlockCooldown;
+    protected int cachedMaxDragonFlight = IafConfig.maxDragonFlight;
+    protected double cachedDragonFlightSpeedMod = IafConfig.dragonFlightSpeedMod;
+    protected boolean cachedCanDragonsDespawn = IafConfig.canDragonsDespawn;
+    protected boolean cachedCanDragonsHealFromBiting = IafConfig.canDragonsHealFromBiting;
+    public boolean cachedTamedDragonGriefing = IafConfig.tamedDragonGriefing;
+    protected boolean cachedDoDragonsSleep = IafConfig.doDragonsSleep;
+    protected int cachedDragonHungerTickRate = IafConfig.dragonHungerTickRate;
+    protected float cachedDragonFlapNoiseDistance = IafConfig.dragonFlapNoiseDistance;
+    protected boolean cachedChunkLoadSummonCrystal = IafConfig.chunkLoadSummonCrystal;
+    protected int cachedDragonTargetSearchLength = IafConfig.dragonTargetSearchLength;
+    protected int cachedDragonWanderFromHomeDistance = IafConfig.dragonWanderFromHomeDistance;
+    protected double cachedDragonAttackDamageFire = IafConfig.dragonAttackDamageFire;
+    protected double cachedDragonAttackDamageIce = IafConfig.dragonAttackDamageIce;
+    protected double cachedDragonAttackDamageLightning = IafConfig.dragonAttackDamageLightning;
+    protected boolean cachedExplosiveDragonBreath = IafConfig.explosiveDragonBreath;
+    protected boolean cachedDragonDropBlood = IafConfig.dragonDropBlood;
+    protected boolean cachedDragonDropSkull = IafConfig.dragonDropSkull;
+    protected boolean cachedDragonDropHeart = IafConfig.dragonDropHeart;
+
+    private void refreshCachedConfig() {
+        cachedDragonDigWhenStuck = IafConfig.dragonDigWhenStuck;
+        cachedDragonGriefing = IafConfig.dragonGriefing;
+        cachedDragonBlockBreakingDropChance = IafConfig.dragonBlockBreakingDropChance;
+        cachedDragonBreakBlockCooldown = IafConfig.dragonBreakBlockCooldown;
+        cachedMaxDragonFlight = IafConfig.maxDragonFlight;
+        cachedDragonFlightSpeedMod = IafConfig.dragonFlightSpeedMod;
+        cachedCanDragonsDespawn = IafConfig.canDragonsDespawn;
+        cachedCanDragonsHealFromBiting = IafConfig.canDragonsHealFromBiting;
+        cachedTamedDragonGriefing = IafConfig.tamedDragonGriefing;
+        cachedDoDragonsSleep = IafConfig.doDragonsSleep;
+        cachedDragonHungerTickRate = IafConfig.dragonHungerTickRate;
+        cachedDragonFlapNoiseDistance = IafConfig.dragonFlapNoiseDistance;
+        cachedChunkLoadSummonCrystal = IafConfig.chunkLoadSummonCrystal;
+        cachedDragonTargetSearchLength = IafConfig.dragonTargetSearchLength;
+        cachedDragonWanderFromHomeDistance = IafConfig.dragonWanderFromHomeDistance;
+        cachedDragonAttackDamageFire = IafConfig.dragonAttackDamageFire;
+        cachedDragonAttackDamageIce = IafConfig.dragonAttackDamageIce;
+        cachedDragonAttackDamageLightning = IafConfig.dragonAttackDamageLightning;
+        cachedExplosiveDragonBreath = IafConfig.explosiveDragonBreath;
+        cachedDragonDropBlood = IafConfig.dragonDropBlood;
+        cachedDragonDropSkull = IafConfig.dragonDropSkull;
+        cachedDragonDropHeart = IafConfig.dragonDropHeart;
+    }
+
     /*
         0 = ground/walking
         1 = ai flight
@@ -275,7 +327,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
 
     @Override
     public void setConfigurableAttributes() {
-        this.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(Math.min(2048, IafConfig.dragonTargetSearchLength));
+        this.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(Math.min(2048, cachedDragonTargetSearchLength));
     }
 
     @Override
@@ -285,7 +337,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
 
     @Override
     public float getRestrictRadius() {
-        return IafConfig.dragonWanderFromHomeDistance;
+        return cachedDragonWanderFromHomeDistance;
     }
 
     public String getHomeDimensionName() {
@@ -497,7 +549,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
 
     @Override
     public void checkDespawn() {
-        if (IafConfig.canDragonsDespawn) {
+        if (cachedCanDragonsDespawn) {
             super.checkDespawn();
         }
     }
@@ -882,7 +934,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
             this.getAttribute(Attributes.ARMOR).removeModifier(ARMOR_MODIFIER_ID);
             this.getAttribute(Attributes.ARMOR).addPermanentModifier(new AttributeModifier(ARMOR_MODIFIER_ID, calculateArmorModifier(), AttributeModifier.Operation.ADD_VALUE));
         }
-        this.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(Math.min(2048, IafConfig.dragonTargetSearchLength));
+        this.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(Math.min(2048, cachedDragonTargetSearchLength));
     }
 
     public int getHunger() {
@@ -1068,14 +1120,14 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
             return InteractionResult.SUCCESS;
         }
         if (this.isModelDead() && this.getDeathStage() < lastDeathStage && player.mayBuild()) {
-            if (!level().isClientSide && !stack.isEmpty() && stack.getItem() != null && stack.getItem() == Items.GLASS_BOTTLE && this.getDeathStage() < lastDeathStage / 2 && IafConfig.dragonDropBlood) {
+            if (!level().isClientSide && !stack.isEmpty() && stack.getItem() != null && stack.getItem() == Items.GLASS_BOTTLE && this.getDeathStage() < lastDeathStage / 2 && cachedDragonDropBlood) {
                 if (!player.isCreative()) {
                     stack.shrink(1);
                 }
                 this.setDeathStage(this.getDeathStage() + 1);
                 player.getInventory().add(new ItemStack(this.getBloodItem(), 1));
                 return InteractionResult.SUCCESS;
-            } else if (!level().isClientSide && stack.isEmpty() && IafConfig.dragonDropSkull) {
+            } else if (!level().isClientSide && stack.isEmpty() && cachedDragonDropSkull) {
                 if (this.getDeathStage() >= lastDeathStage - 1) {
                     ItemStack skull = getSkull().copy();
                     CompoundTag skullTag = new CompoundTag();
@@ -1088,7 +1140,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                         this.spawnAtLocation(skull, 1);
                     }
                     this.remove(RemovalReason.DISCARDED);
-                } else if (this.getDeathStage() == (lastDeathStage / 2) - 1 && IafConfig.dragonDropHeart) {
+                } else if (this.getDeathStage() == (lastDeathStage / 2) - 1 && cachedDragonDropHeart) {
                     ItemStack heart = new ItemStack(this.getHeartItem(), 1);
                     ItemStack egg = new ItemStack(this.getVariantEgg(this.random.nextInt(4)), 1);
                     if (!level().isClientSide) {
@@ -1284,7 +1336,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public boolean canPositionBeSeen(final double x, final double y, final double z) {
-        final HitResult result = this.level().clip(new ClipContext(new Vec3(this.getX(), this.getY() + (double) this.getEyeHeight(), this.getZ()), new Vec3(x, y, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        final HitResult result = this.level().clip(new ClipContext(this.getEyePosition(1.0F), new Vec3(x, y, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         final double dist = result.getLocation().distanceToSqr(x, y, z);
         return dist <= 1.0D || result.getType() == HitResult.Type.MISS;
     }
@@ -1396,7 +1448,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         if (this.getY() > this.level().getMaxBuildHeight()) {
             return true;
         }
-        return this.getY() > IafConfig.maxDragonFlight;
+        return this.getY() > cachedMaxDragonFlight;
     }
 
     private int calculateDownY() {
@@ -1416,11 +1468,11 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         }
 
         final BlockState state = level().getBlockState(position);
-        final float hardness = IafConfig.dragonGriefing == 1 || this.getDragonStage() <= 3 ? 2.0F : 5.0F;
+        final float hardness = cachedDragonGriefing == 1 || this.getDragonStage() <= 3 ? 2.0F : 5.0F;
         if (isBreakable(position, state, hardness, this)) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.6F, 1, 0.6F));
             if (!level().isClientSide()) {
-                level().destroyBlock(position, !state.is(IafBlockTags.DRAGON_BLOCK_BREAK_NO_DROPS) && random.nextFloat() <= IafConfig.dragonBlockBreakingDropChance );
+                level().destroyBlock(position, !state.is(IafBlockTags.DRAGON_BLOCK_BREAK_NO_DROPS) && random.nextFloat() <= cachedDragonBlockBreakingDropChance );
             }
         }
     }
@@ -1428,10 +1480,10 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     public void breakBlocks(boolean force) {
         boolean doBreak = force;
 
-        if (this.blockBreakCounter > 0 || IafConfig.dragonBreakBlockCooldown == 0) {
+        if (this.blockBreakCounter > 0 || cachedDragonBreakBlockCooldown == 0) {
             --this.blockBreakCounter;
 
-            if (blockBreakCounter == 0 || IafConfig.dragonBreakBlockCooldown == 0) {
+            if (blockBreakCounter == 0 || cachedDragonBreakBlockCooldown == 0) {
                 doBreak = true;
             }
         }
@@ -1444,14 +1496,16 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                         final int bounds = 1;
                         final int flightModifier = isFlying() && this.getTarget() != null ? -1 : 1;
                         final int yMinus = calculateDownY();
-                        BlockPos.betweenClosedStream(
+                        for (BlockPos blockPos : BlockPos.betweenClosed(
                                 (int) Math.floor(this.getBoundingBox().minX) - bounds,
                                 (int) Math.floor(this.getBoundingBox().minY) + yMinus,
                                 (int) Math.floor(this.getBoundingBox().minZ) - bounds,
                                 (int) Math.floor(this.getBoundingBox().maxX) + bounds,
                                 (int) Math.floor(this.getBoundingBox().maxY) + bounds + flightModifier,
                                 (int) Math.floor(this.getBoundingBox().maxZ) + bounds
-                        ).forEach(this::breakBlock);
+                        )) {
+                            this.breakBlock(blockPos);
+                        }
                     }
                 }
             }
@@ -1459,10 +1513,11 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     protected boolean isBreakable(BlockPos pos, BlockState state, float hardness, EntityDragonBase entity) {
-        return state.blocksMotion() && !state.isAir() &&
-                state.getFluidState().isEmpty() && !state.getShape(level(), pos).isEmpty() &&
-                state.getDestroySpeed(level(), pos) >= 0F &&
-                state.getDestroySpeed(level(), pos) <= hardness &&
+        if (!state.blocksMotion() || state.isAir() || !state.getFluidState().isEmpty() || state.getShape(level(), pos).isEmpty()) {
+            return false;
+        }
+        final float destroySpeed = state.getDestroySpeed(level(), pos);
+        return destroySpeed >= 0F && destroySpeed <= hardness &&
                 DragonUtils.canDragonBreak(state, entity) && this.canDestroyBlock(pos, state);
     }
 
@@ -1470,7 +1525,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     public boolean isBlockExplicitlyPassable(BlockState state, BlockPos pos, BlockPos entityPos) {
         if (!isModelDead() && this.getDragonStage() >= 3) {
             if (DragonUtils.canGrief(this) && pos.getY() >= this.getY()) {
-                return isBreakable(pos, state, IafConfig.dragonGriefing == 1 || this.getDragonStage() <= 3 ? 2.0F : 5.0F, this);
+                return isBreakable(pos, state, cachedDragonGriefing == 1 || this.getDragonStage() <= 3 ? 2.0F : 5.0F, this);
             }
         }
         return false;
@@ -1566,7 +1621,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
             float damage = baseDamage * 2;
             boolean didDamage = prey.hurt(this.level().damageSources().mobAttack(this), damage);
 
-            if (didDamage && IafConfig.canDragonsHealFromBiting) {
+            if (didDamage && cachedCanDragonsHealFromBiting) {
                 heal(damage * 0.5f);
             }
 
@@ -1693,6 +1748,9 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     @Override
     public void tick() {
         super.tick();
+        if (++configRefreshCounter % CONFIG_REFRESH_INTERVAL == 0) {
+            refreshCachedConfig();
+        }
         refreshDimensions();
         updateParts();
         this.prevDragonPitch = getDragonPitch();
@@ -1729,7 +1787,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         level().getProfiler().pop();
         level().getProfiler().pop();
 
-        if (!level().isClientSide() && IafConfig.dragonDigWhenStuck && isStuck()) {
+        if (!level().isClientSide() && cachedDragonDigWhenStuck && isStuck()) {
             breakBlocks(true);
             resetStuck();
         }
@@ -2303,7 +2361,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                     int damage = (int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue();
                     boolean didDamage = logic.attackTarget(target, rider, damage);
 
-                    if (didDamage && IafConfig.canDragonsHealFromBiting) {
+                    if (didDamage && cachedCanDragonsHealFromBiting) {
                         heal(damage * 0.1f);
                     }
                 }
@@ -2763,7 +2821,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
 
     @Override
     public double getFlightSpeedModifier() {
-        return IafConfig.dragonFlightSpeedMod;
+        return cachedDragonFlightSpeedMod;
     }
 
     public boolean isAllowedToTriggerFlight() {
@@ -2771,7 +2829,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public BlockPos getEscortPosition() {
-        return this.getOwner() != null ? new BlockPos(this.getOwner().blockPosition()) : this.blockPosition();
+        return this.getOwner() != null ? this.getOwner().blockPosition() : this.blockPosition();
     }
 
     public boolean shouldTPtoOwner() {
@@ -2856,7 +2914,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
 
     @Override
     public void onRemovedFromLevel() {
-        if (IafConfig.chunkLoadSummonCrystal) {
+        if (cachedChunkLoadSummonCrystal) {
             if (this.isBoundToCrystal()) {
                 DragonPosWorldData data = DragonPosWorldData.get(level());
                 if (data != null) {

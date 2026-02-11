@@ -40,7 +40,7 @@ public class IafDragonLogic {
         if (dragon.lookingForRoostAIFlag && dragon.getLastHurtByMob() != null || dragon.isSleeping()) {
             dragon.lookingForRoostAIFlag = false;
         }
-        if (IafConfig.doDragonsSleep && !dragon.isSleeping() && !dragon.isTimeToWake() && dragon.getPassengers().isEmpty() && this.dragon.getCommand() != 2) {
+        if (dragon.cachedDoDragonsSleep && !dragon.isSleeping() && !dragon.isTimeToWake() && dragon.getPassengers().isEmpty() && this.dragon.getCommand() != 2) {
             if (dragon.hasHomePosition
                     && dragon.getRestrictCenter() != null
                     && DragonUtils.isInHomeDimension(dragon)
@@ -63,7 +63,7 @@ public class IafDragonLogic {
             dragon.setOrderedToSit(false);
         }
         if (dragon.blockBreakCounter <= 0) {
-            dragon.blockBreakCounter = IafConfig.dragonBreakBlockCooldown;
+            dragon.blockBreakCounter = dragon.cachedDragonBreakBlockCooldown;
         }
         dragon.updateBurnTarget();
         if (dragon.isOrderedToSit()) {
@@ -230,7 +230,7 @@ public class IafDragonLogic {
                 dragon.growDragon(0);
             }
         }
-        if (dragon.tickCount % IafConfig.dragonHungerTickRate == 0 && IafConfig.dragonHungerTickRate > 0) {
+        if (dragon.cachedDragonHungerTickRate > 0 && dragon.tickCount % dragon.cachedDragonHungerTickRate == 0) {
             if (dragon.getHunger() > 0) {
                 dragon.setHunger(dragon.getHunger() - 1);
             }
@@ -331,7 +331,7 @@ public class IafDragonLogic {
 
         if (dragon.flightCycle == 2) {
             if (!dragon.isDiving() && (dragon.isFlying() || dragon.isHovering())) {
-                float dragonSoundVolume = IafConfig.dragonFlapNoiseDistance;
+                float dragonSoundVolume = dragon.cachedDragonFlapNoiseDistance;
                 float dragonSoundPitch = dragon.getVoicePitch();
                 dragon.playSound(IafSoundRegistry.DRAGON_FLIGHT, dragonSoundVolume, dragonSoundPitch);
             }

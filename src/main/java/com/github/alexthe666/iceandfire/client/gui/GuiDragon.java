@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Inventory;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public class GuiDragon extends AbstractContainerScreen<ContainerDragon> {
     private static final ResourceLocation texture = ResourceLocation.parse("iceandfire:textures/gui/dragon.png");
@@ -50,7 +51,7 @@ public class GuiDragon extends AbstractContainerScreen<ContainerDragon> {
             EntityDragonBase dragon = (EntityDragonBase) entity;
             float dragonScale = 1F / Math.max(0.0001F, dragon.getScale());
             Quaternionf quaternionf = (new Quaternionf()).rotateY((float) Mth.lerp((float) mouseX / this.width, 0, Math.PI)).rotateZ((float) Mth.lerp((float) mouseY / this.width, Math.PI, Math.PI + 0.2));
-            InventoryScreen.renderEntityInInventory(matrixStack, k + 88, l + (int) (0.5F * (dragon.flyProgress)) + 55, (int) (dragonScale * 23F), quaternionf, null, dragon);
+            InventoryScreen.renderEntityInInventory(matrixStack, (float)(k + 88), (float)(l + (int) (0.5F * (dragon.flyProgress)) + 55), (float)(int)(dragonScale * 23F), new Vector3f(), quaternionf, null, dragon);
         }
         if (entity instanceof EntityDragonBase) {
             EntityDragonBase dragon = (EntityDragonBase) entity;

@@ -26,8 +26,13 @@ public class EntityStymphalianArrow extends AbstractArrow {
 
 
     public EntityStymphalianArrow(EntityType t, Level worldIn, LivingEntity shooter) {
-        super(t, shooter, worldIn);
+        super(t, shooter, worldIn, ItemStack.EMPTY, null);
         this.setBaseDamage(3.5F);
+    }
+
+    @Override
+    protected @NotNull ItemStack getDefaultPickupItem() {
+        return new ItemStack(IafItemRegistry.STYMPHALIAN_ARROW.get());
     }
 
     @Override

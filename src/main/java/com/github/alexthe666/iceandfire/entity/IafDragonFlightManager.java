@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
 
-import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import com.github.alexthe666.iceandfire.entity.util.IFlyingMount;
 import com.github.alexthe666.iceandfire.util.IAFMath;
@@ -119,8 +118,8 @@ public class IafDragonFlightManager {
             }
         }
         if (target != null) {
-            if (target.y > IafConfig.maxDragonFlight) {
-                target = new Vec3(target.x, IafConfig.maxDragonFlight, target.z);
+            if (target.y > dragon.cachedMaxDragonFlight) {
+                target = new Vec3(target.x, dragon.cachedMaxDragonFlight, target.z);
             }
             if (target.y >= dragon.getY() && !dragon.isModelDead()) {
                 dragon.setDeltaMovement(dragon.getDeltaMovement().add(0, 0.1D, 0));
@@ -325,7 +324,7 @@ public class IafDragonFlightManager {
         }
 
         public double speedMod() {
-            return (dragon instanceof EntityAmphithere ? 0.6D : 1.25D) * IafConfig.dragonFlightSpeedMod * dragon.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            return (dragon instanceof EntityAmphithere ? 0.6D : 1.25D) * dragon.getFlightSpeedModifier() * dragon.getAttributeValue(Attributes.MOVEMENT_SPEED);
         }
     }
 }

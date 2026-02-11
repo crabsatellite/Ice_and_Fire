@@ -12,7 +12,6 @@ import net.minecraft.world.phys.Vec3;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import java.util.List;
@@ -20,6 +19,7 @@ import java.util.List;
 public class RenderChain {
 
     private static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/models/misc/chain_link.png");
+    private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(TEXTURE);
 
     public static void render(LivingEntity entityLivingIn, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int lightIn, List<Entity> chainedTo) {
         for (Entity chainTarget : chainedTo) {
@@ -66,25 +66,24 @@ public class RenderChain {
         float f32 = 0.75F;
         float f31 = f4 + f32;
 
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityCutoutNoCull(getTexture()));
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RENDER_TYPE);
         PoseStack.Pose matrixstack$entry = matrixStackIn.last();
         Matrix4f matrix4f = matrixstack$entry.pose();
-        Matrix3f matrix3f = matrixstack$entry.normal();
         matrixStackIn.pushPose();
-        vertex(ivertexbuilder, matrix4f, matrix3f, f19, f4, f20, j, k, l, 0.4999F, f30, lightIn);
-        vertex(ivertexbuilder, matrix4f, matrix3f, f19, 0.0F, f20, j, k, l, 0.4999F, f29, lightIn);
-        vertex(ivertexbuilder, matrix4f, matrix3f, f21, 0.0F, f22, j, k, l, 0.0F, f29, lightIn);
-        vertex(ivertexbuilder, matrix4f, matrix3f, f21, f4, f22, j, k, l, 0.0F, f30, lightIn);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, f19, f4, f20, j, k, l, 0.4999F, f30, lightIn);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, f19, 0.0F, f20, j, k, l, 0.4999F, f29, lightIn);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, f21, 0.0F, f22, j, k, l, 0.0F, f29, lightIn);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, f21, f4, f22, j, k, l, 0.0F, f30, lightIn);
 
-        vertex(ivertexbuilder, matrix4f, matrix3f, f23, f4, f24, j, k, l, 0.4999F, f31, lightIn);
-        vertex(ivertexbuilder, matrix4f, matrix3f, f23, 0.0F, f24, j, k, l, 0.4999F, f32, lightIn);
-        vertex(ivertexbuilder, matrix4f, matrix3f, f25, 0.0F, f26, j, k, l, 0.0F, f32, lightIn);
-        vertex(ivertexbuilder, matrix4f, matrix3f, f25, f4, f26, j, k, l, 0.0F, f31, lightIn);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, f23, f4, f24, j, k, l, 0.4999F, f31, lightIn);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, f23, 0.0F, f24, j, k, l, 0.4999F, f32, lightIn);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, f25, 0.0F, f26, j, k, l, 0.0F, f32, lightIn);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, f25, f4, f26, j, k, l, 0.0F, f31, lightIn);
         matrixStackIn.popPose();
         matrixStackIn.popPose();
     }
 
-    private static void vertex(VertexConsumer p_229108_0_, Matrix4f p_229108_1_, Matrix3f p_229108_2_, float p_229108_3_, float p_229108_4_, float p_229108_5_, int p_229108_6_, int p_229108_7_, int p_229108_8_, float p_229108_9_, float p_229108_10_, int packedLight) {
+    private static void vertex(VertexConsumer p_229108_0_, Matrix4f p_229108_1_, PoseStack.Pose p_229108_2_, float p_229108_3_, float p_229108_4_, float p_229108_5_, int p_229108_6_, int p_229108_7_, int p_229108_8_, float p_229108_9_, float p_229108_10_, int packedLight) {
         p_229108_0_.addVertex(p_229108_1_, p_229108_3_, p_229108_4_, p_229108_5_).setColor(p_229108_6_, p_229108_7_, p_229108_8_, 255).setUv(p_229108_9_, p_229108_10_).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(p_229108_2_, 0.0F, 1.0F, 0.0F);
     }
 

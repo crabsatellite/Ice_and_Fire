@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class RenderTrollWeapon extends BlockEntityWithoutLevelRenderer {
     private static final ModelTrollWeapon MODEL = new ModelTrollWeapon();
+    private static final java.util.Map<EnumTroll.Weapon, RenderType> WEAPON_RENDER_TYPE_CACHE = new java.util.HashMap<>();
 
     public RenderTrollWeapon(BlockEntityRenderDispatcher dispatcher, EntityModelSet set) {
         super(dispatcher, set);
@@ -28,7 +29,8 @@ public class RenderTrollWeapon extends BlockEntityWithoutLevelRenderer {
 
         stackIn.pushPose();
         stackIn.translate(0.5F, -0.75F, 0.5F);
-        MODEL.renderToBuffer(stackIn, bufferIn.getBuffer(RenderType.entityCutout(weapon.TEXTURE)), combinedLightIn, combinedOverlayIn, -1);
+        RenderType renderType = WEAPON_RENDER_TYPE_CACHE.computeIfAbsent(weapon, w -> RenderType.entityCutout(w.TEXTURE));
+        MODEL.renderToBuffer(stackIn, bufferIn.getBuffer(renderType), combinedLightIn, combinedOverlayIn, -1);
         stackIn.popPose();
     }
 }

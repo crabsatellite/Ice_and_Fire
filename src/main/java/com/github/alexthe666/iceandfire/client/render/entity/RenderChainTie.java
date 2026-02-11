@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class RenderChainTie extends EntityRenderer<EntityChainTie> {
     private static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/models/misc/chain_tie.png");
+    private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(TEXTURE);
     private final ModelChainTie leashKnotModel = new ModelChainTie();
 
     public RenderChainTie(EntityRendererProvider.Context context) {
@@ -27,7 +28,7 @@ public class RenderChainTie extends EntityRenderer<EntityChainTie> {
         matrixStackIn.translate(0, 0.5F, 0);
         matrixStackIn.scale(-1.0F, -1.0F, 1.0F);
         this.leashKnotModel.setupAnim(entityIn, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RENDER_TYPE);
         this.leashKnotModel.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         matrixStackIn.popPose();
         super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);

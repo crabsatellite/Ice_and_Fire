@@ -59,7 +59,7 @@ public class IafRecipes extends RecipeProvider {
                 .pattern("OSO")
                 .define('X', ItemTags.PLANKS)
                 .define('S', Tags.Items.RODS_WOODEN)
-                .define('O', Tags.Items.OBSIDIAN)
+                .define('O', Tags.Items.OBSIDIANS)
                 .define('F', IafItemRegistry.AMPHITHERE_FEATHER.get())
                 .unlockedBy("has_item", has(IafItemRegistry.AMPHITHERE_FEATHER.get()))
                 .save(consumer);
@@ -74,9 +74,9 @@ public class IafRecipes extends RecipeProvider {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IafItemRegistry.BLINDFOLD.get())
                 .pattern("SLS")
-                .define('L', Tags.Items.LEATHER)
-                .define('S', Tags.Items.STRING)
-                .unlockedBy("has_item", has(Tags.Items.LEATHER))
+                .define('L', Tags.Items.LEATHERS)
+                .define('S', Tags.Items.STRINGS)
+                .unlockedBy("has_item", has(Tags.Items.LEATHERS))
                 .save(consumer);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IafItemRegistry.CHAIN.get())
@@ -286,7 +286,7 @@ public class IafRecipes extends RecipeProvider {
                 .pattern(" DS")
                 .pattern("W S")
                 .pattern(" DS")
-                .define('S', Tags.Items.STRING)
+                .define('S', Tags.Items.STRINGS)
                 .define('W', IafItemTags.BONES_WITHER)
                 .define('D', IafItemRegistry.DRAGON_BONE.get())
                 .unlockedBy("has_item", has(IafItemRegistry.DRAGON_BONE.get()))
@@ -340,7 +340,7 @@ public class IafRecipes extends RecipeProvider {
         compact(consumer, IafItemRegistry.DRAGONSCALES_BLACK.get(), IafBlockRegistry.DRAGON_SCALE_BLACK.get());
 
         for (EnumDragonArmor type : EnumDragonArmor.values()) {
-            armorSet(consumer, type.armorMaterial.getRepairIngredient(),
+            armorSet(consumer, EnumDragonArmor.getScaleItem(type),
                     type.helmet.get(),
                     type.chestplate.get(),
                     type.leggings.get(),

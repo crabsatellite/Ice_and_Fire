@@ -26,7 +26,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -39,10 +39,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Random;
 
 @OnlyIn(Dist.CLIENT)
-@EventBusSubscriber(modid = IceAndFire.MODID, value = Dist.CLIENT)
+// Removed @EventBusSubscriber - this class is manually registered as an instance via
+// NeoForge.EVENT_BUS.register(new ClientEvents()) in ClientProxy.init().
 public class ClientEvents {
 
-    private static final ResourceLocation SIREN_SHADER = ResourceLocation.fromNamespaceAndPath("iceandfire:shaders/post/siren.json");
+    private static final ResourceLocation SIREN_SHADER = ResourceLocation.parse("iceandfire:shaders/post/siren.json");
 
     private final Random rand = new Random();
 
@@ -54,28 +55,28 @@ public class ClientEvents {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void renderWorldLastEvent(@NotNull final RenderLevelStageEvent event)
+    public void renderWorldLastEvent(@NotNull final RenderLevelStageEvent event)
     {
         WorldEventContext.INSTANCE.renderWorldLastEvent(event);
     }
 
+    /**
+     * In 1.21.1, Camera.move() is protected and Camera.getMaxZoom() is private.
+     * Instead, we use the NeoForge CalculateDetachedCameraDistanceEvent to adjust the
+     * third-person camera distance when riding a dragon.
+     */
     @SubscribeEvent
-    public void onCameraSetup(ViewportEvent.ComputeCameraAngles event) {
+    public void onCameraDistance(CalculateDetachedCameraDistanceEvent event) {
         Player player = Minecraft.getInstance().player;
-        if (player.getVehicle() != null) {
-            if (player.getVehicle() instanceof EntityDragonBase) {
-                int currentView = IceAndFire.PROXY.getDragon3rdPersonView();
-                float scale = ((EntityDragonBase) player.getVehicle()).getRenderSize() / 3;
-                if (Minecraft.getInstance().options.getCameraType() == CameraType.THIRD_PERSON_BACK ||
-                        Minecraft.getInstance().options.getCameraType() == CameraType.THIRD_PERSON_FRONT) {
-                    if (currentView == 1) {
-                        /* TODO: Camera.move() is protected in 1.21 - use reflection or alternative */ event.getCamera().move(-event.getCamera().getMaxZoom( /* TODO: getMaxZoom() is private in 1.21 - use reflection */ scale * 1.2F), 0F, 0);
-                    } else if (currentView == 2) {
-                        /* TODO: Camera.move() is protected in 1.21 - use reflection or alternative */ event.getCamera().move(-event.getCamera().getMaxZoom( /* TODO: getMaxZoom() is private in 1.21 - use reflection */ scale * 3F), 0F, 0);
-                    } else if (currentView == 3) {
-                        /* TODO: Camera.move() is protected in 1.21 - use reflection or alternative */ event.getCamera().move(-event.getCamera().getMaxZoom( /* TODO: getMaxZoom() is private in 1.21 - use reflection */ scale * 5F), 0F, 0);
-                    }
-                }
+        if (player != null && player.getVehicle() instanceof EntityDragonBase dragon) {
+            int currentView = IceAndFire.PROXY.getDragon3rdPersonView();
+            float scale = dragon.getRenderSize() / 3;
+            if (currentView == 1) {
+                event.setDistance(scale * 1.2F);
+            } else if (currentView == 2) {
+                event.setDistance(scale * 3F);
+            } else if (currentView == 3) {
+                event.setDistance(scale * 5F);
             }
         }
     }
@@ -91,7 +92,7 @@ public class ClientEvents {
                 moveController.dismount(mc.options.keyShift.isDown());
                 byte controlState = moveController.getControlState();
                 if (controlState != previousState) {
-                    IceAndFire.PacketDistributor.sendToServer(new MessageDragonControl(entity.getId(), controlState, entity.getX(), entity.getY(), entity.getZ()));
+                    PacketDistributor.sendToServer(new MessageDragonControl(entity.getId(), controlState, entity.getX(), entity.getY(), entity.getZ()));
                 }
             }
         }
@@ -109,7 +110,7 @@ public class ClientEvents {
                     moveController.strike(IafKeybindRegistry.dragon_fireAttack.isDown());
                     byte controlState = moveController.getControlState();
                     if (controlState != previousState) {
-                        IceAndFire.PacketDistributor.sendToServer(new MessageDragonControl(entity.getId(), controlState, entity.getX(), entity.getY(), entity.getZ()));
+                        PacketDistributor.sendToServer(new MessageDragonControl(entity.getId(), controlState, entity.getX(), entity.getY(), entity.getZ()));
                     }
                 }
             }
@@ -160,9 +161,8 @@ public class ClientEvents {
 
     @SubscribeEvent
     public void onPostRenderLiving(RenderLivingEvent.Post event) {
-        if (shouldCancelRender(event.getEntity())) {
-            event.setCanceled(true);
-        }
+        // Note: RenderLivingEvent.Post is not cancellable in 1.21.1.
+        // Cancellation is handled in the Pre event above.
 
         LivingEntity entity = event.getEntity();
 

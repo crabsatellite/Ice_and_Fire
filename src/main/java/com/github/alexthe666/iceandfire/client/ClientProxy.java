@@ -22,7 +22,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -30,7 +29,9 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = IceAndFire.MODID, value = Dist.CLIENT)
+// Removed @EventBusSubscriber - ClientProxy has no static @SubscribeEvent methods of its own,
+// and NeoForge disallows registering a subclass when the supertype (CommonProxy) has @SubscribeEvent methods.
+// Event handlers are registered manually in init() via NeoForge.EVENT_BUS.register().
 public class ClientProxy extends CommonProxy {
 
     public static Set<UUID> currentDragonRiders = new HashSet<UUID>();

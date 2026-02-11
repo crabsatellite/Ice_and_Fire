@@ -2,6 +2,7 @@ package com.github.alexthe666.iceandfire.datagen.tags;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
+import com.github.alexthe666.iceandfire.item.DragonSteelTier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -126,6 +127,9 @@ public class IafBlockTags extends BlockTagsProvider {
 
         tag(Tags.Blocks.ORE_BEARING_GROUND_DEEPSLATE)
                 .add(IafBlockRegistry.DEEPSLATE_SILVER_ORE.get());
+
+        // Dragonsteel tier tag - empty because dragonsteel can mine all blocks correctly
+        tag(DragonSteelTier.DRAGONSTEEL_TIER_TAG);
 
         // These are also used / created by other mods
         tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "ores/silver"))).add(IafBlockRegistry.SILVER_ORE.get());

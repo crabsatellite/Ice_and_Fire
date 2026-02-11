@@ -632,10 +632,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
         return false;
     }
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
+    // canBreatheUnderwater is final in 1.21.1 - removed override
 
     public void breakBlock() {
         if (IafConfig.seaSerpentGriefing) {

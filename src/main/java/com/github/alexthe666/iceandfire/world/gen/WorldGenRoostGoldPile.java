@@ -7,8 +7,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-import java.util.stream.Collectors;
-
 public class WorldGenRoostGoldPile {
     private final Block block;
 
@@ -19,19 +17,24 @@ public class WorldGenRoostGoldPile {
     public boolean generate(LevelAccessor worldIn, RandomSource rand, BlockPos position) {
         int radius = rand.nextInt(3);
         int layers = radius;
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
         for (int i = 0; i < layers; i++) {
             int j = radius - i;
             int l = radius - i;
             float f = (float) (j + l) * 0.333F + 0.5F;
+            float fSq = f * f;
             BlockPos up = position.above(i);
-            for (BlockPos blockpos : BlockPos.betweenClosedStream(up.offset(-j, 0, -l), up.offset(j, 0, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-                if (blockpos.distSqr(position) <= (double) (f * f)) {
-                    blockpos = worldIn.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, blockpos);
-                    if (block instanceof BlockGoldPile) {
-                        if (worldIn.isEmptyBlock(blockpos)) {
-                            worldIn.setBlock(blockpos, block.defaultBlockState().setValue(BlockGoldPile.LAYERS, 1 + rand.nextInt(7)), 2);
-                            if (worldIn.getBlockState(blockpos.below()).getBlock() instanceof BlockGoldPile) {
-                                worldIn.setBlock(blockpos.below(), block.defaultBlockState().setValue(BlockGoldPile.LAYERS, 8), 2);
+            for (int dx = -j; dx <= j; dx++) {
+                for (int dz = -l; dz <= l; dz++) {
+                    mutable.set(up.getX() + dx, up.getY(), up.getZ() + dz);
+                    if (mutable.distSqr(position) <= (double) fSq) {
+                        BlockPos heightPos = worldIn.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, mutable);
+                        if (block instanceof BlockGoldPile) {
+                            if (worldIn.isEmptyBlock(heightPos)) {
+                                worldIn.setBlock(heightPos, block.defaultBlockState().setValue(BlockGoldPile.LAYERS, 1 + rand.nextInt(7)), 2);
+                                if (worldIn.getBlockState(heightPos.below()).getBlock() instanceof BlockGoldPile) {
+                                    worldIn.setBlock(heightPos.below(), block.defaultBlockState().setValue(BlockGoldPile.LAYERS, 8), 2);
+                                }
                             }
                         }
                     }

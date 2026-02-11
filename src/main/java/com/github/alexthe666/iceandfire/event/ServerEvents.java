@@ -23,10 +23,12 @@ import com.github.alexthe666.iceandfire.pathfinding.raycoms.pathjobs.AbstractPat
 import com.github.alexthe666.iceandfire.world.gen.WorldGenFireDragonCave;
 import com.github.alexthe666.iceandfire.world.gen.WorldGenIceDragonCave;
 import com.github.alexthe666.iceandfire.world.gen.WorldGenLightningDragonCave;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.resources.ResourceLocation;
@@ -65,7 +67,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
@@ -80,10 +81,13 @@ import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.*;
+import java.util.Collections;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-@EventBusSubscriber(modid = IceAndFire.MODID)
+// Removed @EventBusSubscriber - this class is manually registered as an instance via
+// NeoForge.EVENT_BUS.register(new ServerEvents()) in CommonProxy.setup().
+// It has a mix of instance and static @SubscribeEvent methods, so class-level auto-registration would conflict.
 public class ServerEvents {
 
     public static final UUID ALEX_UUID = UUID.fromString("71363abe-fd03-49c9-940d-aae8b8209b7c");
@@ -91,9 +95,38 @@ public class ServerEvents {
     private static final Predicate<LivingEntity> VILLAGER_FEAR = entity -> entity instanceof IVillagerFear;
     private final Random rand = new Random();
 
+    // --- Cached entity search results with cooldowns (Issue 1: avoid per-event getEntitiesOfClass) ---
+    private static long lastCockatriceSearchTick = 0;
+    private static List<EntityCockatrice> cachedCockatrices = Collections.emptyList();
+    private static long lastCockatriceSearchEntityId = -1;
+
+    private static long lastAmphithereSearchTick = 0;
+    private static List<EntityAmphithere> cachedAmphitheres = Collections.emptyList();
+    private static long lastAmphithereSearchEntityId = -1;
+
+    private static long lastCyclopsSearchTick = 0;
+    private static List<Entity> cachedCyclopsSearchEntities = Collections.emptyList();
+    private static long lastCyclopsSearchEntityId = -1;
+
+    private static long lastDragonGoldSearchTick = 0;
+    private static List<Entity> cachedDragonGoldEntities = Collections.emptyList();
+    private static long lastDragonGoldSearchEntityId = -1;
+
+    private static final long ENTITY_SEARCH_COOLDOWN_TICKS = 10;
+
+    // --- Cached enchantment holder (Issue 3: avoid per-attack registry lookups) ---
+    private static Holder<net.minecraft.world.item.enchantment.Enchantment> cachedSilkTouchHolder = null;
+
     private static void signalChickenAlarm(LivingEntity chicken, LivingEntity attacker) {
         final float d0 = IafConfig.cockatriceChickenSearchLength;
-        final List<EntityCockatrice> list = chicken.level().getEntitiesOfClass(EntityCockatrice.class, (new AABB(chicken.getX(), chicken.getY(), chicken.getZ(), chicken.getX() + 1.0D, chicken.getY() + 1.0D, chicken.getZ() + 1.0D)).inflate(d0, 10.0D, d0));
+        long currentTick = chicken.level().getGameTime();
+        long chickenId = chicken.getId();
+        if (currentTick - lastCockatriceSearchTick > ENTITY_SEARCH_COOLDOWN_TICKS || lastCockatriceSearchEntityId != chickenId) {
+            cachedCockatrices = chicken.level().getEntitiesOfClass(EntityCockatrice.class, (new AABB(chicken.getX(), chicken.getY(), chicken.getZ(), chicken.getX() + 1.0D, chicken.getY() + 1.0D, chicken.getZ() + 1.0D)).inflate(d0, 10.0D, d0));
+            lastCockatriceSearchTick = currentTick;
+            lastCockatriceSearchEntityId = chickenId;
+        }
+        final List<EntityCockatrice> list = cachedCockatrices;
         if (list.isEmpty()) return;
 
         for (final EntityCockatrice cockatrice : list) {
@@ -113,7 +146,14 @@ public class ServerEvents {
 
     private static void signalAmphithereAlarm(LivingEntity villager, LivingEntity attacker) {
         final float d0 = IafConfig.amphithereVillagerSearchLength;
-        final List<EntityAmphithere> list = villager.level().getEntitiesOfClass(EntityAmphithere.class, (new AABB(villager.getX() - 1.0D, villager.getY() - 1.0D, villager.getZ() - 1.0D, villager.getX() + 1.0D, villager.getY() + 1.0D, villager.getZ() + 1.0D)).inflate(d0, d0, d0));
+        long currentTick = villager.level().getGameTime();
+        long villagerId = villager.getId();
+        if (currentTick - lastAmphithereSearchTick > ENTITY_SEARCH_COOLDOWN_TICKS || lastAmphithereSearchEntityId != villagerId) {
+            cachedAmphitheres = villager.level().getEntitiesOfClass(EntityAmphithere.class, (new AABB(villager.getX() - 1.0D, villager.getY() - 1.0D, villager.getZ() - 1.0D, villager.getX() + 1.0D, villager.getY() + 1.0D, villager.getZ() + 1.0D)).inflate(d0, d0, d0));
+            lastAmphithereSearchTick = currentTick;
+            lastAmphithereSearchEntityId = villagerId;
+        }
+        final List<EntityAmphithere> list = cachedAmphitheres;
         if (list.isEmpty()) return;
 
         for (final Entity entity : list) {
@@ -132,7 +172,7 @@ public class ServerEvents {
     }
 
     private static boolean isInEntityTag(ResourceLocation loc, EntityType<?> type) {
-        return type.is(Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.tags()).createTagKey(loc));
+        return type.is(TagKey.create(Registries.ENTITY_TYPE, loc));
     }
 
     public static boolean isLivestock(Entity entity) {
@@ -199,12 +239,12 @@ public class ServerEvents {
     private static final String[] VILLAGE_TYPES = new String[]{"plains", "desert", "snowy", "savanna", "taiga"};
 
     @SubscribeEvent
-    public static void addNewVillageBuilding(final ServerAboutToStartEvent event) {
+    public void addNewVillageBuilding(final ServerAboutToStartEvent event) {
         if (IafConfig.villagerHouseWeight > 0) {
             Registry<StructureTemplatePool> templatePoolRegistry = event.getServer().registryAccess().registry(Registries.TEMPLATE_POOL).orElseThrow();
             Registry<StructureProcessorList> processorListRegistry = event.getServer().registryAccess().registry(Registries.PROCESSOR_LIST).orElseThrow();
             for (String type : VILLAGE_TYPES) {
-                IafVillagerRegistry.addBuildingToPool(templatePoolRegistry, processorListRegistry, ResourceLocation.fromNamespaceAndPath("village/" + type + "/houses"), "iceandfire:village/" + type + "_scriber_1", IafConfig.villagerHouseWeight);
+                IafVillagerRegistry.addBuildingToPool(templatePoolRegistry, processorListRegistry, ResourceLocation.parse("village/" + type + "/houses"), "iceandfire:village/" + type + "_scriber_1", IafConfig.villagerHouseWeight);
             }
         }
 
@@ -228,7 +268,7 @@ public class ServerEvents {
                 ((EntityHydra) parent).triggerHeadFlags(extraData);
             }
             if (event.getTarget().level().isClientSide && parent != null) {
-                IceAndFire.PacketDistributor.sendToServer(new MessagePlayerHitMultipart(parent.getId(), extraData));
+                PacketDistributor.sendToServer(new MessagePlayerHitMultipart(parent.getId(), extraData));
             }
         }
     }
@@ -246,7 +286,7 @@ public class ServerEvents {
 
 
     @SubscribeEvent
-    public void onEntityDamage(LivingHurtEvent event) {
+    public void onEntityDamage(LivingIncomingDamageEvent event) {
         if (event.getSource().is(DamageTypeTags.IS_PROJECTILE)) {
             float multi = 1;
             if (event.getEntity().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemTrollArmor) {
@@ -339,7 +379,7 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onLivingSetTarget(LivingChangeTargetEvent event) {
-        final LivingEntity target = event.getOriginalTarget();
+        final LivingEntity target = event.getOriginalAboutToBeSetTarget();
         if (target != null) {
             final LivingEntity attacker = event.getEntity();
             if (isChicken(target)) {
@@ -354,7 +394,14 @@ public class ServerEvents {
     public void onPlayerAttack(final AttackEntityEvent event) {
         if (event.getTarget() != null && isSheep(event.getTarget())) {
             float dist = IafConfig.cyclopesSheepSearchLength;
-            final List<Entity> list = event.getTarget().level().getEntities(event.getEntity(), event.getEntity().getBoundingBox().expandTowards(dist, dist, dist));
+            long currentTick = event.getTarget().level().getGameTime();
+            long targetId = event.getTarget().getId();
+            if (currentTick - lastCyclopsSearchTick > ENTITY_SEARCH_COOLDOWN_TICKS || lastCyclopsSearchEntityId != targetId) {
+                cachedCyclopsSearchEntities = event.getTarget().level().getEntities(event.getEntity(), event.getEntity().getBoundingBox().expandTowards(dist, dist, dist));
+                lastCyclopsSearchTick = currentTick;
+                lastCyclopsSearchEntityId = targetId;
+            }
+            final List<Entity> list = cachedCyclopsSearchEntities;
             if (!list.isEmpty()) {
                 for (final Entity entity : list) {
                     if (entity instanceof EntityCyclops cyclops) {
@@ -373,7 +420,7 @@ public class ServerEvents {
                 ItemStack stack = event.getEntity().getMainHandItem();
                 event.getTarget().playSound(SoundEvents.STONE_BREAK, 2, 0.5F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 0.5F);
 
-                if (stack.getItem().isCorrectToolForDrops(Blocks.STONE.defaultBlockState()) || stack.getItem().getDescriptionId().contains("pickaxe")) {
+                if (stack.isCorrectToolForDrops(Blocks.STONE.defaultBlockState()) || stack.getItem().getDescriptionId().contains("pickaxe")) {
                     event.setCanceled(true);
                     statue.setCrackAmount(statue.getCrackAmount() + 1);
 
@@ -383,7 +430,10 @@ public class ServerEvents {
                         event.getTarget().playSound(SoundEvents.STONE_BREAK, 2, (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 0.5F);
                         event.getTarget().remove(Entity.RemovalReason.KILLED);
 
-                        if (stack.getEnchantmentLevel(Enchantments.SILK_TOUCH) > 0) {
+                        if (cachedSilkTouchHolder == null) {
+                            cachedSilkTouchHolder = event.getEntity().level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
+                        }
+                        if (stack.getEnchantmentLevel(cachedSilkTouchHolder) > 0) {
                             ItemStack statuette = new ItemStack(IafItemRegistry.STONE_STATUE.get());
                             CompoundTag tag = new CompoundTag();
                             tag.putBoolean("IAFStoneStatuePlayerEntity", statue.getTrappedEntityTypeString().equalsIgnoreCase("minecraft:player"));
@@ -510,7 +560,7 @@ public class ServerEvents {
     }
 
     @SubscribeEvent // TODO :: Can this be moved into the item itself?
-    public static void onPlayerLeftClick(PlayerInteractEvent.LeftClickEmpty event) {
+    public void onPlayerLeftClick(PlayerInteractEvent.LeftClickEmpty event) {
         onLeftClick(event.getEntity(), event.getItemStack());
         if (event.getLevel().isClientSide) {
             IceAndFire.sendMSGToServer(new MessageSwingArm());
@@ -527,7 +577,14 @@ public class ServerEvents {
     public void onPlayerRightClick(PlayerInteractEvent.RightClickBlock event) {
         if (event.getEntity() != null && (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof AbstractChestBlock) && !event.getEntity().isCreative()) {
             float dist = IafConfig.dragonGoldSearchLength;
-            final List<Entity> list = event.getLevel().getEntities(event.getEntity(), event.getEntity().getBoundingBox().inflate(dist, dist, dist));
+            long currentTick = event.getLevel().getGameTime();
+            long playerId = event.getEntity().getId();
+            if (currentTick - lastDragonGoldSearchTick > ENTITY_SEARCH_COOLDOWN_TICKS || lastDragonGoldSearchEntityId != playerId) {
+                cachedDragonGoldEntities = event.getLevel().getEntities(event.getEntity(), event.getEntity().getBoundingBox().inflate(dist, dist, dist));
+                lastDragonGoldSearchTick = currentTick;
+                lastDragonGoldSearchEntityId = playerId;
+            }
+            final List<Entity> list = cachedDragonGoldEntities;
             if (!list.isEmpty()) {
                 for (final Entity entity : list) {
                     if (entity instanceof EntityDragonBase dragon) {
@@ -549,7 +606,14 @@ public class ServerEvents {
     public void onBreakBlock(BlockEvent.BreakEvent event) {
         if (event.getPlayer() != null && (event.getState().getBlock() instanceof AbstractChestBlock || event.getState().getBlock() == IafBlockRegistry.GOLD_PILE.get() || event.getState().getBlock() == IafBlockRegistry.SILVER_PILE.get() || event.getState().getBlock() == IafBlockRegistry.COPPER_PILE.get())) {
             final float dist = IafConfig.dragonGoldSearchLength;
-            List<Entity> list = event.getLevel().getEntities(event.getPlayer(), event.getPlayer().getBoundingBox().inflate(dist, dist, dist));
+            long currentTick = event.getPlayer().level().getGameTime();
+            long playerId = event.getPlayer().getId();
+            if (currentTick - lastDragonGoldSearchTick > ENTITY_SEARCH_COOLDOWN_TICKS || lastDragonGoldSearchEntityId != playerId) {
+                cachedDragonGoldEntities = event.getLevel().getEntities(event.getPlayer(), event.getPlayer().getBoundingBox().inflate(dist, dist, dist));
+                lastDragonGoldSearchTick = currentTick;
+                lastDragonGoldSearchEntityId = playerId;
+            }
+            List<Entity> list = cachedDragonGoldEntities;
             if (list.isEmpty()) return;
 
             for (Entity entity : list) {

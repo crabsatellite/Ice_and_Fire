@@ -13,8 +13,6 @@ import net.minecraft.world.level.pathfinder.*;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.stream.Collectors;
-
 public class PathNavigateDeathWormLand extends PathNavigation {
     private boolean shouldAvoidSun;
     private final EntityDeathWorm worm;
@@ -218,12 +216,12 @@ public class PathNavigateDeathWormLand extends PathNavigation {
                     double d1 = (double) l + 0.5D - vec31.z;
 
                     if (d0 * p_179683_8_ + d1 * p_179683_10_ >= 0.0D) {
-                        PathType pathnodetype = this.nodeEvaluator.getBlockPathType(this.level, k, y - 1, l, this.mob);
+                        PathType pathnodetype = this.nodeEvaluator.getPathType(this.mob, new BlockPos(k, y - 1, l));
                         if (pathnodetype == PathType.LAVA) {
                             return false;
                         }
 
-                        pathnodetype = this.nodeEvaluator.getBlockPathType(this.level, k, y, l, this.mob);
+                        pathnodetype = this.nodeEvaluator.getPathType(this.mob, new BlockPos(k, y, l));
                         float f = this.mob.getPathfindingMalus(pathnodetype);
 
                         if (f < 0.0F || f >= 8.0F) {
@@ -245,15 +243,21 @@ public class PathNavigateDeathWormLand extends PathNavigation {
      * Returns true if an entity does not collide with any solid blocks at the position.
      */
     private boolean isPositionClear(int x, int y, int z, int sizeX, int sizeY, int sizeZ, Vec3 p_179692_7_, double p_179692_8_, double p_179692_10_) {
-        for (BlockPos blockpos : BlockPos.betweenClosedStream(new BlockPos(x, y, z), new BlockPos(x + sizeX - 1, y + sizeY - 1, z + sizeZ - 1)).collect(Collectors.toList())) {
-            double d0 = (double) blockpos.getX() + 0.5D - p_179692_7_.x;
-            double d1 = (double) blockpos.getZ() + 0.5D - p_179692_7_.z;
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (int bx = x; bx <= x + sizeX - 1; bx++) {
+            for (int by = y; by <= y + sizeY - 1; by++) {
+                for (int bz = z; bz <= z + sizeZ - 1; bz++) {
+                    mutable.set(bx, by, bz);
+                    double d0 = (double) bx + 0.5D - p_179692_7_.x;
+                    double d1 = (double) bz + 0.5D - p_179692_7_.z;
 
-            if (d0 * p_179692_8_ + d1 * p_179692_10_ >= 0.0D) {
-                Block block = this.level.getBlockState(blockpos).getBlock();
+                    if (d0 * p_179692_8_ + d1 * p_179692_10_ >= 0.0D) {
+                        BlockState state = this.level.getBlockState(mutable);
 
-                if (this.level.getBlockState(blockpos).blocksMotion() || this.level.getBlockState(blockpos).is(BlockTags.SAND)) {
-                    return false;
+                        if (state.blocksMotion() || state.is(BlockTags.SAND)) {
+                            return false;
+                        }
+                    }
                 }
             }
         }

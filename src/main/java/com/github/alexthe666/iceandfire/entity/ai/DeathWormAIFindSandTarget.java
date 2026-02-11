@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
@@ -14,6 +15,16 @@ import java.util.List;
 public class DeathWormAIFindSandTarget extends Goal {
     private final EntityDeathWorm mob;
     private int range;
+
+    // Performance: tick-based cooldown to avoid running the expensive block search every tick
+    private int searchCooldown = 0;
+    private static final int SEARCH_COOLDOWN_TICKS = 30;
+
+    // Performance: cache the last found target to reuse if still valid
+    private BlockPos cachedTarget = null;
+
+    // Performance: cap the number of candidates collected to avoid scanning the entire volume
+    private static final int MAX_CANDIDATES = 64;
 
     public DeathWormAIFindSandTarget(EntityDeathWorm mob, int range) {
         this.mob = mob;
@@ -56,33 +67,72 @@ public class DeathWormAIFindSandTarget extends Goal {
 
     public BlockPos findSandTarget() {
         if (this.mob.getTarget() == null || !this.mob.getTarget().isAlive()) {
+            // Performance: use tick-based cooldown to avoid scanning every tick
+            if (searchCooldown > 0) {
+                searchCooldown--;
+                // Return cached target if it's still valid (block is still sand)
+                if (cachedTarget != null && this.mob.level().getBlockState(cachedTarget).is(BlockTags.SAND)) {
+                    return cachedTarget;
+                }
+                return null;
+            }
+            searchCooldown = SEARCH_COOLDOWN_TICKS;
+
             List<BlockPos> sand = new ArrayList<>();
+            // Performance: reuse a MutableBlockPos instead of allocating a new BlockPos per iteration
+            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
+            // Performance: cache the level reference outside the loop to avoid repeated method calls
+            Level level = this.mob.level();
             if (this.mob.isTame() && this.mob.getWormHome() != null) {
                 range = 25;
-                for (int x = this.mob.getWormHome().getX() - range; x < this.mob.getWormHome().getX() + range; x++) {
-                    for (int y = this.mob.getWormHome().getY() - range; y < this.mob.getWormHome().getY() + range; y++) {
-                        for (int z = this.mob.getWormHome().getZ() - range; z < this.mob.getWormHome().getZ() + range; z++) {
-                            if (this.mob.level().getBlockState(new BlockPos(x, y, z)).is(BlockTags.SAND) && isDirectPathBetweenPoints(this.mob, this.mob.position(), new Vec3(x, y, z))) {
-                                sand.add(new BlockPos(x, y, z));
+                int homeX = this.mob.getWormHome().getX();
+                int homeY = this.mob.getWormHome().getY();
+                int homeZ = this.mob.getWormHome().getZ();
+                Vec3 mobPos = this.mob.position();
+                for (int x = homeX - range; x < homeX + range; x++) {
+                    for (int y = homeY - range; y < homeY + range; y++) {
+                        for (int z = homeZ - range; z < homeZ + range; z++) {
+                            mutablePos.set(x, y, z);
+                            if (level.getBlockState(mutablePos).is(BlockTags.SAND) && isDirectPathBetweenPoints(this.mob, mobPos, new Vec3(x, y, z))) {
+                                sand.add(mutablePos.immutable());
+                                // Performance: early exit once we have enough candidates
+                                if (sand.size() >= MAX_CANDIDATES) {
+                                    break;
+                                }
                             }
                         }
+                        if (sand.size() >= MAX_CANDIDATES) break;
                     }
+                    if (sand.size() >= MAX_CANDIDATES) break;
                 }
             } else {
-                for (int x = (int) this.mob.getX() - range; x < (int) this.mob.getX() + range; x++) {
-                    for (int y = (int) this.mob.getY() - range; y < (int) this.mob.getY() + range; y++) {
-                        for (int z = (int) this.mob.getZ() - range; z < (int) this.mob.getZ() + range; z++) {
-                            if (this.mob.level().getBlockState(new BlockPos(x, y, z)).is(BlockTags.SAND) && isDirectPathBetweenPoints(this.mob, this.mob.position(), new Vec3(x, y, z))) {
-                                sand.add(new BlockPos(x, y, z));
+                int mobX = (int) this.mob.getX();
+                int mobY = (int) this.mob.getY();
+                int mobZ = (int) this.mob.getZ();
+                Vec3 mobPos = this.mob.position();
+                for (int x = mobX - range; x < mobX + range; x++) {
+                    for (int y = mobY - range; y < mobY + range; y++) {
+                        for (int z = mobZ - range; z < mobZ + range; z++) {
+                            mutablePos.set(x, y, z);
+                            if (level.getBlockState(mutablePos).is(BlockTags.SAND) && isDirectPathBetweenPoints(this.mob, mobPos, new Vec3(x, y, z))) {
+                                sand.add(mutablePos.immutable());
+                                // Performance: early exit once we have enough candidates
+                                if (sand.size() >= MAX_CANDIDATES) {
+                                    break;
+                                }
                             }
 
                         }
+                        if (sand.size() >= MAX_CANDIDATES) break;
                     }
+                    if (sand.size() >= MAX_CANDIDATES) break;
                 }
             }
 
             if (!sand.isEmpty()) {
-                return sand.get(this.mob.getRandom().nextInt(sand.size()));
+                BlockPos result = sand.get(this.mob.getRandom().nextInt(sand.size()));
+                cachedTarget = result;
+                return result;
             }
         } else {
             BlockPos blockpos1 = this.mob.getTarget().blockPosition();

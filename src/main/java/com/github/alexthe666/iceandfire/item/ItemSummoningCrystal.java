@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
@@ -31,9 +32,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import javax.annotation.Nullable;
 
 public class ItemSummoningCrystal extends Item {
+    /**
+     * In NeoForge 1.21.1, chunk forcing uses a TicketController instance.
+     * This must be registered via RegisterTicketControllersEvent on the mod bus.
+     */
+    public static final TicketController TICKET_CONTROLLER = new TicketController(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "summoning_crystal"));
     public static Map<UUID, ItemSummoningCrystal> DELAYED_SUMMONS = new HashMap<>();
 
     private UUID dragonUuid;
@@ -77,7 +82,7 @@ public class ItemSummoningCrystal extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
 
         boolean flag = false;
         String desc = "entity.iceandfire.fire_dragon";
@@ -171,7 +176,7 @@ public class ItemSummoningCrystal extends Item {
         IceAndFire.LOGGER.info("Dragon entity not loaded, loading chunk {}", pos);
 
         // try to load the chunk, and mark the entity to be summoned as soon as it gets added to the world
-        if (TicketController.forceChunk(serverWorld, IceAndFire.MODID, this.summoningPlayer, pos.x, pos.z, true, false)) {
+        if (TICKET_CONTROLLER.forceChunk(serverWorld, this.summoningPlayer, pos.x, pos.z, true, false)) {
             this.summoningTime = serverWorld.getGameTime();
             DELAYED_SUMMONS.put(this.dragonUuid, this);
         } else {
@@ -220,7 +225,7 @@ public class ItemSummoningCrystal extends Item {
             }
         }
 
-        TicketController.forceChunk(this.serverWorld, IceAndFire.MODID, this.summoningPlayer, pos.x, pos.z, false, false);
+        TICKET_CONTROLLER.forceChunk(this.serverWorld, this.summoningPlayer, pos.x, pos.z, false, false);
 
         this.dragonUuid = null;
         this.summoningPlayer = null;

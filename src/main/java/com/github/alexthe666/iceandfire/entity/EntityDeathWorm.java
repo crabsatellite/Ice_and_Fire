@@ -108,7 +108,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
         if (worldIn.isClientSide) {
             tail_buffer = new ChainBuffer();
         }
-        this.setMaxUpStep(1F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.0);
         this.switchNavigator(false);
     }
 
@@ -183,7 +183,6 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
         int j = Mth.floor(this.getBoundingBox().minY);
         int k = Mth.floor(this.getZ());
         BlockPos blockpos = new BlockPos(i, j, k);
-        this.level().getBlockState(blockpos.below()).is(BlockTags.SAND);
         return this.level().getBlockState(blockpos.below()).is(BlockTags.SAND)
                 && this.level().getMaxLocalRawBrightness(blockpos) > 8;
     }
@@ -494,8 +493,9 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
 
         for (Direction direction1 : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP}) {
             blockpos$mutable.setWithOffset(vec3i, direction1);
-            if (!this.level().getBlockState(blockpos$mutable).isCollisionShapeFullBlock(this.level(), blockpos$mutable)
-                    || level().getBlockState(blockpos$mutable).is(BlockTags.SAND)) {
+            BlockState mutableState = this.level().getBlockState(blockpos$mutable);
+            if (!mutableState.isCollisionShapeFullBlock(this.level(), blockpos$mutable)
+                    || mutableState.is(BlockTags.SAND)) {
                 double d1 = vector3d.get(direction1.getAxis());
                 double d2 = direction1.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0D - d1 : d1;
                 if (d2 < d0) {
@@ -562,13 +562,15 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
         if (this.getWormJumping() == 0 && jumpProgress > 0F) {
             jumpProgress--;
         }
-        if (this.isInSand() && this.horizontalCollision) {
+        boolean cachedInSandStrict = isInSandStrict();
+        boolean cachedInSand = this.getControllingPassenger() == null && cachedInSandStrict;
+        if (cachedInSand && this.horizontalCollision) {
             this.setDeltaMovement(this.getDeltaMovement().add(0, 0.05, 0));
         }
         if (this.getWormJumping() > 0) {
             float f2 = (float) -((float) this.getDeltaMovement().y * (double) (180F / (float) Math.PI));
             this.setXRot(f2);
-            if (this.isInSand() || this.onGround()) {
+            if (cachedInSand || this.onGround()) {
                 this.setWormJumping(this.getWormJumping() - 1);
             }
         }
@@ -592,7 +594,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
         if (this.tickCount == 1) {
             initSegments(this.getScale());
         }
-        if (isInSandStrict()) {
+        if (cachedInSandStrict) {
             this.setDeltaMovement(this.getDeltaMovement().add(0, 0.08D, 0));
         }
         if (growthCounter > 1000 && this.getWormAge() < 5) {
@@ -699,12 +701,14 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
                 target.hurt(this.level().damageSources().mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
             }
         }
-        if (this.isInSand()) {
-            BlockPos pos = new BlockPos(this.getBlockX(), this.getSurface(this.getBlockX(), this.getBlockY(), this.getBlockZ()), this.getBlockZ()).below();
+        boolean cachedIsInSand = this.isInSand();
+        if (cachedIsInSand) {
+            int surfaceY = this.getSurface(this.getBlockX(), this.getBlockY(), this.getBlockZ());
+            BlockPos pos = new BlockPos(this.getBlockX(), surfaceY, this.getBlockZ()).below();
             BlockState state = level().getBlockState(pos);
             if (state.isSolidRender(level(), pos)) {
                 if (level().isClientSide) {
-                    this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), this.getX() + (double) (this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double) this.getBbWidth(), this.getSurface((int) Math.floor(this.getX()), (int) Math.floor(this.getY()), (int) Math.floor(this.getZ())) + 0.5F, this.getZ() + (double) (this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double) this.getBbWidth(), this.random.nextGaussian() * 0.02D, this.random.nextGaussian() * 0.02D, this.random.nextGaussian() * 0.02D);
+                    this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), this.getX() + (double) (this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double) this.getBbWidth(), surfaceY + 0.5F, this.getZ() + (double) (this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double) this.getBbWidth(), this.random.nextGaussian() * 0.02D, this.random.nextGaussian() * 0.02D, this.random.nextGaussian() * 0.02D);
                 }
             }
             if (this.tickCount % 10 == 0) {
@@ -714,7 +718,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
         if (this.up() && this.onGround()) {
             this.jumpFromGround();
         }
-        boolean inSand = isInSand() || this.getControllingPassenger() == null;
+        boolean inSand = cachedIsInSand || this.getControllingPassenger() == null;
         if (inSand && !this.isSandNavigator) {
             switchNavigator(true);
         }
@@ -766,12 +770,9 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
     }
 
     public boolean isSandBelow() {
-        int i = Mth.floor(this.getX());
-        int j = Mth.floor(this.getY() + 1);
-        int k = Mth.floor(this.getZ());
-        BlockPos blockpos = new BlockPos(i, j, k);
-        BlockState BlockState = this.level().getBlockState(blockpos);
-        return BlockState.is(BlockTags.SAND);
+        BlockPos blockpos = this.blockPosition().above();
+        BlockState blockState = this.level().getBlockState(blockpos);
+        return blockState.is(BlockTags.SAND);
     }
 
     public boolean isInSand() {

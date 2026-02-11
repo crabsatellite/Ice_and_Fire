@@ -92,10 +92,7 @@ public class EntityIceDragon extends EntityDragonBase {
         }
     }
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
+    // canBreatheUnderwater is final in 1.21.1 - removed override
 
     @Override
     public Item getVariantScale(int variant) {
@@ -484,14 +481,14 @@ public class EntityIceDragon extends EntityDragonBase {
 
     @Override
     public void stimulateFire(double burnX, double burnY, double burnZ, int syncType) {
-        if (NeoForge.EVENT_BUS.post(new DragonFireEvent(this, burnX, burnY, burnZ))) return;
+        if (NeoForge.EVENT_BUS.post(new DragonFireEvent(this, burnX, burnY, burnZ)).isCanceled()) return;
         if (syncType == 1 && !level().isClientSide) {
             //sync with client
             IceAndFire.sendMSGToAll(new MessageDragonSyncFire(this.getId(), burnX, burnY, burnZ, 0));
         }
         if (syncType == 2 && level().isClientSide) {
             //sync with server
-            IceAndFire.PacketDistributor.sendToServer(new MessageDragonSyncFire(this.getId(), burnX, burnY, burnZ, 0));
+            PacketDistributor.sendToServer(new MessageDragonSyncFire(this.getId(), burnX, burnY, burnZ, 0));
         }
         if (syncType == 3 && !level().isClientSide) {
             //sync with client, fire bomb
@@ -499,7 +496,7 @@ public class EntityIceDragon extends EntityDragonBase {
         }
         if (syncType == 4 && level().isClientSide) {
             //sync with server, fire bomb
-            IceAndFire.PacketDistributor.sendToServer(new MessageDragonSyncFire(this.getId(), burnX, burnY, burnZ, 5));
+            PacketDistributor.sendToServer(new MessageDragonSyncFire(this.getId(), burnX, burnY, burnZ, 5));
         }
         if (/* Only trigger for bomb */ syncType > 2 && syncType < 6) {
             if (this.getAnimation() != ANIMATION_FIRECHARGE) {

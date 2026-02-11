@@ -27,8 +27,13 @@ public class EntityAmphithereArrow extends AbstractArrow {
 
 
     public EntityAmphithereArrow(EntityType type, LivingEntity shooter, Level worldIn) {
-        super(type, shooter, worldIn);
+        super(type, shooter, worldIn, ItemStack.EMPTY, null);
         this.setBaseDamage(2.5F);
+    }
+
+    @Override
+    protected @NotNull ItemStack getDefaultPickupItem() {
+        return new ItemStack(IafItemRegistry.AMPHITHERE_ARROW.get());
     }
 
 

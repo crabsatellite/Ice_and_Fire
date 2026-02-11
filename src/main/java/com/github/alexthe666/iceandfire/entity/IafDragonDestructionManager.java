@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
 
-import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.api.event.DragonFireDamageWorldEvent;
 import com.github.alexthe666.iceandfire.block.*;
 import com.github.alexthe666.iceandfire.entity.props.CapabilityHandler;
@@ -26,7 +25,7 @@ import net.neoforged.neoforge.event.EventHooks;
 
 public class IafDragonDestructionManager {
     public static void destroyAreaBreath(final Level level, final BlockPos center, final EntityDragonBase dragon) {
-        if (NeoForge.EVENT_BUS.post(new DragonFireDamageWorldEvent(dragon, center.getX(), center.getY(), center.getZ()))) {
+        if (NeoForge.EVENT_BUS.post(new DragonFireDamageWorldEvent(dragon, center.getX(), center.getY(), center.getZ())).isCanceled()) {
             return;
         }
 
@@ -35,13 +34,13 @@ public class IafDragonDestructionManager {
 
         if (dragon.dragonType == DragonType.FIRE) {
             statusDuration = 5 + dragon.getDragonStage() * 5;
-            damageScale = (float) IafConfig.dragonAttackDamageFire;
+            damageScale = (float) dragon.cachedDragonAttackDamageFire;
         } else if (dragon.dragonType == DragonType.ICE) {
             statusDuration = 50 * dragon.getDragonStage();
-            damageScale = (float) IafConfig.dragonAttackDamageIce;
+            damageScale = (float) dragon.cachedDragonAttackDamageIce;
         } else if (dragon.dragonType == DragonType.LIGHTNING) {
             statusDuration = 3;
-            damageScale = (float) IafConfig.dragonAttackDamageLightning;
+            damageScale = (float) dragon.cachedDragonAttackDamageLightning;
         } else {
             return;
         }
@@ -50,16 +49,16 @@ public class IafDragonDestructionManager {
         boolean canBreakBlocks = EventHooks.canEntityGrief(level, dragon);
 
         if (dragon.getDragonStage() <= 3) {
-            BlockPos.betweenClosedStream(center.offset(-1, -1, -1), center.offset(1, 1, 1)).forEach(position -> {
+            for (BlockPos position : BlockPos.betweenClosed(center.offset(-1, -1, -1), center.offset(1, 1, 1))) {
                 if (level.getBlockEntity(position) instanceof TileEntityDragonforgeInput forge) {
                     forge.onHitWithFlame();
-                    return;
+                    continue;
                 }
 
                 if (canBreakBlocks && DragonUtils.canGrief(dragon) && dragon.getRandom().nextBoolean()) {
                     attackBlock(level, dragon, position);
                 }
-            });
+            }
         } else {
             final int radius = dragon.getDragonStage() == 4 ? 2 : 3;
             final int x = radius + level.random.nextInt(1);
@@ -70,10 +69,10 @@ public class IafDragonDestructionManager {
 
             damageRadius = 2.5F + f * 1.2F;
 
-            BlockPos.betweenClosedStream(center.offset(-x, -y, -z), center.offset(x, y, z)).forEach(position -> {
+            for (BlockPos position : BlockPos.betweenClosed(center.offset(-x, -y, -z), center.offset(x, y, z))) {
                 if (level.getBlockEntity(position) instanceof TileEntityDragonforgeInput forge) {
                     forge.onHitWithFlame();
-                    return;
+                    continue;
                 }
 
                 if (canBreakBlocks && center.distSqr(position) <= ff) {
@@ -81,7 +80,7 @@ public class IafDragonDestructionManager {
                         attackBlock(level, dragon, position);
                     }
                 }
-            });
+            }
         }
 
         DamageSource damageSource = getDamageSource(dragon);
@@ -110,7 +109,7 @@ public class IafDragonDestructionManager {
             return;
         }
 
-        if (NeoForge.EVENT_BUS.post(new DragonFireDamageWorldEvent(dragon, center.getX(), center.getY(), center.getZ()))) {
+        if (NeoForge.EVENT_BUS.post(new DragonFireDamageWorldEvent(dragon, center.getX(), center.getY(), center.getZ())).isCanceled()) {
             return;
         }
 
@@ -122,11 +121,11 @@ public class IafDragonDestructionManager {
 
         if (canBreakBlocks) {
             if (dragon.getDragonStage() <= 3) {
-                BlockPos.betweenClosedStream(center.offset(-x, -y, -z), center.offset(x, y, z)).forEach(position -> {
+                for (BlockPos position : BlockPos.betweenClosed(center.offset(-x, -y, -z), center.offset(x, y, z))) {
                     BlockState state = level.getBlockState(position);
 
                     if (state.getBlock() instanceof IDragonProof) {
-                        return;
+                        continue;
                     }
 
                     if (dragon.getRandom().nextFloat() * 3 > center.distSqr(position) && DragonUtils.canDragonBreak(state, dragon)) {
@@ -136,7 +135,7 @@ public class IafDragonDestructionManager {
                     if (dragon.getRandom().nextBoolean()) {
                         attackBlock(level, dragon, position, state);
                     }
-                });
+                }
             } else {
                 final int radius = dragon.getDragonStage() == 4 ? 2 : 3;
                 x = radius + level.random.nextInt(2);
@@ -151,11 +150,11 @@ public class IafDragonDestructionManager {
                 y++;
                 z++;
 
-                BlockPos.betweenClosedStream(center.offset(-x, -y, -z), center.offset(x, y, z)).forEach(position -> {
+                for (BlockPos position : BlockPos.betweenClosed(center.offset(-x, -y, -z), center.offset(x, y, z))) {
                     if (center.distSqr(position) <= ff) {
                         attackBlock(level, dragon, position);
                     }
-                });
+                }
             }
         }
 
@@ -191,7 +190,7 @@ public class IafDragonDestructionManager {
             }
         });
 
-        if (IafConfig.explosiveDragonBreath) {
+        if (dragon.cachedExplosiveDragonBreath) {
             causeExplosion(level, center, dragon, damageSource, dragon.getDragonStage());
         }
     }
@@ -257,7 +256,7 @@ public class IafDragonDestructionManager {
 
     private static void applyDragonEffect(final LivingEntity target, final EntityDragonBase dragon, int statusDuration) {
         if (dragon.dragonType == DragonType.FIRE) {
-            target.setSecondsOnFire(statusDuration);
+            target.igniteForSeconds(statusDuration);
         } else if (dragon.dragonType == DragonType.ICE) {
             CapabilityHandler.getEntityData(target).frozenData.setFrozen(target, statusDuration);
         } else if (dragon.dragonType == DragonType.LIGHTNING) {
@@ -275,19 +274,19 @@ public class IafDragonDestructionManager {
     }
 
     private static void destroyBlocks(Level world, BlockPos center, int x, int y, int z, double radius2, Entity destroyer) {
-        BlockPos.betweenClosedStream(center.offset(-x, -y, -z), center.offset(x, y, z)).forEach(pos -> {
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-x, -y, -z), center.offset(x, y, z))) {
             if (center.distSqr(pos) <= radius2) {
                 BlockState state = world.getBlockState(pos);
 
                 if (state.getBlock() instanceof IDragonProof) {
-                    return;
+                    continue;
                 }
 
                 if (world.random.nextFloat() * 3 > (float) center.distSqr(pos) / radius2 && DragonUtils.canDragonBreak(state, destroyer)) {
                     world.destroyBlock(pos, false);
                 }
             }
-        });
+        }
     }
 
     public static BlockState transformBlockFire(BlockState in) {

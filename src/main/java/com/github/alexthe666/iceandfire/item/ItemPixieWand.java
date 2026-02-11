@@ -10,18 +10,30 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import javax.annotation.Nullable;
 
 public class ItemPixieWand extends Item {
+
+    // --- Cached enchantment holder (Issue 3: avoid per-use registry lookups) ---
+    private static Holder<Enchantment> cachedInfinityHolder = null;
+
+    private static Holder<Enchantment> getInfinityHolder(Level level) {
+        if (cachedInfinityHolder == null) {
+            cachedInfinityHolder = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.INFINITY);
+        }
+        return cachedInfinityHolder;
+    }
 
     public ItemPixieWand() {
         super(new Item.Properties()/*.tab(IceAndFire.TAB_ITEMS)*/.stacksTo(1).durability(500));
@@ -31,7 +43,8 @@ public class ItemPixieWand extends Item {
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level worldIn, Player playerIn, @NotNull InteractionHand hand) {
         ItemStack itemStackIn = playerIn.getItemInHand(hand);
-        boolean flag = playerIn.isCreative() || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, itemStackIn) > 0;
+        Holder<Enchantment> infinityHolder = getInfinityHolder(worldIn);
+        boolean flag = playerIn.isCreative() || EnchantmentHelper.getItemEnchantmentLevel(infinityHolder, itemStackIn) > 0;
         ItemStack itemstack = this.findAmmo(playerIn);
         playerIn.startUsingItem(hand);
         playerIn.swing(hand);
@@ -63,8 +76,9 @@ public class ItemPixieWand extends Item {
         return new InteractionResultHolder<ItemStack>(InteractionResult.PASS, itemStackIn);
     }
 
-    public boolean isInfinite(ItemStack stack, ItemStack bow, net.minecraft.world.entity.player.Player player) {
-        int enchant = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, bow);
+    public boolean isInfinite(ItemStack stack, ItemStack bow, Player player) {
+        Holder<Enchantment> infinityHolder = getInfinityHolder(player.level());
+        int enchant = EnchantmentHelper.getItemEnchantmentLevel(infinityHolder, bow);
         return enchant > 0 && stack.getItem() == IafItemRegistry.PIXIE_DUST.get();
     }
 
@@ -92,7 +106,7 @@ public class ItemPixieWand extends Item {
 
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(@NotNull ItemStack stack, Item.TooltipContext context, List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         tooltip.add(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.iceandfire.pixie_wand.desc_0").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.iceandfire.pixie_wand.desc_1").withStyle(ChatFormatting.GRAY));

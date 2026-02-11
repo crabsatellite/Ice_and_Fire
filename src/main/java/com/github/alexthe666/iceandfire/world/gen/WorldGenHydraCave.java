@@ -28,7 +28,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import com.mojang.serialization.Codec;
 
 import java.util.Random;
-import java.util.stream.Collectors;
 
 public class WorldGenHydraCave extends Feature<NoneFeatureConfiguration> implements TypedFeature {
 
@@ -65,30 +64,37 @@ public class WorldGenHydraCave extends Feature<NoneFeatureConfiguration> impleme
             float f = (j + k + l) * 0.333F + 0.5F;
 
 
-            for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-                boolean doorwayX = blockpos.getX() >= position.getX() - 2 + rand.nextInt(2) && blockpos.getX() <= position.getX() + 2 + rand.nextInt(2);
-                boolean doorwayZ = blockpos.getZ() >= position.getZ() - 2 + rand.nextInt(2) && blockpos.getZ() <= position.getZ() + 2 + rand.nextInt(2);
-                boolean isNotInDoorway = !doorwayX && !doorwayZ && blockpos.getY() > position.getY() || blockpos.getY() > position.getY() + k - (1 + rand.nextInt(2));
-                if (blockpos.distSqr(position) <= f * f) {
-                    if (!(worldIn.getBlockState(position).getBlock() instanceof ChestBlock) && isNotInDoorway) {
-                        worldIn.setBlock(blockpos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
-                        if (worldIn.getBlockState(position.below()).getBlock() == Blocks.GRASS_BLOCK) {
-                            worldIn.setBlock(blockpos.below(), Blocks.DIRT.defaultBlockState(), 3);
-                        }
-                        if (rand.nextInt(4) == 0) {
-                            worldIn.setBlock(blockpos.above(), Blocks.SHORT_GRASS.defaultBlockState(), 2);
-                        }
-                        if (rand.nextInt(9) == 0) {
-                            context.level().registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getValueOrThrow(TreeFeatures.SWAMP_OAK).place(worldIn, generator, rand, blockpos.above());
-                        }
+            float fSq = f * f;
+            BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+            for (int bx = -j; bx <= j; bx++) {
+                for (int by = -k; by <= k; by++) {
+                    for (int bz = -l; bz <= l; bz++) {
+                        mutable.set(position.getX() + bx, position.getY() + by, position.getZ() + bz);
+                        boolean doorwayX = mutable.getX() >= position.getX() - 2 + rand.nextInt(2) && mutable.getX() <= position.getX() + 2 + rand.nextInt(2);
+                        boolean doorwayZ = mutable.getZ() >= position.getZ() - 2 + rand.nextInt(2) && mutable.getZ() <= position.getZ() + 2 + rand.nextInt(2);
+                        boolean isNotInDoorway = !doorwayX && !doorwayZ && mutable.getY() > position.getY() || mutable.getY() > position.getY() + k - (1 + rand.nextInt(2));
+                        if (mutable.distSqr(position) <= fSq) {
+                            if (!(worldIn.getBlockState(position).getBlock() instanceof ChestBlock) && isNotInDoorway) {
+                                worldIn.setBlock(mutable, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+                                if (worldIn.getBlockState(position.below()).getBlock() == Blocks.GRASS_BLOCK) {
+                                    worldIn.setBlock(mutable.below(), Blocks.DIRT.defaultBlockState(), 3);
+                                }
+                                if (rand.nextInt(4) == 0) {
+                                    worldIn.setBlock(mutable.above(), Blocks.SHORT_GRASS.defaultBlockState(), 2);
+                                }
+                                if (rand.nextInt(9) == 0) {
+                                    context.level().registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(TreeFeatures.SWAMP_OAK).value().place(worldIn, generator, rand, mutable.above());
+                                }
 
-                    }
-                    if (blockpos.getY() == position.getY()) {
-                        worldIn.setBlock(blockpos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
-                    }
-                    if (blockpos.getY() <= position.getY() - 1 && !worldIn.getBlockState(blockpos).canOcclude()) {
-                        worldIn.setBlock(blockpos, Blocks.STONE.defaultBlockState(), 3);
+                            }
+                            if (mutable.getY() == position.getY()) {
+                                worldIn.setBlock(mutable, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+                            }
+                            if (mutable.getY() <= position.getY() - 1 && !worldIn.getBlockState(mutable).canOcclude()) {
+                                worldIn.setBlock(mutable, Blocks.STONE.defaultBlockState(), 3);
 
+                            }
+                        }
                     }
                 }
             }
@@ -101,46 +107,49 @@ public class WorldGenHydraCave extends Feature<NoneFeatureConfiguration> impleme
             int k = 4 + ySize;
             int l = i2 + rand.nextInt(2);
             float f = (j + k + l) * 0.333F + 0.5F;
-            for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-                if (blockpos.distSqr(position) <= f * f && blockpos.getY() > position.getY()) {
-                    if (!(worldIn.getBlockState(position).getBlock() instanceof ChestBlock)) {
-                        worldIn.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 3);
-
+            float fSq2 = f * f;
+            BlockPos.MutableBlockPos mutable2 = new BlockPos.MutableBlockPos();
+            for (int bx = -j; bx <= j; bx++) {
+                for (int by = -k; by <= k; by++) {
+                    for (int bz = -l; bz <= l; bz++) {
+                        mutable2.set(position.getX() + bx, position.getY() + by, position.getZ() + bz);
+                        if (mutable2.distSqr(position) <= fSq2 && mutable2.getY() > position.getY()) {
+                            if (!(worldIn.getBlockState(position).getBlock() instanceof ChestBlock)) {
+                                worldIn.setBlock(mutable2, Blocks.AIR.defaultBlockState(), 3);
+                            }
+                        }
                     }
                 }
             }
-            for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k + 8, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-                if (blockpos.distSqr(position) <= f * f && blockpos.getY() == position.getY()) {
-                    if (rand.nextInt(30) == 0 && isTouchingAir(worldIn, blockpos.above())) {
-                        worldIn.setBlock(blockpos.above(1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, HORIZONTALS[new Random().nextInt(3)]), 2);
-                        if (worldIn.getBlockState(blockpos.above(1)).getBlock() instanceof ChestBlock) {
-                            BlockEntity tileentity1 = worldIn.getBlockEntity(blockpos.above(1));
-                            if (tileentity1 instanceof ChestBlockEntity) {
-                                ((ChestBlockEntity) tileentity1).setLootTable(HYDRA_CHEST, rand.nextLong());
+            for (int bx = -j; bx <= j; bx++) {
+                for (int by = -k; by <= k + 8; by++) {
+                    for (int bz = -l; bz <= l; bz++) {
+                        mutable2.set(position.getX() + bx, position.getY() + by, position.getZ() + bz);
+                        if (mutable2.distSqr(position) <= fSq2 && mutable2.getY() == position.getY()) {
+                            BlockPos immutablePos = mutable2.immutable();
+                            if (rand.nextInt(30) == 0 && isTouchingAir(worldIn, immutablePos.above())) {
+                                worldIn.setBlock(immutablePos.above(1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, HORIZONTALS[new Random().nextInt(3)]), 2);
+                                if (worldIn.getBlockState(immutablePos.above(1)).getBlock() instanceof ChestBlock) {
+                                    BlockEntity tileentity1 = worldIn.getBlockEntity(immutablePos.above(1));
+                                    if (tileentity1 instanceof ChestBlockEntity) {
+                                        ((ChestBlockEntity) tileentity1).setLootTable(HYDRA_CHEST, rand.nextLong());
+                                    }
+                                }
+                            } else if (rand.nextInt(45) == 0 && isTouchingAir(worldIn, immutablePos.above())) {
+                                worldIn.setBlock(immutablePos.above(), Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, rand.nextInt(15)), 2);
+                            } else if (rand.nextInt(35) == 0 && isTouchingAir(worldIn, immutablePos.above())) {
+                                worldIn.setBlock(immutablePos.above(), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true), 2);
+                                for (Direction facing : Direction.values()) {
+                                    if (rand.nextFloat() < 0.3F && facing != Direction.DOWN) {
+                                        worldIn.setBlock(immutablePos.above().relative(facing), Blocks.OAK_LEAVES.defaultBlockState(), 2);
+                                    }
+                                }
+                            } else if (rand.nextInt(15) == 0 && isTouchingAir(worldIn, immutablePos.above())) {
+                                worldIn.setBlock(immutablePos.above(), Blocks.TALL_GRASS.defaultBlockState(), 2);
+                            } else if (rand.nextInt(15) == 0 && isTouchingAir(worldIn, immutablePos.above())) {
+                                worldIn.setBlock(immutablePos.above(), rand.nextBoolean() ? Blocks.BROWN_MUSHROOM.defaultBlockState() : Blocks.RED_MUSHROOM.defaultBlockState(), 2);
                             }
                         }
-                        continue;
-                    }
-                    if (rand.nextInt(45) == 0 && isTouchingAir(worldIn, blockpos.above())) {
-                        worldIn.setBlock(blockpos.above(), Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, rand.nextInt(15)), 2);
-                        continue;
-                    }
-                    if (rand.nextInt(35) == 0 && isTouchingAir(worldIn, blockpos.above())) {
-                        worldIn.setBlock(blockpos.above(), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true), 2);
-                        for (Direction facing : Direction.values()) {
-                            if (rand.nextFloat() < 0.3F && facing != Direction.DOWN) {
-                                worldIn.setBlock(blockpos.above().relative(facing), Blocks.OAK_LEAVES.defaultBlockState(), 2);
-                            }
-                        }
-                        continue;
-                    }
-                    if (rand.nextInt(15) == 0 && isTouchingAir(worldIn, blockpos.above())) {
-                        worldIn.setBlock(blockpos.above(), Blocks.TALL_GRASS.defaultBlockState(), 2);
-                        continue;
-                    }
-                    if (rand.nextInt(15) == 0 && isTouchingAir(worldIn, blockpos.above())) {
-                        worldIn.setBlock(blockpos.above(), rand.nextBoolean() ? Blocks.BROWN_MUSHROOM.defaultBlockState() : Blocks.RED_MUSHROOM.defaultBlockState(), 2);
-                        continue;
                     }
                 }
             }

@@ -7,6 +7,7 @@ issueTrackerURL="https://github.com/Alex-the-666/ice-and-fire/issues"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons"
 authors="${mod_authors}"
 description='''${mod_description}'''
 

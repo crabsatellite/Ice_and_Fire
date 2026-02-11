@@ -17,9 +17,9 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SuspiciousStewItem;
+import net.minecraft.world.item.component.SuspiciousStewEffects;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -241,7 +241,7 @@ public class MyrmexTrades {
         @Override
         @Nullable
         public MerchantOffer getOffer(@NotNull Entity trader, @NotNull RandomSource rand) {
-            return new MerchantOffer(new ItemCost(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), this.emeraldCount), new ItemStack(this.buyingItem.getItem(), this.buyingItemCount), new ItemStack(this.sellingItem.getItem(), this.sellingItemCount), this.maxUses, this.xpValue, this.priceMultiplier);
+            return new MerchantOffer(new ItemCost(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), this.emeraldCount), java.util.Optional.of(new ItemCost(this.buyingItem.getItem(), this.buyingItemCount)), new ItemStack(this.sellingItem.getItem(), this.sellingItemCount), this.maxUses, this.xpValue, this.priceMultiplier);
         }
     }
 
@@ -313,12 +313,12 @@ public class MyrmexTrades {
     }
 
     static class SuspiciousStewForEmeraldTrade implements VillagerTrades.ItemListing {
-        final MobEffect effect;
+        final net.minecraft.core.Holder<MobEffect> effect;
         final int duration;
         final int xpValue;
         private final float priceMultiplier;
 
-        public SuspiciousStewForEmeraldTrade(MobEffect effectIn, int durationIn, int xpValue) {
+        public SuspiciousStewForEmeraldTrade(net.minecraft.core.Holder<MobEffect> effectIn, int durationIn, int xpValue) {
             this.effect = effectIn;
             this.duration = durationIn;
             this.xpValue = xpValue;
@@ -329,7 +329,8 @@ public class MyrmexTrades {
         @Nullable
         public MerchantOffer getOffer(@NotNull Entity trader, @NotNull RandomSource rand) {
             ItemStack lvt_3_1_ = new ItemStack(Items.SUSPICIOUS_STEW, 1);
-            SuspiciousStewItem.saveMobEffect(lvt_3_1_, this.effect, this.duration);
+            SuspiciousStewEffects currentEffects = lvt_3_1_.getOrDefault(DataComponents.SUSPICIOUS_STEW_EFFECTS, SuspiciousStewEffects.EMPTY);
+            lvt_3_1_.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, currentEffects.withEffectAdded(new SuspiciousStewEffects.Entry(this.effect, this.duration)));
             return new MerchantOffer(new ItemCost(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), 1), lvt_3_1_, 12, this.xpValue, this.priceMultiplier);
         }
     }
@@ -395,8 +396,7 @@ public class MyrmexTrades {
 
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, @NotNull RandomSource rand) {
-            ItemStack lvt_3_1_ = new ItemStack(this.tradeItem, this.count);
-            return new MerchantOffer(lvt_3_1_, new ItemStack(IafItemRegistry.MYRMEX_DESERT_RESIN.get()), this.maxUses, this.xpValue, this.priceMultiplier);
+            return new MerchantOffer(new ItemCost(this.tradeItem, this.count), new ItemStack(IafItemRegistry.MYRMEX_DESERT_RESIN.get()), this.maxUses, this.xpValue, this.priceMultiplier);
         }
     }
 
@@ -429,7 +429,7 @@ public class MyrmexTrades {
         @Override
         @Nullable
         public MerchantOffer getOffer(@NotNull Entity trader, @NotNull RandomSource rand) {
-            return new MerchantOffer(new ItemCost(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get(), this.emeraldCount), new ItemStack(this.buyingItem.getItem(), this.buyingItemCount), new ItemStack(this.sellingItem.getItem(), this.sellingItemCount), this.maxUses, this.xpValue, this.priceMultiplier);
+            return new MerchantOffer(new ItemCost(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get(), this.emeraldCount), java.util.Optional.of(new ItemCost(this.buyingItem.getItem(), this.buyingItemCount)), new ItemStack(this.sellingItem.getItem(), this.sellingItemCount), this.maxUses, this.xpValue, this.priceMultiplier);
         }
     }
 
@@ -456,14 +456,14 @@ public class MyrmexTrades {
 
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, RandomSource rand) {
-            ItemStack lvt_3_1_ = new ItemStack(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get(), this.emeraldCount);
-            List<Potion> lvt_4_1_ = BuiltInRegistries.POTION.stream().filter((potion) -> {
-                return !potion.getEffects().isEmpty() && PotionBrewing.isBrewablePotion(potion);
+            ItemCost lvt_3_1_ = new ItemCost(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get(), this.emeraldCount);
+            List<net.minecraft.core.Holder<Potion>> potionList = BuiltInRegistries.POTION.holders().filter((potion) -> {
+                return !potion.value().getEffects().isEmpty() && trader.level().potionBrewing().isBrewablePotion(potion);
             }).collect(Collectors.toList());
-            Potion lvt_5_1_ = lvt_4_1_.get(rand.nextInt(lvt_4_1_.size()));
+            net.minecraft.core.Holder<Potion> chosenPotion = potionList.get(rand.nextInt(potionList.size()));
             ItemStack lvt_6_1_ = new ItemStack(this.potionStack.getItem(), this.potionCount);
-            lvt_6_1_.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(BuiltInRegistries.POTION.wrapAsHolder(lvt_5_1_)));
-            return new MerchantOffer(lvt_3_1_, new ItemStack(this.buyingItem, this.buyingItemCount), lvt_6_1_, this.maxUses, this.xpValue, this.priceMultiplier);
+            lvt_6_1_.set(DataComponents.POTION_CONTENTS, new PotionContents(chosenPotion));
+            return new MerchantOffer(lvt_3_1_, java.util.Optional.of(new ItemCost(this.buyingItem, this.buyingItemCount)), lvt_6_1_, this.maxUses, this.xpValue, this.priceMultiplier);
         }
     }
 
@@ -560,8 +560,7 @@ public class MyrmexTrades {
 
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, @NotNull RandomSource rand) {
-            ItemStack lvt_3_1_ = new ItemStack(this.tradeItem, this.count);
-            return new MerchantOffer(lvt_3_1_, new ItemStack(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get()), this.maxUses, this.xpValue, this.priceMultiplier);
+            return new MerchantOffer(new ItemCost(this.tradeItem, this.count), new ItemStack(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get()), this.maxUses, this.xpValue, this.priceMultiplier);
         }
     }
 }

@@ -9,6 +9,7 @@ import com.google.common.base.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -296,10 +297,7 @@ public class DragonUtils {
     }
 
     public static boolean isVillager(Entity entity) {
-        var tags =  BuiltInRegistries.ENTITY_TYPE.tags();
-        if (tags == null)
-            return false;
-        return entity.getType().is(tags.createTagKey(IafTagRegistry.VILLAGERS));
+        return entity.getType().is(net.minecraft.tags.TagKey.create(Registries.ENTITY_TYPE, IafTagRegistry.VILLAGERS));
     }
 
     public static boolean isAnimaniaMob(Entity entity) {
@@ -307,7 +305,7 @@ public class DragonUtils {
     }
 
     public static boolean isDragonTargetable(Entity entity, ResourceLocation tag) {
-        return entity.getType().is(BuiltInRegistries.ENTITY_TYPE.tags().createTagKey(tag));
+        return entity.getType().is(net.minecraft.tags.TagKey.create(Registries.ENTITY_TYPE, tag));
     }
 
     public static String getDimensionName(Level world) {
@@ -345,11 +343,11 @@ public class DragonUtils {
 
 
     public static boolean canGrief(EntityDragonBase dragon) {
-        if (dragon.isTame() && !IafConfig.tamedDragonGriefing) {
+        if (dragon.isTame() && !dragon.cachedTamedDragonGriefing) {
             return false;
         }
 
-        return IafConfig.dragonGriefing < 2;
+        return dragon.cachedDragonGriefing < 2;
 
     }
 

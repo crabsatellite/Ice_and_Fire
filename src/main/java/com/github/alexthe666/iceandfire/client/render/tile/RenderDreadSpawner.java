@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BaseSpawner;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -24,7 +24,7 @@ public class RenderDreadSpawner<T extends TileEntityDreadSpawner> implements Blo
         matrixStackIn.pushPose();
         matrixStackIn.translate(0.5D, 0.0D, 0.5D);
         BaseSpawner abstractspawner = tileEntityIn.getSpawner();
-        Entity entity = abstractspawner.getOrCreateDisplayEntity(tileEntityIn.getLevel(), RandomSource.create(), tileEntityIn.getBlockPos());
+        Entity entity = abstractspawner.getOrCreateDisplayEntity(tileEntityIn.getLevel(), tileEntityIn.getBlockPos());
         if (entity != null) {
             float f = 0.53125F;
             float f1 = Math.max(entity.getBbWidth(), entity.getBbHeight());

@@ -16,6 +16,8 @@ public class LayerSeaSerpentAncient extends RenderLayer<EntitySeaSerpent, Advanc
 
     private static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/models/seaserpent/ancient_overlay.png");
     private static final ResourceLocation TEXTURE_BLINK = ResourceLocation.parse("iceandfire:textures/models/seaserpent/ancient_overlay_blink.png");
+    private static final RenderType RT_TEXTURE = RenderType.entityNoOutline(TEXTURE);
+    private static final RenderType RT_TEXTURE_BLINK = RenderType.entityNoOutline(TEXTURE_BLINK);
 
     public LayerSeaSerpentAncient(MobRenderer<EntitySeaSerpent, AdvancedEntityModel<EntitySeaSerpent>> renderer) {
         super(renderer);
@@ -24,7 +26,7 @@ public class LayerSeaSerpentAncient extends RenderLayer<EntitySeaSerpent, Advanc
     @Override
     public void render(@NotNull PoseStack matrixStackIn, @NotNull MultiBufferSource bufferIn, int packedLightIn, EntitySeaSerpent serpent, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
         if (serpent.isAncient()) {
-            RenderType tex = RenderType.entityNoOutline(serpent.isBlinking() ? TEXTURE_BLINK : TEXTURE);
+            RenderType tex = serpent.isBlinking() ? RT_TEXTURE_BLINK : RT_TEXTURE;
             VertexConsumer ivertexbuilder = bufferIn.getBuffer(tex);
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
 

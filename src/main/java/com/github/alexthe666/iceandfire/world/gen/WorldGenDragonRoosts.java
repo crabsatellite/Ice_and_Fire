@@ -29,7 +29,6 @@ import com.mojang.serialization.Codec;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
-import java.util.stream.Collectors;
 
 public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfiguration> implements TypedFeature {
     protected static final Direction[] HORIZONTALS = new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
@@ -73,15 +72,19 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
 
     protected void generateRoostPile(final WorldGenLevel level, final RandomSource random, final BlockPos position, final Block block) {
         int radius = random.nextInt(4);
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < radius; i++) {
             int layeredRadius = radius - i;
             double circularArea = getCircularArea(radius);
             BlockPos up = position.above(i);
 
-            for (BlockPos blockpos : BlockPos.betweenClosedStream(up.offset(-layeredRadius, 0, -layeredRadius), up.offset(layeredRadius, 0, layeredRadius)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-                if (blockpos.distSqr(position) <= circularArea) {
-                    level.setBlock(blockpos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
+            for (int dx = -layeredRadius; dx <= layeredRadius; dx++) {
+                for (int dz = -layeredRadius; dz <= layeredRadius; dz++) {
+                    mutable.set(up.getX() + dx, up.getY(), up.getZ() + dz);
+                    if (mutable.distSqr(position) <= circularArea) {
+                        level.setBlock(mutable, block.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
                 }
             }
         }
@@ -109,7 +112,7 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
         int height = (radius / 5);
         double circularArea = getCircularArea(radius, height);
 
-        BlockPos.betweenClosedStream(context.origin().offset(-radius, -height, -radius), context.origin().offset(radius, height, radius)).map(BlockPos::immutable).forEach(position -> {
+        for (BlockPos position : BlockPos.betweenClosed(context.origin().offset(-radius, -height, -radius), context.origin().offset(radius, height, radius))) {
             if (position.distSqr(context.origin()) <= circularArea) {
                 double distance = position.distSqr(context.origin()) / circularArea;
 
@@ -155,7 +158,7 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
                     new WorldGenRoostArch(transform(Blocks.COBBLESTONE).getBlock()).generate(context.level(), context.random(), getSurfacePosition(context.level(), position));
                 }
             }
-        });
+        }
     }
 
     private void hollowOut(@NotNull final FeaturePlaceContext<NoneFeatureConfiguration> context, int radius) {
@@ -163,31 +166,31 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
         double circularArea = getCircularArea(radius, height);
         BlockPos up = context.origin().above(height - 1);
 
-        BlockPos.betweenClosedStream(up.offset(-radius, 0, -radius), up.offset(radius, height, radius)).map(BlockPos::immutable).forEach(position -> {
+        for (BlockPos position : BlockPos.betweenClosed(up.offset(-radius, 0, -radius), up.offset(radius, height, radius))) {
             if (position.distSqr(context.origin()) <= circularArea) {
                 context.level().setBlock(position, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
-        });
+        }
     }
 
     private void generateShell(@NotNull final FeaturePlaceContext<NoneFeatureConfiguration> context, int radius) {
         int height = (radius / 5);
         double circularArea = getCircularArea(radius, height);
 
-        BlockPos.betweenClosedStream(context.origin().offset(-radius, -height, -radius), context.origin().offset(radius, 1, radius)).map(BlockPos::immutable).forEach(position -> {
+        for (BlockPos position : BlockPos.betweenClosed(context.origin().offset(-radius, -height, -radius), context.origin().offset(radius, 1, radius))) {
             if (position.distSqr(context.origin()) < circularArea) {
                 context.level().setBlock(position, context.random().nextBoolean() ? transform(Blocks.GRAVEL) : transform(Blocks.DIRT), Block.UPDATE_CLIENTS);
             } else if (position.distSqr(context.origin()) == circularArea) {
                 context.level().setBlock(position, transform(Blocks.COBBLESTONE), Block.UPDATE_CLIENTS);
             }
-        });
+        }
     }
 
     private void generateSurface(@NotNull final FeaturePlaceContext<NoneFeatureConfiguration> context, int radius) {
         int height = 2;
         double circularArea = getCircularArea(radius, height);
 
-        BlockPos.betweenClosedStream(context.origin().offset(-radius, height, -radius), context.origin().offset(radius, 0, radius)).map(BlockPos::immutable).forEach(position -> {
+        for (BlockPos position : BlockPos.betweenClosed(context.origin().offset(-radius, height, -radius), context.origin().offset(radius, 0, radius))) {
             int heightDifference = position.getY() - context.origin().getY();
 
             if (position.distSqr(context.origin()) <= circularArea && heightDifference < 2 + context.random().nextInt(height) && !context.level().isEmptyBlock(position.below())) {
@@ -198,34 +201,38 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
                     context.level().setBlock(position, transform(Blocks.DIRT), Block.UPDATE_CLIENTS);
                 }
             }
-        });
+        }
     }
 
     private void generateTreasurePile(final WorldGenLevel level, final RandomSource random, final BlockPos origin) {
         int layers = random.nextInt(3);
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < layers; i++) {
             int radius = layers - i;
             double circularArea = getCircularArea(radius);
 
-            for (BlockPos position : BlockPos.betweenClosedStream(origin.offset(-radius, i, -radius), origin.offset(radius, i, radius)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-                if (position.distSqr(origin) <= circularArea) {
-                    position = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, position);
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    mutable.set(origin.getX() + dx, origin.getY() + i, origin.getZ() + dz);
+                    if (mutable.distSqr(origin) <= circularArea) {
+                        BlockPos position = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, mutable);
 
-                    if (treasureBlock instanceof BlockGoldPile) {
-                        BlockState state = level.getBlockState(position);
-                        boolean placed = false;
+                        if (treasureBlock instanceof BlockGoldPile) {
+                            BlockState state = level.getBlockState(position);
+                            boolean placed = false;
 
-                        if (state.isAir()) {
-                            level.setBlock(position, treasureBlock.defaultBlockState().setValue(BlockGoldPile.LAYERS, 1 + random.nextInt(7)), Block.UPDATE_CLIENTS);
-                            placed = true;
-                        } else if (state.getBlock() instanceof SnowLayerBlock) {
-                            level.setBlock(position.below(), treasureBlock.defaultBlockState().setValue(BlockGoldPile.LAYERS, state.getValue(SnowLayerBlock.LAYERS)), Block.UPDATE_CLIENTS);
-                            placed = true;
-                        }
+                            if (state.isAir()) {
+                                level.setBlock(position, treasureBlock.defaultBlockState().setValue(BlockGoldPile.LAYERS, 1 + random.nextInt(7)), Block.UPDATE_CLIENTS);
+                                placed = true;
+                            } else if (state.getBlock() instanceof SnowLayerBlock) {
+                                level.setBlock(position.below(), treasureBlock.defaultBlockState().setValue(BlockGoldPile.LAYERS, state.getValue(SnowLayerBlock.LAYERS)), Block.UPDATE_CLIENTS);
+                                placed = true;
+                            }
 
-                        if (placed && level.getBlockState(position.below()).getBlock() instanceof BlockGoldPile) {
-                            level.setBlock(position.below(), treasureBlock.defaultBlockState().setValue(BlockGoldPile.LAYERS, 8), Block.UPDATE_CLIENTS);
+                            if (placed && level.getBlockState(position.below()).getBlock() instanceof BlockGoldPile) {
+                                level.setBlock(position.below(), treasureBlock.defaultBlockState().setValue(BlockGoldPile.LAYERS, 8), Block.UPDATE_CLIENTS);
+                            }
                         }
                     }
                 }

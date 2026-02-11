@@ -22,24 +22,39 @@ import org.jetbrains.annotations.NotNull;
 
 public class RenderPodium<T extends TileEntityPodium> implements BlockEntityRenderer<T> {
 
+    private static final RenderType EGG_RT_RED = RenderType.entityCutout(RenderDragonEgg.EGG_RED);
+    private static final RenderType EGG_RT_GREEN = RenderType.entityCutout(RenderDragonEgg.EGG_GREEN);
+    private static final RenderType EGG_RT_BRONZE = RenderType.entityCutout(RenderDragonEgg.EGG_BRONZE);
+    private static final RenderType EGG_RT_GREY = RenderType.entityCutout(RenderDragonEgg.EGG_GREY);
+    private static final RenderType EGG_RT_BLUE = RenderType.entityCutout(RenderDragonEgg.EGG_BLUE);
+    private static final RenderType EGG_RT_WHITE = RenderType.entityCutout(RenderDragonEgg.EGG_WHITE);
+    private static final RenderType EGG_RT_SAPPHIRE = RenderType.entityCutout(RenderDragonEgg.EGG_SAPPHIRE);
+    private static final RenderType EGG_RT_SILVER = RenderType.entityCutout(RenderDragonEgg.EGG_SILVER);
+    private static final RenderType EGG_RT_ELECTRIC = RenderType.entityCutout(RenderDragonEgg.EGG_ELECTRIC);
+    private static final RenderType EGG_RT_AMYTHEST = RenderType.entityCutout(RenderDragonEgg.EGG_AMYTHEST);
+    private static final RenderType EGG_RT_COPPER = RenderType.entityCutout(RenderDragonEgg.EGG_COPPER);
+    private static final RenderType EGG_RT_BLACK = RenderType.entityCutout(RenderDragonEgg.EGG_BLACK);
+    private static final RenderType EGG_RT_MYRMEX_JUNGLE = RenderType.entityCutout(RenderMyrmexEgg.EGG_JUNGLE);
+    private static final RenderType EGG_RT_MYRMEX_DESERT = RenderType.entityCutout(RenderMyrmexEgg.EGG_DESERT);
+
     public RenderPodium(BlockEntityRendererProvider.Context context) {
 
     }
 
     protected static RenderType getEggTexture(EnumDragonEgg type) {
         return switch (type) {
-            default -> RenderType.entityCutout(RenderDragonEgg.EGG_RED);
-            case GREEN -> RenderType.entityCutout(RenderDragonEgg.EGG_GREEN);
-            case BRONZE -> RenderType.entityCutout(RenderDragonEgg.EGG_BRONZE);
-            case GRAY -> RenderType.entityCutout(RenderDragonEgg.EGG_GREY);
-            case BLUE -> RenderType.entityCutout(RenderDragonEgg.EGG_BLUE);
-            case WHITE -> RenderType.entityCutout(RenderDragonEgg.EGG_WHITE);
-            case SAPPHIRE -> RenderType.entityCutout(RenderDragonEgg.EGG_SAPPHIRE);
-            case SILVER -> RenderType.entityCutout(RenderDragonEgg.EGG_SILVER);
-            case ELECTRIC -> RenderType.entityCutout(RenderDragonEgg.EGG_ELECTRIC);
-            case AMYTHEST -> RenderType.entityCutout(RenderDragonEgg.EGG_AMYTHEST);
-            case COPPER -> RenderType.entityCutout(RenderDragonEgg.EGG_COPPER);
-            case BLACK -> RenderType.entityCutout(RenderDragonEgg.EGG_BLACK);
+            default -> EGG_RT_RED;
+            case GREEN -> EGG_RT_GREEN;
+            case BRONZE -> EGG_RT_BRONZE;
+            case GRAY -> EGG_RT_GREY;
+            case BLUE -> EGG_RT_BLUE;
+            case WHITE -> EGG_RT_WHITE;
+            case SAPPHIRE -> EGG_RT_SAPPHIRE;
+            case SILVER -> EGG_RT_SILVER;
+            case ELECTRIC -> EGG_RT_ELECTRIC;
+            case AMYTHEST -> EGG_RT_AMYTHEST;
+            case COPPER -> EGG_RT_COPPER;
+            case BLACK -> EGG_RT_BLACK;
         };
     }
 
@@ -67,7 +82,7 @@ public class RenderPodium<T extends TileEntityPodium> implements BlockEntityRend
                 matrixStackIn.pushPose();
                 matrixStackIn.pushPose();
                 model.renderPodium();
-                model.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderType.entityCutout(jungle ? RenderMyrmexEgg.EGG_JUNGLE : RenderMyrmexEgg.EGG_DESERT)), combinedLightIn, combinedOverlayIn, -1);
+                model.renderToBuffer(matrixStackIn, bufferIn.getBuffer(jungle ? EGG_RT_MYRMEX_JUNGLE : EGG_RT_MYRMEX_DESERT), combinedLightIn, combinedOverlayIn, -1);
                 matrixStackIn.popPose();
                 matrixStackIn.popPose();
                 matrixStackIn.popPose();

@@ -5,6 +5,7 @@ import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import com.github.alexthe666.iceandfire.enums.EnumSkullType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -37,7 +38,7 @@ public class ItemMobSkull extends Item {
         if (!context.getLevel().isClientSide) {
             context.getLevel().addFreshEntity(skull);
         }
-        if (stack.hasCustomHoverName()) {
+        if (stack.has(DataComponents.CUSTOM_NAME)) {
             skull.setCustomName(stack.getHoverName());
         }
         if (!player.isCreative()) {

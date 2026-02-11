@@ -142,14 +142,14 @@ public class MyrmexAIStoreItems extends Goal {
         int RADIUS_XZ = 15;
         int RADIUS_Y = 7;
         List<BlockPos> closeCocoons = new ArrayList<>();
-        BlockPos.betweenClosedStream(roomCenter.offset(-RADIUS_XZ, -RADIUS_Y, -RADIUS_XZ), roomCenter.offset(RADIUS_XZ, RADIUS_Y, RADIUS_XZ)).forEach(blockpos -> {
+        for (BlockPos blockpos : BlockPos.betweenClosed(roomCenter.offset(-RADIUS_XZ, -RADIUS_Y, -RADIUS_XZ), roomCenter.offset(RADIUS_XZ, RADIUS_Y, RADIUS_XZ))) {
             BlockEntity te = this.myrmex.level().getBlockEntity(blockpos);
             if (te instanceof TileEntityMyrmexCocoon) {
                 if (!((TileEntityMyrmexCocoon) te).isFull(this.myrmex.getItemInHand(InteractionHand.MAIN_HAND))) {
                     closeCocoons.add(te.getBlockPos());
                 }
             }
-        });
+        }
         if (closeCocoons.isEmpty()) {
             return null;
         }

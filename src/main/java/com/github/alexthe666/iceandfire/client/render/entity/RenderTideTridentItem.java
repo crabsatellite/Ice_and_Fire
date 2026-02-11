@@ -20,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class RenderTideTridentItem extends BlockEntityWithoutLevelRenderer {
     private static final ModelTideTrident MODEL = new ModelTideTrident();
+    private static final RenderType TRIDENT_RENDER_TYPE = RenderType.entityCutoutNoCull(RenderTideTrident.TRIDENT);
 
     public RenderTideTridentItem(BlockEntityRenderDispatcher p_172550_, EntityModelSet p_172551_) {
         super(p_172550_, p_172551_);
@@ -44,7 +45,7 @@ public class RenderTideTridentItem extends BlockEntityWithoutLevelRenderer {
                 stackIn.translate(0, 0.6F, 0.0F);
             }
             stackIn.mulPose(Axis.XP.rotationDegrees(160.0F));
-            VertexConsumer glintVertexBuilder = ItemRenderer.getFoilBufferDirect(bufferIn, RenderType.entityCutoutNoCull(RenderTideTrident.TRIDENT), false, stack.hasFoil());
+            VertexConsumer glintVertexBuilder = ItemRenderer.getFoilBufferDirect(bufferIn, TRIDENT_RENDER_TYPE, false, stack.hasFoil());
             MODEL.renderToBuffer(stackIn, glintVertexBuilder, combinedLightIn, combinedOverlayIn, -1);
             stackIn.popPose();
         }

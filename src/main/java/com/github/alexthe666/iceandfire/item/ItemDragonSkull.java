@@ -20,7 +20,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import javax.annotation.Nullable;
 
 public class ItemDragonSkull extends Item {
     private final int dragonType;
@@ -60,7 +59,7 @@ public class ItemDragonSkull extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         String iceorfire = "dragon." + getType(dragonType);
         tooltip.add(Component.translatable(iceorfire).withStyle(ChatFormatting.GRAY));
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
@@ -87,7 +86,7 @@ public class ItemDragonSkull extends Item {
                 yaw = context.getPlayer().getDirection().toYRot();
             }
             skull.setYaw(yaw);
-            if (stack.hasCustomHoverName()) {
+            if (stack.has(DataComponents.CUSTOM_NAME)) {
                 skull.setCustomName(stack.getHoverName());
             }
             if (!context.getLevel().isClientSide) {

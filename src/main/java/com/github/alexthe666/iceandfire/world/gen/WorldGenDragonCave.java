@@ -42,7 +42,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
+
 
 public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguration> implements TypedFeature {
     public ResourceKey<LootTable> DRAGON_CHEST;
@@ -165,9 +165,11 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
     }
 
     private List<Block> getBlockList(final TagKey<Block> tagKey) {
-        return StreamSupport.stream(BuiltInRegistries.BLOCK.getTagOrEmpty(tagKey).spliterator(), false)
-                .map(Holder::value)
-                .toList();
+        List<Block> result = new ArrayList<>();
+        for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(tagKey)) {
+            result.add(holder.value());
+        }
+        return result;
     }
 
     public void hollowOut(LevelAccessor worldIn, Set<BlockPos> positions) {

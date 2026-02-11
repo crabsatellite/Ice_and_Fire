@@ -2,10 +2,12 @@ package com.github.alexthe666.iceandfire.entity;
 
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -13,6 +15,7 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -24,33 +27,36 @@ public class EntityTideTrident extends ThrownTrident {
     private static final int ADDITIONALPIERCING = 2;
     private int entitiesHit = 0;
 
+    // --- Cached enchantment holder (Issue 3: avoid per-hit registry lookups) ---
+    private static Holder<Enchantment> cachedChannelingHolder = null;
+
     public EntityTideTrident(EntityType<? extends ThrownTrident> type, Level worldIn) {
         super(type, worldIn);
-        tridentItem = new ItemStack(IafItemRegistry.TIDE_TRIDENT.get());
+        this.setPickupItemStack(new ItemStack(IafItemRegistry.TIDE_TRIDENT.get()));
     }
 
     public EntityTideTrident(Level worldIn, LivingEntity thrower, ItemStack thrownStackIn) {
         this(IafEntityRegistry.TIDE_TRIDENT.get(), worldIn);
         this.setPos(thrower.getX(), thrower.getEyeY() - 0.1F, thrower.getZ());
         this.setOwner(thrower);
-        tridentItem = thrownStackIn;
-        this.entityData.set(ID_LOYALTY, (byte) EnchantmentHelper.getLoyalty(thrownStackIn));
+        this.setPickupItemStack(thrownStackIn.copy());
+        if (worldIn instanceof ServerLevel serverLevel) {
+            this.entityData.set(ID_LOYALTY, (byte) Mth.clamp(
+                EnchantmentHelper.getTridentReturnToOwnerAcceleration(serverLevel, thrownStackIn, this), 0, 127));
+        }
         this.entityData.set(ID_FOIL, thrownStackIn.hasFoil());
-        int piercingLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PIERCING, thrownStackIn);
-        this.setPierceLevel((byte) piercingLevel);
     }
 
     @Override
     protected void onHitEntity(EntityHitResult result) {
         Entity entity = result.getEntity();
         float f = 12.0F;
-        if (entity instanceof LivingEntity) {
-            LivingEntity livingentity = (LivingEntity) entity;
-            f += /* TODO: EnchantmentHelper.getDamageBonus removed in 1.21 - damage bonuses are now data-driven */ EnchantmentHelper.getDamageBonus(this.tridentItem, livingentity/* TODO: getMobType() removed in 1.21 - use EntityType.getCategory() or check tags */);
+        Entity entity1 = this.getOwner();
+        DamageSource damagesource = this.damageSources().trident(this, entity1 == null ? this : entity1);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            f = EnchantmentHelper.modifyDamage(serverLevel, this.getWeaponItem(), entity, damagesource, f);
         }
 
-        Entity entity1 = this.getOwner();
-        DamageSource damagesource = level().damageSources().trident(this, entity1 == null ? this : entity1);
         entitiesHit++;
         if (entitiesHit >= getMaxPiercing())
             this.dealtDamage = true;
@@ -60,27 +66,33 @@ public class EntityTideTrident extends ThrownTrident {
                 return;
             }
 
-            if (entity instanceof LivingEntity) {
-                LivingEntity livingentity1 = (LivingEntity) entity;
-                if (entity1 instanceof LivingEntity) {
-                    /* TODO: EnchantmentHelper.doPostHurtEffects removed in 1.21 - handled by damage system */ // EnchantmentHelper.doPostHurtEffects(livingentity1, entity1);
-                    /* TODO: EnchantmentHelper.doPostDamageEffects removed in 1.21 - handled by damage system */ // EnchantmentHelper.doPostDamageEffects((LivingEntity) entity1, livingentity1);
-                }
+            if (this.level() instanceof ServerLevel serverLevel) {
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel, entity, damagesource, this.getWeaponItem());
+            }
 
+            if (entity instanceof LivingEntity livingentity1) {
+                this.doKnockback(livingentity1, damagesource);
                 this.doPostHurtEffects(livingentity1);
             }
         }
 
         float f1 = 1.0F;
-        if (this.level()instanceof ServerLevel && this.level().isThundering() && EnchantmentHelper.hasChanneling(this.tridentItem)) {
-            BlockPos blockpos = entity.blockPosition();
-            if (this.level().canSeeSky(blockpos)) {
-                LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(this.level());
-                lightningboltentity.moveTo(Vec3.atCenterOf(blockpos));
-                lightningboltentity.setCause(entity1 instanceof ServerPlayer ? (ServerPlayer) entity1 : null);
-                this.level().addFreshEntity(lightningboltentity);
-                soundevent = SoundEvents.TRIDENT_THUNDER;
-                f1 = 5.0F;
+        if (this.level() instanceof ServerLevel serverLevel && this.level().isThundering()) {
+            if (cachedChannelingHolder == null) {
+                cachedChannelingHolder = serverLevel.holderOrThrow(Enchantments.CHANNELING);
+            }
+            if (EnchantmentHelper.getItemEnchantmentLevel(
+                    cachedChannelingHolder,
+                    this.getPickupItemStackOrigin()) > 0) {
+                BlockPos blockpos = entity.blockPosition();
+                if (this.level().canSeeSky(blockpos)) {
+                    LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(this.level());
+                    lightningboltentity.moveTo(Vec3.atCenterOf(blockpos));
+                    lightningboltentity.setCause(entity1 instanceof ServerPlayer ? (ServerPlayer) entity1 : null);
+                    this.level().addFreshEntity(lightningboltentity);
+                    soundevent = SoundEvents.TRIDENT_THUNDER.value();
+                    f1 = 5.0F;
+                }
             }
         }
 

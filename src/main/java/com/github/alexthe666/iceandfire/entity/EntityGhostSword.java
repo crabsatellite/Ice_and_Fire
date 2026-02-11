@@ -41,7 +41,7 @@ public class EntityGhostSword extends AbstractArrow {
 
     public EntityGhostSword(EntityType<? extends AbstractArrow> type, Level worldIn, LivingEntity shooter,
                             double dmg) {
-        super(type, shooter, worldIn);
+        super(type, shooter, worldIn, ItemStack.EMPTY, ItemStack.EMPTY);
         this.setBaseDamage(dmg);
     }
 
@@ -138,7 +138,7 @@ public class EntityGhostSword extends AbstractArrow {
     }
 
     @Override
-    protected @NotNull ItemStack getPickupItem() {
+    protected @NotNull ItemStack getDefaultPickupItem() {
         return ItemStack.EMPTY;
     }
 
@@ -147,7 +147,6 @@ public class EntityGhostSword extends AbstractArrow {
     private List<Entity> hitEntities;
     private int knockbackStrength;
 
-    @Override
     public void setKnockback(int knockbackStrengthIn) {
         this.knockbackStrength = knockbackStrengthIn;
     }
@@ -191,7 +190,7 @@ public class EntityGhostSword extends AbstractArrow {
         boolean flag = entity.getType() == EntityType.ENDERMAN;
         int j = entity.getRemainingFireTicks();
         if (this.isOnFire() && !flag) {
-            entity.setSecondsOnFire(5);
+            entity.igniteForSeconds(5);
         }
 
         if (entity.hurt(damagesource, i)) {

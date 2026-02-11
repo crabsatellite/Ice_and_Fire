@@ -38,9 +38,9 @@ public enum EnumTroll {
     EnumTroll(Holder<ArmorMaterial> material, Weapon... weapons) {
         this.weapons = weapons;
         this.material = material;
-        TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + ".png");
-        TEXTURE_STONE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + "_stone.png");
-        TEXTURE_EYES = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + "_eyes.png");
+        TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire", "textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + ".png");
+        TEXTURE_STONE = ResourceLocation.fromNamespaceAndPath("iceandfire", "textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + "_stone.png");
+        TEXTURE_EYES = ResourceLocation.fromNamespaceAndPath("iceandfire", "textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + "_eyes.png");
         leather = () ->new ItemTrollLeather(this);
         helmet = () -> new ItemTrollArmor(this, material, ArmorItem.Type.HELMET);
         chestplate = () -> new ItemTrollArmor(this, material, ArmorItem.Type.CHESTPLATE);
@@ -99,7 +99,7 @@ public enum EnumTroll {
         public Supplier<Item> item;
 
         Weapon() {
-            TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire:textures/models/troll/weapon/weapon_" + this.name().toLowerCase(Locale.ROOT) + ".png");
+            TEXTURE = ResourceLocation.fromNamespaceAndPath("iceandfire", "textures/models/troll/weapon/weapon_" + this.name().toLowerCase(Locale.ROOT) + ".png");
             item = IafItemRegistry.registerItem("troll_weapon_" + this.name().toLowerCase(Locale.ROOT), () -> new ItemTrollWeapon(this));
         }
 

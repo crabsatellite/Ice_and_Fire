@@ -45,7 +45,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -87,7 +87,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         ANIMATION_SPEAK = Animation.create(15);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
         this.moveControl = new EntityHippocampus.HippoMoveControl(this);
-        this.setMaxUpStep(1F);
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.0);
         if (worldIn.isClientSide) {
             tail_buffer = new ChainBuffer();
         }
@@ -217,7 +217,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         if (inventory != null && !this.level().isClientSide) {
             for (int i = 0; i < this.inventory.getContainerSize(); ++i) {
                 ItemStack itemstack = this.inventory.getItem(i);
-                if (!itemstack.isEmpty() && !EnchantmentHelper.hasVanishingCurse(itemstack)) {
+                if (!itemstack.isEmpty()) {
                     this.spawnAtLocation(itemstack);
                 }
             }
@@ -444,8 +444,8 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     @Override
-    public void equipSaddle(@Nullable SoundSource pSource) {
-        this.inventory.setItem(0, new ItemStack(Items.SADDLE));
+    public void equipSaddle(ItemStack saddle, @Nullable SoundSource pSource) {
+        this.inventory.setItem(0, saddle.copyWithCount(1));
     }
 
     @Override

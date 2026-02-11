@@ -19,24 +19,26 @@ import org.jetbrains.annotations.NotNull;
 
 public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjectile {
 
+    private Vec3 storedPower = Vec3.ZERO;
+
     public EntitySeaSerpentBubbles(EntityType<? extends Fireball> t, Level worldIn) {
         super(t, worldIn);
     }
 
     public EntitySeaSerpentBubbles(EntityType<? extends Fireball> t, Level worldIn, double posX,
                                    double posY, double posZ, double accelX, double accelY, double accelZ) {
-        super(t, posX, posY, posZ, accelX, accelY, accelZ, worldIn);
+        super(t, posX, posY, posZ, new Vec3(accelX, accelY, accelZ), worldIn);
     }
 
 
 
     public EntitySeaSerpentBubbles(EntityType<? extends Fireball> t, Level worldIn,
                                    EntitySeaSerpent shooter, double accelX, double accelY, double accelZ) {
-        super(t, shooter, accelX, accelY, accelZ, worldIn);
+        super(t, shooter, new Vec3(accelX, accelY, accelZ), worldIn);
         double d0 = Math.sqrt(accelX * accelX + accelY * accelY + accelZ * accelZ);
-        this.xPower = accelX / d0 * 0.1D;
-        this.yPower = accelY / d0 * 0.1D;
-        this.zPower = accelZ / d0 * 0.1D;
+        if (d0 != 0) {
+            this.storedPower = new Vec3(accelX / d0 * 0.1D, accelY / d0 * 0.1D, accelZ / d0 * 0.1D);
+        }
     }
 
     @Override
@@ -57,10 +59,8 @@ public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjecti
             this.remove(RemovalReason.DISCARDED);
         }
         autoTarget();
-        this.xPower *= 0.95F;
-        this.yPower *= 0.95F;
-        this.zPower *= 0.95F;
-        this.push(this.xPower, this.yPower, this.zPower);
+        this.storedPower = this.storedPower.scale(0.95F);
+        this.push(this.storedPower.x, this.storedPower.y, this.storedPower.z);
 
         if (this.level().isClientSide || (shootingEntity == null || !shootingEntity.isAlive()) && this.level().hasChunkAt(this.blockPosition())) {
             this.baseTick();
@@ -81,7 +81,7 @@ public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjecti
                 }
             }
 
-            this.setDeltaMovement(Vector3d.add(this.xPower, this.yPower, this.zPower).scale(f));
+            this.setDeltaMovement(Vector3d.add(this.storedPower).scale(f));
             this.setPos(d0, d1, d2);
             this.setPos(this.getX(), this.getY(), this.getZ());
         }
@@ -106,9 +106,7 @@ public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjecti
                 double d3 = target.getY() - this.getY();
                 double d4 = target.getZ() - this.getZ();
                 double d0 = Math.sqrt(d2 * d2 + d3 * d3 + d4 * d4);
-                this.xPower = d2 / d0 * 0.1D;
-                this.yPower = d3 / d0 * 0.1D;
-                this.zPower = d4 / d0 * 0.1D;
+                this.storedPower = new Vec3(d2 / d0 * 0.1D, d3 / d0 * 0.1D, d4 / d0 * 0.1D);
             } else if (tickCount > 20) {
                 this.remove(RemovalReason.DISCARDED);
             }

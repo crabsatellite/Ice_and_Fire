@@ -28,20 +28,20 @@ public abstract class EntityDragonCharge extends Fireball implements IDragonProj
 
     public EntityDragonCharge(EntityType<? extends Fireball> type, Level worldIn, double posX,
                               double posY, double posZ, double accelX, double accelY, double accelZ) {
-        super(type, posX, posY, posZ, accelX, accelY, accelZ, worldIn);
+        super(type, posX, posY, posZ, new Vec3(accelX, accelY, accelZ), worldIn);
         double d0 = Math.sqrt(accelX * accelX + accelY * accelY + accelZ * accelZ);
-        this.xPower = accelX / d0 * 0.07D;
-        this.yPower = accelY / d0 * 0.07D;
-        this.zPower = accelZ / d0 * 0.07D;
+        if (d0 != 0) {
+            this.setDeltaMovement(new Vec3(accelX / d0 * 0.07D, accelY / d0 * 0.07D, accelZ / d0 * 0.07D));
+        }
     }
 
     public EntityDragonCharge(EntityType<? extends Fireball> type, Level worldIn,
                               EntityDragonBase shooter, double accelX, double accelY, double accelZ) {
-        super(type, shooter, accelX, accelY, accelZ, worldIn);
+        super(type, shooter, new Vec3(accelX, accelY, accelZ), worldIn);
         double d0 = Math.sqrt(accelX * accelX + accelY * accelY + accelZ * accelZ);
-        this.xPower = accelX / d0 * 0.07D;
-        this.yPower = accelY / d0 * 0.07D;
-        this.zPower = accelZ / d0 * 0.07D;
+        if (d0 != 0) {
+            this.setDeltaMovement(new Vec3(accelX / d0 * 0.07D, accelY / d0 * 0.07D, accelZ / d0 * 0.07D));
+        }
     }
 
     @Override
@@ -69,7 +69,8 @@ public abstract class EntityDragonCharge extends Fireball implements IDragonProj
                 }
                 f = 0.8F;
             }
-            this.setDeltaMovement(vector3d.add(this.xPower, this.yPower, this.zPower).scale(f));
+            Vec3 accel = this.getDeltaMovement();
+            this.setDeltaMovement(vector3d.add(accel.x * 0.1D, accel.y * 0.1D, accel.z * 0.1D).scale(f));
             this.level().addParticle(this.getTrailParticle(), this.getX(), this.getY() + 0.5D, this.getZ(), 0.0D, 0.0D, 0.0D);
             this.setPos(d0, d1, d2);
         } else {
@@ -119,9 +120,7 @@ public abstract class EntityDragonCharge extends Fireball implements IDragonProj
                             ((EntityDragonBase) shootingEntity).randomizeAttacks();
                         }
                     }
-                    if (shootingEntity instanceof LivingEntity) {
-                        this.doEnchantDamageEffects((LivingEntity) shootingEntity, entity);
-                    }
+                    // doEnchantDamageEffects removed in 1.21.1
                     this.remove(RemovalReason.DISCARDED);
                 }
             }

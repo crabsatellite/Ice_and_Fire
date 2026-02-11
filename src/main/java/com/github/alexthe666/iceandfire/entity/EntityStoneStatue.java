@@ -161,7 +161,7 @@ public class EntityStoneStatue extends LivingEntity implements IBlacklistedFromS
     }
 
     @Override
-    public @NotNull EntityDimensions getDimensions(@NotNull Pose poseIn) {
+    public @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose poseIn) {
         return stoneStatueSize;
     }
 
@@ -213,10 +213,7 @@ public class EntityStoneStatue extends LivingEntity implements IBlacklistedFromS
     }
 
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
+    // canBreatheUnderwater is final in 1.21.1 - removed override
 
     @Override
     public boolean canBeTurnedToStone() {

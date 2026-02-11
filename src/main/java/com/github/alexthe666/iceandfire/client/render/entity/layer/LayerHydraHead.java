@@ -16,6 +16,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class LayerHydraHead extends RenderLayer<EntityHydra, ModelHydraBody> {
     public static final ResourceLocation TEXTURE_STONE = ResourceLocation.parse("iceandfire:textures/models/hydra/stone.png");
+    private static final RenderType RT_STONE = RenderType.entityCutout(TEXTURE_STONE);
+    private static final java.util.Map<ResourceLocation, RenderType> HYDRA_HEAD_RT_CACHE = new java.util.HashMap<>();
     private static final float[][] TRANSLATE = new float[][]{
         {0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F},// 1 total heads
         {-0.15F, 0.15F, 0F, 0F, 0F, 0F, 0F, 0F, 0F},// 2 total heads
@@ -65,7 +67,7 @@ public class LayerHydraHead extends RenderLayer<EntityHydra, ModelHydraBody> {
         matrixStackIn.pushPose();
         int heads = hydra.getHeadCount();
         translateToBody(model, matrixStackIn);
-        RenderType type = RenderType.entityCutout(stone ? TEXTURE_STONE : getHeadTexture(hydra));
+        RenderType type = stone ? RT_STONE : HYDRA_HEAD_RT_CACHE.computeIfAbsent(getHeadTexture(hydra), RenderType::entityCutout);
         for (int head = 1; head <= heads; head++) {
             matrixStackIn.pushPose();
             float bodyWidth = 0.5F;

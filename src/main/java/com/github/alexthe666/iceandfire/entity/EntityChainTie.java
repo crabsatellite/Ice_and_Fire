@@ -86,7 +86,7 @@ public class EntityChainTie extends BlockAttachedEntity {
 
     @Override
     public void dropItem(@Nullable Entity brokenEntity) {
-        this.playSound(SoundEvents.ARMOR_EQUIP_CHAIN, 1.0F, 1.0F);
+        this.playSound(SoundEvents.ARMOR_EQUIP_CHAIN.value(), 1.0F, 1.0F);
     }
 
     @Override
@@ -140,6 +140,6 @@ public class EntityChainTie extends BlockAttachedEntity {
     }
 
     public void playPlacementSound() {
-        this.playSound(SoundEvents.ARMOR_EQUIP_CHAIN, 1.0F, 1.0F);
+        this.playSound(SoundEvents.ARMOR_EQUIP_CHAIN.value(), 1.0F, 1.0F);
     }
 }

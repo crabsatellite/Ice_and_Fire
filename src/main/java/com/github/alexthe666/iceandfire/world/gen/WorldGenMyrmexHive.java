@@ -19,6 +19,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -28,8 +29,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import com.mojang.serialization.Codec;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implements TypedFeature {
 
@@ -234,33 +235,34 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
     private void generateCircle(LevelAccessor world, RandomSource rand, BlockPos position, int size, int height, Direction direction) {
         BlockState resin = jungle ? JUNGLE_RESIN : DESERT_RESIN;
         BlockState sticky_resin = jungle ? STICKY_JUNGLE_RESIN : STICKY_DESERT_RESIN;
+        boolean horizontal = direction == Direction.WEST || direction == Direction.EAST;
         int radius = size + 2;
-        {
-            for (float i = 0; i < radius; i += 0.5) {
-                for (float j = 0; j < 2 * Math.PI * i; j += 0.5) {
-                    int x = (int) Math.floor(Mth.sin(j) * i);
-                    int z = (int) Math.floor(Mth.cos(j) * i);
-                    if (direction == Direction.WEST || direction == Direction.EAST) {
-                        world.setBlock(position.offset(0, x, z), rand.nextInt(3) == 0 ? sticky_resin : resin, 2);
-
-                    } else {
-                        world.setBlock(position.offset(x, z, 0), rand.nextInt(3) == 0 ? sticky_resin : resin, 2);
-                    }
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        int px = position.getX(), py = position.getY(), pz = position.getZ();
+        for (float i = 0; i < radius; i += 0.5f) {
+            for (float j = 0; j < 2 * Math.PI * i; j += 0.5f) {
+                int x = (int) Math.floor(Mth.sin(j) * i);
+                int z = (int) Math.floor(Mth.cos(j) * i);
+                if (horizontal) {
+                    mutable.set(px, py + x, pz + z);
+                } else {
+                    mutable.set(px + x, py + z, pz);
                 }
+                world.setBlock(mutable, rand.nextInt(3) == 0 ? sticky_resin : resin, 2);
             }
         }
         radius -= 2;
-        {
-            for (float i = 0; i < radius; i += 0.5) {
-                for (float j = 0; j < 2 * Math.PI * i; j += 0.5) {
-                    int x = (int) Math.floor(Mth.sin(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
-                    int z = (int) Math.floor(Mth.cos(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
-                    if (direction == Direction.WEST || direction == Direction.EAST) {
-                        world.setBlock(position.offset(0, x, z), Blocks.AIR.defaultBlockState(), 2);
-                    } else {
-                        world.setBlock(position.offset(x, z, 0), Blocks.AIR.defaultBlockState(), 2);
-                    }
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (float i = 0; i < radius; i += 0.5f) {
+            for (float j = 0; j < 2 * Math.PI * i; j += 0.5f) {
+                int x = (int) Math.floor(Mth.sin(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                int z = (int) Math.floor(Mth.cos(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                if (horizontal) {
+                    mutable.set(px, py + x, pz + z);
+                } else {
+                    mutable.set(px + x, py + z, pz);
                 }
+                world.setBlock(mutable, air, 2);
             }
         }
 
@@ -270,37 +272,36 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
     private void generateCircleRespectSky(LevelAccessor world, RandomSource rand, BlockPos position, int size, int height, Direction direction) {
         BlockState resin = jungle ? JUNGLE_RESIN : DESERT_RESIN;
         BlockState sticky_resin = jungle ? STICKY_JUNGLE_RESIN : STICKY_DESERT_RESIN;
+        boolean horizontal = direction == Direction.WEST || direction == Direction.EAST;
         int radius = size + 2;
-        {
-            for (float i = 0; i < radius; i += 0.5) {
-                for (float j = 0; j < 2 * Math.PI * i; j += 0.5) {
-                    int x = (int) Math.floor(Mth.sin(j) * i);
-                    int z = (int) Math.floor(Mth.cos(j) * i);
-                    if (direction == Direction.WEST || direction == Direction.EAST) {
-                        if (!world.canSeeSkyFromBelowWater(position.offset(0, x, z))) {
-                            world.setBlock(position.offset(0, x, z), rand.nextInt(3) == 0 ? sticky_resin : resin, 3);
-                        }
-
-                    } else {
-                        if (!world.canSeeSkyFromBelowWater(position.offset(x, z, 0))) {
-                            world.setBlock(position.offset(x, z, 0), rand.nextInt(3) == 0 ? sticky_resin : resin, 3);
-                        }
-                    }
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        int px = position.getX(), py = position.getY(), pz = position.getZ();
+        for (float i = 0; i < radius; i += 0.5f) {
+            for (float j = 0; j < 2 * Math.PI * i; j += 0.5f) {
+                int x = (int) Math.floor(Mth.sin(j) * i);
+                int z = (int) Math.floor(Mth.cos(j) * i);
+                if (horizontal) {
+                    mutable.set(px, py + x, pz + z);
+                } else {
+                    mutable.set(px + x, py + z, pz);
+                }
+                if (!world.canSeeSkyFromBelowWater(mutable)) {
+                    world.setBlock(mutable, rand.nextInt(3) == 0 ? sticky_resin : resin, 3);
                 }
             }
         }
         radius -= 2;
-        {
-            for (float i = 0; i < radius; i += 0.5) {
-                for (float j = 0; j < 2 * Math.PI * i; j += 0.5) {
-                    int x = (int) Math.floor(Mth.sin(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
-                    int z = (int) Math.floor(Mth.cos(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
-                    if (direction == Direction.WEST || direction == Direction.EAST) {
-                        world.setBlock(position.offset(0, x, z), Blocks.AIR.defaultBlockState(), 3);
-                    } else {
-                        world.setBlock(position.offset(x, z, 0), Blocks.AIR.defaultBlockState(), 3);
-                    }
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (float i = 0; i < radius; i += 0.5f) {
+            for (float j = 0; j < 2 * Math.PI * i; j += 0.5f) {
+                int x = (int) Math.floor(Mth.sin(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                int z = (int) Math.floor(Mth.cos(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                if (horizontal) {
+                    mutable.set(px, py + x, pz + z);
+                } else {
+                    mutable.set(px + x, py + z, pz);
                 }
+                world.setBlock(mutable, air, 3);
             }
         }
 
@@ -310,17 +311,20 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
 
     private void generateCircleAir(LevelAccessor world, RandomSource rand, BlockPos position, int size, int height, Direction direction) {
         int radius = size;
-        {
-            for (float i = 0; i < radius; i += 0.5) {
-                for (float j = 0; j < 2 * Math.PI * i; j += 0.5) {
-                    int x = (int) Math.floor(Mth.sin(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
-                    int z = (int) Math.floor(Mth.cos(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
-                    if (direction == Direction.WEST || direction == Direction.EAST) {
-                        world.setBlock(position.offset(0, x, z), Blocks.AIR.defaultBlockState(), 2);
-                    } else {
-                        world.setBlock(position.offset(x, z, 0), Blocks.AIR.defaultBlockState(), 2);
-                    }
+        boolean horizontal = direction == Direction.WEST || direction == Direction.EAST;
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        int px = position.getX(), py = position.getY(), pz = position.getZ();
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (float i = 0; i < radius; i += 0.5f) {
+            for (float j = 0; j < 2 * Math.PI * i; j += 0.5f) {
+                int x = (int) Math.floor(Mth.sin(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                int z = (int) Math.floor(Mth.cos(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                if (horizontal) {
+                    mutable.set(px, py + x, pz + z);
+                } else {
+                    mutable.set(px + x, py + z, pz);
                 }
+                world.setBlock(mutable, air, 2);
             }
         }
 
@@ -334,9 +338,20 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
         int k = height + ySize;
         int l = i2 + rand.nextInt(2);
         float f = (j + k + l) * 0.333F;
-        for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-            if (blockpos.distSqr(position) <= f * f * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F) && !world.isEmptyBlock(blockpos)) {
-                world.setBlock(blockpos, fill, 3);
+        float fSq = f * f;
+        int px = position.getX(), py = position.getY(), pz = position.getZ();
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (int dx = -j; dx <= j; dx++) {
+            for (int dy = -k; dy <= k; dy++) {
+                for (int dz = -l; dz <= l; dz++) {
+                    // Inline distance computation avoids distSqr method call overhead
+                    float distSq = dx * dx + dy * dy + dz * dz;
+                    if (distSq > fSq * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)) continue;
+                    mutable.set(px + dx, py + dy, pz + dz);
+                    if (!world.isEmptyBlock(mutable)) {
+                        world.setBlock(mutable, fill, 3);
+                    }
+                }
             }
         }
     }
@@ -348,9 +363,17 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
         int k = height + ySize;
         int l = i2 + rand.nextInt(2);
         float f = (j + k + l) * 0.333F;
-        for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-            if (blockpos.distSqr(position) <= f * f * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)) {
-                world.setBlock(blockpos, rand.nextInt(3) == 0 ? fill2 : fill, 2);
+        float fSq = f * f;
+        int px = position.getX(), py = position.getY(), pz = position.getZ();
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (int dx = -j; dx <= j; dx++) {
+            for (int dy = -k; dy <= k; dy++) {
+                for (int dz = -l; dz <= l; dz++) {
+                    float distSq = dx * dx + dy * dy + dz * dz;
+                    if (distSq > fSq * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)) continue;
+                    mutable.set(px + dx, py + dy, pz + dz);
+                    world.setBlock(mutable, rand.nextInt(3) == 0 ? fill2 : fill, 2);
+                }
             }
         }
     }
@@ -362,10 +385,20 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
         int k = height + ySize;
         int l = i2 + rand.nextInt(2);
         float f = (j + k + l) * 0.333F;
-        for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-            if (blockpos.distSqr(position) <= f * f * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)
-                && (!world.isEmptyBlock(blockpos) || world.isEmptyBlock(blockpos) && !hasResinUnder(blockpos, world))) {
-                world.setBlock(blockpos, rand.nextInt(3) == 0 ? fill2 : fill, 2);
+        float fSq = f * f;
+        int px = position.getX(), py = position.getY(), pz = position.getZ();
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (int dx = -j; dx <= j; dx++) {
+            for (int dy = -k; dy <= k; dy++) {
+                for (int dz = -l; dz <= l; dz++) {
+                    float distSq = dx * dx + dy * dy + dz * dz;
+                    if (distSq > fSq * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)) continue;
+                    mutable.set(px + dx, py + dy, pz + dz);
+                    boolean empty = world.isEmptyBlock(mutable);
+                    if (!empty || !hasResinUnder(mutable, world)) {
+                        world.setBlock(mutable, rand.nextInt(3) == 0 ? fill2 : fill, 2);
+                    }
+                }
             }
         }
     }
@@ -377,44 +410,56 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
         int k = height + ySize;
         int l = i2 + rand.nextInt(2);
         float f = (j + k + l) * 0.333F;
-        for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-            if (blockpos.distSqr(position) <= f * f * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)
-                && !world.isEmptyBlock(blockpos)) {
-                world.setBlock(blockpos, rand.nextInt(3) == 0 ? fill2 : fill, 2);
+        float fSq = f * f;
+        int px = position.getX(), py = position.getY(), pz = position.getZ();
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (int dx = -j; dx <= j; dx++) {
+            for (int dy = -k; dy <= k; dy++) {
+                for (int dz = -l; dz <= l; dz++) {
+                    float distSq = dx * dx + dy * dy + dz * dz;
+                    if (distSq > fSq * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)) continue;
+                    mutable.set(px + dx, py + dy, pz + dz);
+                    if (!world.isEmptyBlock(mutable)) {
+                        world.setBlock(mutable, rand.nextInt(3) == 0 ? fill2 : fill, 2);
+                    }
+                }
             }
         }
     }
 
     private boolean hasResinUnder(BlockPos pos, LevelAccessor world) {
-        BlockPos copy = pos.below();
-        while (world.isEmptyBlock(copy) && copy.getY() > 1) {
-            copy = copy.below();
+        BlockPos.MutableBlockPos below = new BlockPos.MutableBlockPos(pos.getX(), pos.getY() - 1, pos.getZ());
+        while (world.isEmptyBlock(below) && below.getY() > 1) {
+            below.move(Direction.DOWN);
         }
-        return world.getBlockState(copy).getBlock() instanceof BlockMyrmexResin || world.getBlockState(copy).getBlock() instanceof BlockMyrmexConnectedResin;
+        Block block = world.getBlockState(below).getBlock();
+        return block instanceof BlockMyrmexResin || block instanceof BlockMyrmexConnectedResin;
     }
 
     private void decorateCircle(LevelAccessor world, RandomSource rand, BlockPos position, int size, int height, Direction direction) {
         int radius = size + 2;
-        {
-            for (float i = 0; i < radius; i += 0.5) {
-                for (float j = 0; j < 2 * Math.PI * i; j += 0.5) {
-                    int x = (int) Math.floor(Mth.sin(j) * i);
-                    int z = (int) Math.floor(Mth.cos(j) * i);
-                    if (direction == Direction.WEST || direction == Direction.EAST) {
-                        if (world.isEmptyBlock(position.offset(0, x, z))) {
-                            decorate(world, position.offset(0, x, z), position, size, rand, RoomType.TUNNEL);
-                        }
-                        if (world.isEmptyBlock(position.offset(0, x, z))) {
-                            decorateTubers(world, position.offset(0, x, z), rand, RoomType.TUNNEL);
-                        }
-                    } else {
-                        if (world.isEmptyBlock(position.offset(x, z, 0))) {
-                            decorate(world, position.offset(x, z, 0), position, size, rand, RoomType.TUNNEL);
-                        }
-                        if (world.isEmptyBlock(position.offset(0, x, z))) {
-                            decorateTubers(world, position.offset(0, x, z), rand, RoomType.TUNNEL);
-                        }
-                    }
+        boolean horizontal = direction == Direction.WEST || direction == Direction.EAST;
+        int px = position.getX(), py = position.getY(), pz = position.getZ();
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (float i = 0; i < radius; i += 0.5f) {
+            for (float j = 0; j < 2 * Math.PI * i; j += 0.5f) {
+                int x = (int) Math.floor(Mth.sin(j) * i);
+                int z = (int) Math.floor(Mth.cos(j) * i);
+                if (horizontal) {
+                    mutable.set(px, py + x, pz + z);
+                } else {
+                    mutable.set(px + x, py + z, pz);
+                }
+                if (world.isEmptyBlock(mutable)) {
+                    BlockPos immutablePos = mutable.immutable();
+                    decorate(world, immutablePos, position, size, rand, RoomType.TUNNEL);
+                }
+                // Note: original code checks position.offset(0, x, z) for tubers in BOTH branches,
+                // so tubers always use the (0, x, z) offset regardless of direction
+                mutable.set(px, py + x, pz + z);
+                if (world.isEmptyBlock(mutable)) {
+                    BlockPos immutablePos = mutable.immutable();
+                    decorateTubers(world, immutablePos, rand, RoomType.TUNNEL);
                 }
             }
         }
@@ -427,13 +472,32 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
         int k = height + ySize;
         int l = i2 + rand.nextInt(2);
         float f = (j + k + l) * 0.333F;
-        for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k + 1, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-            if (blockpos.distSqr(position) <= f * f) {
-                if (world.getBlockState(blockpos.below()).canOcclude() && world.isEmptyBlock(blockpos)) {
-                    decorate(world, blockpos, position, size, rand, roomType);
-                }
-                if (world.isEmptyBlock(blockpos)) {
-                    decorateTubers(world, blockpos, rand, roomType);
+        float fSq = f * f;
+        int px = position.getX(), py = position.getY(), pz = position.getZ();
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (int dx = -j; dx <= j; dx++) {
+            int dxSq = dx * dx;
+            if (dxSq > fSq) continue;
+            for (int dy = -k; dy <= k + 1; dy++) {
+                int dxdySq = dxSq + dy * dy;
+                if (dxdySq > fSq) continue;
+                for (int dz = -l; dz <= l; dz++) {
+                    int distSq = dxdySq + dz * dz;
+                    if (distSq > fSq) continue;
+                    mutable.set(px + dx, py + dy, pz + dz);
+                    // Must use immutable copy for decorate/decorateTubers since they use the position for further offsets
+                    if (world.isEmptyBlock(mutable)) {
+                        BlockPos immutable = mutable.immutable();
+                        // Cache the below-block state to avoid redundant getBlockState call
+                        BlockState belowState = world.getBlockState(immutable.below());
+                        if (belowState.canOcclude()) {
+                            decorate(world, immutable, position, size, rand, roomType);
+                        }
+                        // Re-check isEmpty since decorate may have changed it
+                        if (world.isEmptyBlock(immutable)) {
+                            decorateTubers(world, immutable, rand, roomType);
+                        }
+                    }
                 }
             }
         }
@@ -483,12 +547,16 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
     }
 
     private void decorateTubers(LevelAccessor world, BlockPos blockpos, RandomSource random, RoomType roomType) {
-        if (world.getBlockState(blockpos.above()).canOcclude() && random.nextInt(roomType == RoomType.ENTERANCE || roomType == RoomType.TUNNEL ? 20 : 6) == 0) {
+        BlockState aboveState = world.getBlockState(blockpos.above());
+        if (aboveState.canOcclude() && random.nextInt(roomType == RoomType.ENTERANCE || roomType == RoomType.TUNNEL ? 20 : 6) == 0) {
             int tuberLength = roomType == RoomType.ENTERANCE || roomType == RoomType.TUNNEL ? 1 : roomType == RoomType.QUEEN ? 1 + random.nextInt(5) : 1 + random.nextInt(3);
+            BlockPos.MutableBlockPos tuberPos = new BlockPos.MutableBlockPos(blockpos.getX(), blockpos.getY(), blockpos.getZ());
+            Block biolightBlock = jungle ? IafBlockRegistry.MYRMEX_JUNGLE_BIOLIGHT.get() : IafBlockRegistry.MYRMEX_DESERT_BIOLIGHT.get();
             for (int i = 0; i < tuberLength; i++) {
-                if (world.isEmptyBlock(blockpos.below(i))) {
+                tuberPos.setY(blockpos.getY() - i);
+                if (world.isEmptyBlock(tuberPos)) {
                     boolean connected = i != tuberLength - 1;
-                    world.setBlock(blockpos.below(i), jungle ? IafBlockRegistry.MYRMEX_JUNGLE_BIOLIGHT.get().defaultBlockState().setValue(BlockMyrmexBiolight.CONNECTED_DOWN, connected) : IafBlockRegistry.MYRMEX_DESERT_BIOLIGHT.get().defaultBlockState().setValue(BlockMyrmexBiolight.CONNECTED_DOWN, connected), 2);
+                    world.setBlock(tuberPos, biolightBlock.defaultBlockState().setValue(BlockMyrmexBiolight.CONNECTED_DOWN, connected), 2);
                 }
             }
         }
@@ -507,18 +575,23 @@ public class WorldGenMyrmexHive extends Feature<NoneFeatureConfiguration> implem
         TRASH(true);
         boolean random;
 
-        RoomType(boolean random) {
-            this.random = random;
-        }
-
-        public static RoomType random(RandomSource rand) {
+        private static final List<RoomType> RANDOM_TYPES;
+        static {
             List<RoomType> list = new ArrayList<RoomType>();
             for (RoomType type : RoomType.values()) {
                 if (type.random) {
                     list.add(type);
                 }
             }
-            return list.get(rand.nextInt(list.size()));
+            RANDOM_TYPES = Collections.unmodifiableList(list);
+        }
+
+        RoomType(boolean random) {
+            this.random = random;
+        }
+
+        public static RoomType random(RandomSource rand) {
+            return RANDOM_TYPES.get(rand.nextInt(RANDOM_TYPES.size()));
         }
     }
 

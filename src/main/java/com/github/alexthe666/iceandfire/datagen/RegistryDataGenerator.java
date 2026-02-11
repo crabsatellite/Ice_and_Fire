@@ -1,6 +1,7 @@
 package com.github.alexthe666.iceandfire.datagen;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
+import com.github.alexthe666.iceandfire.recipe.IafBannerPatterns;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
@@ -19,7 +20,8 @@ public class RegistryDataGenerator extends DatapackBuiltinEntriesProvider {
             .add(Registries.STRUCTURE_SET, IafStructureSets::bootstrap)
             .add(Registries.PROCESSOR_LIST, IafProcessorLists::bootstrap)
             .add(Registries.TEMPLATE_POOL, IafStructurePieces::bootstrap)
-            .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, IafBiomeModifierSerializers::bootstrap);
+            .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, IafBiomeModifierSerializers::bootstrap)
+            .add(Registries.BANNER_PATTERN, IafBannerPatterns::bootstrap);
 
     public RegistryDataGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
         super(output, provider, BUILDER, Set.of("minecraft", IceAndFire.MODID));

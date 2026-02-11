@@ -106,7 +106,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
             pitch_buffer = new IFChainBuffer();
             tail_buffer = new IFChainBuffer();
         }
-        this.setMaxUpStep(1F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.0);
         switchNavigator(0);
     }
 
@@ -634,11 +634,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
 
     //TODO: Create entity placements
     public boolean getCanSpawnHere() {
-        int i = Mth.floor(this.getX());
-        int j = Mth.floor(this.getBoundingBox().minY);
-        int k = Mth.floor(this.getZ());
-        BlockPos blockpos = new BlockPos(i, j, k);
-        Block block = this.level().getBlockState(blockpos.below()).getBlock();
+        BlockPos blockpos = this.blockPosition();
         return this.level().canSeeSkyFromBelowWater(blockpos.above());
     }
 
@@ -1040,9 +1036,9 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
     }
 
     public boolean canBlockPosBeSeen(BlockPos pos) {
-        Vec3 Vector3d = new Vec3(this.getX(), this.getEyeY(), this.getZ());
+        Vec3 eyePos = this.getEyePosition(1.0F);
         Vec3 Vector3d1 = new Vec3(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
-        return this.level().clip(new ClipContext(Vector3d, Vector3d1, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
+        return this.level().clip(new ClipContext(eyePos, Vector3d1, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
 
     public enum FlightBehavior {

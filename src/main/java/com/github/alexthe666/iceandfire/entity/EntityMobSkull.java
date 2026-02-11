@@ -44,10 +44,7 @@ public class EntityMobSkull extends Animal implements IBlacklistedFromStatues, I
             .add(Attributes.MOVEMENT_SPEED, 0.0D);
     }
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
+    // canBreatheUnderwater is final in 1.21.1 - removed override
 
     @Override
     public boolean isInvulnerableTo(DamageSource i) {

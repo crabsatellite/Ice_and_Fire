@@ -52,6 +52,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 
@@ -84,13 +85,18 @@ public class EntitySiren extends Monster implements IAnimatedEntity, IVillagerFe
     private boolean isLandNavigator;
     private int ticksAgressive;
 
+    // Cached lure targets to avoid expensive entity searches every 20 ticks
+    private List<LivingEntity> cachedLureTargets = new ArrayList<>();
+    private int lureSearchCooldown = 0;
+    private static final int LURE_SEARCH_INTERVAL = 20; // ticks between full entity searches
+
     public EntitySiren(EntityType<EntitySiren> t, Level worldIn) {
         super(t, worldIn);
         this.switchNavigator(true);
         if (worldIn.isClientSide) {
             tail_buffer = new ChainBuffer();
         }
-        this.setMaxUpStep(1F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.0);
     }
 
     @Override
@@ -180,10 +186,7 @@ public class EntitySiren extends Monster implements IAnimatedEntity, IVillagerFe
         return false;
     }
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
+    // canBreatheUnderwater is final in 1.21.1 - removed override
 
     @Override
     public void aiStep() {
@@ -324,18 +327,26 @@ public class EntitySiren extends Monster implements IAnimatedEntity, IVillagerFe
     }
 
     public void updateLure() {
-        if (this.tickCount % 20 == 0) {
-            List<LivingEntity> entities = level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(50, 12, 50), SIREN_PREY);
+        // Refresh the cached target list every LURE_SEARCH_INTERVAL ticks
+        if (lureSearchCooldown <= 0) {
+            cachedLureTargets = level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(50, 12, 50), SIREN_PREY);
+            lureSearchCooldown = LURE_SEARCH_INTERVAL;
+        } else {
+            lureSearchCooldown--;
+        }
 
-            for (LivingEntity entity : entities) {
-                if (isWearingEarplugs(entity)) {
-                    continue;
-                }
+        // Apply charm effect every tick using cached targets, validating each entity
+        for (LivingEntity entity : cachedLureTargets) {
+            if (!entity.isAlive() || entity.isRemoved()) {
+                continue;
+            }
+            if (isWearingEarplugs(entity)) {
+                continue;
+            }
 
-                var data = CapabilityHandler.getEntityData(entity);
-                if (data.sirenData.isCharmed || data.sirenData.charmedBy == null) {
-                    data.sirenData.setCharmed(this);
-                }
+            var data = CapabilityHandler.getEntityData(entity);
+            if (data.sirenData.isCharmed || data.sirenData.charmedBy == null) {
+                data.sirenData.setCharmed(this);
             }
         }
     }
